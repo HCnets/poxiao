@@ -99,7 +99,8 @@
 | `35` | **v1.9.6** | **全局硬编码清零 (Final Whiteout)** | 彻底清除四文件的 `Color.White` 硬编码为 `palette.card` 语义色；边框同步减半强化克制感；全局 UI 层除 LiquidGlass 外已无裸白色，语义色体系 100% 覆盖，实现完美暗色模式与自适应。 |
 | `36` | **v1.9.7** | **UI/UX 维度再进化 (Dimension Upgrade)** | 全面升级二级功能目录 `MoreScreen.kt`。引入 `LiquidGlassTextField` 与 `CollapsingToolbar` 折叠视差过渡，并为版本号 Tag 赋予呼吸光晕动画，质感向 Apple/Craft 商业级水准靠拢。 |
 | `37` | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
-| `当前` | **v1.10.1** | **知识库合规隔离与脱敏 (Knowledge Base Compliance)** | **核心数据基建**：彻底完成 C 库资料的多级分类与合规筛查，剥离红线违规与黄线敏感文件，确保上传至火山 Agent 平台的语料符合数据安全与学术诚信规范，彻底消除 AI 幻觉引发的合规风险。 |
+| `当前` | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
+| `历史版本` | **v1.10.1** | **知识库合规隔离与脱敏 (Knowledge Base Compliance)** | **核心数据基建**：彻底完成 C 库资料的多级分类与合规筛查，剥离红线违规与黄线敏感文件，确保上传至火山 Agent 平台的语料符合数据安全与学术诚信规范，彻底消除 AI 幻觉引发的合规风险。 |
 | `历史版本` | **v1.10.0** | **多智能体路由与全域伴读 (Multi-Agent Router)** | **AI 内核革命**：1. **路由中枢**：手写 `MultiAgentRouter` 桥接层，基于意图动态派发至星火 (Spark) 与 DeepSeek V4 Pro 双脑系统。2. **本地数据感知**：智能体通过读取本地 `SharedPreferences` 的日程、待办，结合 `LocalTime` 引擎输出千人千面的分时段感性问候。3. **多模态学情诊断**：利用正则拦截大模型生成的 `chart:radar` Markdown，并在本地原生渲染为 Compose 蜘蛛网雷达图，彻底解决数据隐私与 AI 幻觉，完成多模态仪表盘的基建闭环。 |
 | `历史版本` | **v1.8.3** | **UI重叠与陀螺仪性能修复 (UI & Gyroscope Fixes)** | 移除实验性 `SharedTransitionLayout` 以修复计算器与更多界面的重叠问题；将 LiquidGlass 陀螺仪动效由 `animateTo` 切换为 `snapTo`，消除计算延迟与卡顿，恢复极速响应；恢复稳定纯净的视觉参数。 |
 | `历史版本` | **v1.8.2** | **手势冲突修复与体验闭环 (Gesture & UX Finalization)** | 彻底解决拖拽手势与 LazyColumn 滚动的冲突问题，构建基于 `awaitPointerEventScope` 的状态机；清理白皮书相关的破坏性 UI 实验。 |

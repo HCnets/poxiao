@@ -24,14 +24,16 @@ class HapticManager(private val context: Context) {
 
     /**
      * 极轻微的触碰反馈，用于导航栏切换、滑块滑动、微小状态改变。
+     * 使用极短时间 (15ms) 的波形控制，模拟 iOS Taptic Engine 的清脆 "Tick"。
      */
     fun playLightClick() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+                // 原生的 EFFECT_TICK 在部分国产机上可能被过滤或过弱，改为波形驱动
+                vibrator?.vibrate(VibrationEffect.createOneShot(15L, 60))
             } else {
                 @Suppress("DEPRECATION")
-                vibrator?.vibrate(10L)
+                vibrator?.vibrate(15L)
             }
         } catch (e: Exception) {
             // ignore
@@ -40,14 +42,15 @@ class HapticManager(private val context: Context) {
 
     /**
      * 明确的按压反馈，用于按钮点击、卡片展开。
+     * 使用较高强度 (120振幅) 和稍微长一点的时间 (25ms)，模拟机械按键手感。
      */
     fun playHeavyClick() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
+                vibrator?.vibrate(VibrationEffect.createOneShot(25L, 120))
             } else {
                 @Suppress("DEPRECATION")
-                vibrator?.vibrate(20L)
+                vibrator?.vibrate(25L)
             }
         } catch (e: Exception) {
             // ignore
@@ -77,14 +80,15 @@ class HapticManager(private val context: Context) {
 
     /**
      * 沉重且缓慢的震动，用于警告、错误或删除操作。
+     * 使用更长的波长和更重的振幅，或者类似“哒-哒”两次下沉。
      */
     fun playWarning() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                vibrator?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_HEAVY_CLICK))
+                vibrator?.vibrate(VibrationEffect.createOneShot(45L, 200))
             } else {
                 @Suppress("DEPRECATION")
-                vibrator?.vibrate(40L)
+                vibrator?.vibrate(45L)
             }
         } catch (e: Exception) {
             // ignore

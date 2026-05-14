@@ -23,6 +23,8 @@ import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
 
+import com.poxiao.app.data.network.GlobalOkHttpClient
+
 data class SparkAssistantConfig(
     val appId: String,
     val assistantUrl: String,
@@ -61,10 +63,7 @@ data class SparkAssistantConfig(
 
 class SparkAssistantGateway(
     private val config: SparkAssistantConfig = SparkAssistantConfig.fromBuildConfig(),
-    private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(0, TimeUnit.MILLISECONDS)
-        .build(),
+    private val client: OkHttpClient = GlobalOkHttpClient.sparkClient,
 ) : HiagentGateway {
     override suspend fun sendText(message: String, history: List<ChatMessage>): ChatMessage {
         val now = System.currentTimeMillis()

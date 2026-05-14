@@ -1,5 +1,8 @@
 package com.poxiao.app.ui.components.charts
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
@@ -8,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -17,6 +22,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -58,9 +64,21 @@ fun RadarChart(
     val entries = data.entries.toList()
     val sides = entries.size
 
+    // 动画进度
+    val animationProgress = remember { Animatable(0f) }
+    LaunchedEffect(data) {
+        animationProgress.snapTo(0f)
+        animationProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow
+            )
+        )
+    }
+
     // 颜色定义
     val gridColor = palette.cardBorder          // 网格线颜色
-    val fillColor = palette.primary.copy(alpha = 0.2f)  // 填充底色
     val strokeColor = palette.primary                  // 数据边框
     val dotColor = palette.primary                     // 顶点圆点
     val labelColor = palette.ink.copy(alpha = 0.72f)   // 标签颜色
@@ -88,6 +106,7 @@ fun RadarChart(
             val center = Offset(size.width / 2f, size.height / 2f)
             val radius = (size.width.coerceAtMost(size.height) / 2f) - labelPadPx - labelSizePx
             val angleStep = (2f * PI.toFloat()) / sides
+            val globalAlpha = animationProgress.value.coerceIn(0f, 1f)
 
             // ── 1. 绘制网格（蜘蛛网） ──
             val gridLevels = 4
@@ -103,7 +122,7 @@ fun RadarChart(
                 gridPath.close()
                 drawPath(
                     path = gridPath,
-                    color = gridColor,
+                    color = gridColor.copy(alpha = gridColor.alpha * globalAlpha),
                     style = Stroke(width = gridStrokePx, cap = StrokeCap.Round, join = StrokeJoin.Round),
                 )
             }
@@ -114,7 +133,7 @@ fun RadarChart(
                 val endX = center.x + radius * cos(angle)
                 val endY = center.y + radius * sin(angle)
                 drawLine(
-                    color = gridColor,
+                    color = gridColor.copy(alpha = gridColor.alpha * globalAlpha),
                     start = center,
                     end = Offset(endX, endY),
                     strokeWidth = gridStrokePx,
@@ -127,7 +146,7 @@ fun RadarChart(
             for (i in 0 until sides) {
                 val angle = -PI.toFloat() / 2f + i * angleStep
                 val value = entries[i].value.coerceIn(0f, 1f)
-                val pointRadius = radius * value
+                val pointRadius = radius * value * animationProgress.value
                 val x = center.x + pointRadius * cos(angle)
                 val y = center.y + pointRadius * sin(angle)
                 dataPoints.add(Offset(x, y))
@@ -136,7 +155,23 @@ fun RadarChart(
             dataPath.close()
 
             // 填充
-            drawPath(path = dataPath, color = fillColor)
+            drawPath(
+                path = dataPath,
+                brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                    colors = listOf(
+                        palette.primary.copy(alpha = 0.5f),
+                        palette.primary.copy(alpha = 0.1f)
+                    ),
+                    center = center,
+                    radius = radius.coerceAtLeast(1f)
+                )
+            )
+            // 描边发光 (Glow)
+            drawPath(
+                path = dataPath,
+                color = strokeColor.copy(alpha = 0.3f),
+                style = Stroke(width = dataStrokePx * 3f, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
             // 描边
             drawPath(
                 path = dataPath,
@@ -148,12 +183,14 @@ fun RadarChart(
             for (point in dataPoints) {
                 drawCircle(
                     color = dotColor,
-                    radius = dotRadiusPx,
+                    radius = dotRadiusPx * animationProgress.value,
                     center = point,
                 )
             }
 
             // ── 5. 绘制维度标签 ──
+            val textAlpha = (animationProgress.value * 1.5f).coerceIn(0f, 1f)
+            val currentLabelColor = labelColor.copy(alpha = labelColor.alpha * textAlpha)
             for (i in 0 until sides) {
                 val angle = -PI.toFloat() / 2f + i * angleStep
                 val labelRadius = radius + labelPadPx * 0.6f
@@ -166,7 +203,7 @@ fun RadarChart(
                     labelX,
                     labelY + labelSizePx / 3f,  // 垂直居中微调
                     android.graphics.Paint().apply {
-                        color = labelColor.toArgb()
+                        color = currentLabelColor.toArgb()
                         textSize = labelSizePx
                         textAlign = android.graphics.Paint.Align.CENTER
                         isAntiAlias = true
@@ -184,7 +221,12 @@ fun RadarChart(
             },
             style = MaterialTheme.typography.labelSmall,
             color = palette.ink.copy(alpha = 0.45f),
-            modifier = Modifier.align(Alignment.Center).padding(top = 6.dp),
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(top = 6.dp)
+                .graphicsLayer {
+                    alpha = (animationProgress.value * 1.5f).coerceIn(0f, 1f)
+                },
         )
     }
 }

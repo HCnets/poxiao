@@ -15,6 +15,8 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
+import com.poxiao.app.data.network.GlobalOkHttpClient
+
 /**
  * DeepSeek 大模型客户端 —— 实现 [AgentClient] 流式接口。
  *
@@ -33,11 +35,7 @@ class DeepSeekAgentClient(
     private val baseUrl: String = resolveBaseUrl(),
     private val apiKey: String = resolveApiKey(),
     private val model: String = resolveModel(),
-    private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
-        .build(),
+    private val client: OkHttpClient = GlobalOkHttpClient.client,
 ) : AgentClient {
 
     override val providerType: AssistantProviderType = AssistantProviderType.DEEPSEEK
@@ -45,6 +43,14 @@ class DeepSeekAgentClient(
     override suspend fun chat(
         messages: List<Message>,
         onChunk: (String) -> Unit,
+    ): Result<String> {
+        return chatWithReasoning(messages, onChunk, null)
+    }
+
+    suspend fun chatWithReasoning(
+        messages: List<Message>,
+        onChunk: (String) -> Unit,
+        onReasoningChunk: ((String) -> Unit)?,
     ): Result<String> {
         // 校验配置
         if (apiKey.isBlank()) {
@@ -90,16 +96,23 @@ class DeepSeekAgentClient(
                             val jsonStr = currentLine.removePrefix("data: ").trim()
                             if (jsonStr == "[DONE]") break
 
-                            val chunk = runCatching { JSONObject(jsonStr) }.getOrNull() ?: continue
+                            // 防御性解析：容错处理不完整的 JSON 片段或模型幻觉
+                            val chunk = runCatching { JSONObject(jsonStr) }.getOrNull()
+                            if (chunk == null) {
+                                System.err.println("DeepSeek JSON 解析警告: 收到了非标准 SSE 数据块 [$jsonStr]")
+                                continue
+                            }
+                            
                             val choices = chunk.optJSONArray("choices") ?: continue
                             for (i in 0 until choices.length()) {
                                 val choice = choices.optJSONObject(i) ?: continue
                                 val delta = choice.optJSONObject("delta") ?: continue
                                 
                                 // 关键修复：防止 JSONObject 把 JSON 中的 null 解析为字符串 "null"
+                                // 以及拦截网络断流时产生的异常 null
                                 if (!delta.isNull("content")) {
                                     val content = delta.optString("content", "")
-                                    if (content.isNotEmpty() && content != "null") {
+                                    if (content.isNotEmpty() && content.lowercase() != "null") {
                                         fullContent.append(content)
                                         onChunk(content)
                                     }
@@ -108,10 +121,14 @@ class DeepSeekAgentClient(
                                 // 处理 DeepSeek R1/V4 可能返回的推理内容 (reasoning_content)
                                 if (!delta.isNull("reasoning_content")) {
                                     val reasoningContent = delta.optString("reasoning_content", "")
-                                    if (reasoningContent.isNotEmpty() && reasoningContent != "null") {
-                                        // 暂时将推理内容作为普通内容输出，或者后续可以单独在 UI 显示
-                                        fullContent.append(reasoningContent)
-                                        onChunk(reasoningContent)
+                                    if (reasoningContent.isNotEmpty() && reasoningContent.lowercase() != "null") {
+                                        if (onReasoningChunk != null) {
+                                            onReasoningChunk(reasoningContent)
+                                        } else {
+                                            // 兼容旧逻辑：如果上层不支持思考流，则拼接到正文中
+                                            fullContent.append(reasoningContent)
+                                            onChunk(reasoningContent)
+                                        }
                                     }
                                 }
                             }
@@ -120,8 +137,8 @@ class DeepSeekAgentClient(
                             for (i in 0 until choices.length()) {
                                 val choice = choices.optJSONObject(i) ?: continue
                                 val finishReason = choice.optString("finish_reason", "")
-                                if (finishReason == "stop" || finishReason == "length") {
-                                    // 流正常结束
+                                if (finishReason == "stop" || finishReason == "length" || finishReason == "content_filter") {
+                                    // 流正常结束或因策略阻断
                                 }
                             }
                         }

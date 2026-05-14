@@ -8,7 +8,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material3.Icon
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import com.poxiao.app.ui.LiquidGlassSurface
+import com.poxiao.app.ui.theme.PoxiaoThemeState
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -36,14 +56,62 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun AssistantMessageContent(
     content: String,
+    reasoningContent: String? = null,
     textColor: androidx.compose.ui.graphics.Color,
     textStyle: androidx.compose.ui.text.TextStyle,
     modifier: Modifier = Modifier,
     onActionClick: ((ParsedAction) -> Unit)? = null
 ) {
     val segments = AssistantMessageParser.parse(content)
+    var isReasoningExpanded by remember { mutableStateOf(false) }
 
     Column(modifier = modifier) {
+        // --- 思考过程面板 (DeepSeek R1/V4 Reasoning) ---
+        if (!reasoningContent.isNullOrEmpty()) {
+            LiquidGlassSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { isReasoningExpanded = !isReasoningExpanded }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Psychology,
+                            contentDescription = "深度思考",
+                            tint = PoxiaoThemeState.palette.primary,
+                            modifier = Modifier.padding(end = 6.dp)
+                        )
+                        Text(
+                            text = if (isReasoningExpanded) "收起深度思考" else "已深度思考",
+                            color = PoxiaoThemeState.palette.primary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.sp
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = isReasoningExpanded,
+                        enter = expandVertically(animationSpec = tween(300)),
+                        exit = shrinkVertically(animationSpec = tween(200))
+                    ) {
+                        Text(
+                            text = reasoningContent,
+                            color = textColor.copy(alpha = 0.75f),
+                            style = textStyle.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                            modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)
+                        )
+                    }
+                }
+            }
+        }
+
+        // --- 正文内容 ---
         segments.forEachIndexed { index, segment ->
             when (segment) {
                 is MessageSegment.Text -> {

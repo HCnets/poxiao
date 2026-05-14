@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Poxiao" parent="Theme.AppCompat.DayNight.NoActionBar" />
+    <!-- 开启真正的沉浸式体验：透明状态栏与导航栏 -->
+    <style name="Theme.Poxiao" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <!-- 状态栏和导航栏完全透明，交给 Compose 处理 -->
+        <item name="android:windowTranslucentStatus">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 
     <!-- 闪屏主题 -->
     <style name="Theme.Poxiao.Splash" parent="Theme.SplashScreen">
@@ -8,6 +15,7 @@
         <item name="windowSplashScreenBackground">#000000</item>
         <!-- 重新挂载应用图标作为闪屏动画的中心图标 -->
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_round</item>
+        <item name="windowSplashScreenAnimationDuration">1000</item>
         <!-- 启动后的主题 -->
         <item name="postSplashScreenTheme">@style/Theme.Poxiao</item>
     </style>

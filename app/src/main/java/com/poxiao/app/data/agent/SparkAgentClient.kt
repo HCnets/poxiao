@@ -25,6 +25,8 @@ import okhttp3.WebSocketListener
 import org.json.JSONArray
 import org.json.JSONObject
 
+import com.poxiao.app.data.network.GlobalOkHttpClient
+
 /**
  * 星火大模型客户端 —— 实现 [AgentClient] 流式接口。
  *
@@ -36,10 +38,7 @@ import org.json.JSONObject
  */
 class SparkAgentClient(
     private val config: SparkAssistantConfig = SparkAssistantConfig.fromBuildConfig(),
-    private val client: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(0, TimeUnit.MILLISECONDS)
-        .build(),
+    private val client: OkHttpClient = GlobalOkHttpClient.sparkClient,
 ) : AgentClient {
 
     override val providerType: AssistantProviderType = AssistantProviderType.SPARK

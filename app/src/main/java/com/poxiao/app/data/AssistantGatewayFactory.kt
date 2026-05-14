@@ -6,6 +6,8 @@ import com.poxiao.app.data.agent.MultiAgentRouter
 import com.poxiao.app.data.agent.RoutedHiagentGateway
 import com.poxiao.app.data.agent.SparkAgentClient
 
+import com.poxiao.app.data.agent.VolcengineAgentClient
+
 data class DeepSeekAssistantConfig(
     val baseUrl: String,
     val apiKey: String,
@@ -103,13 +105,14 @@ object AssistantGatewayFactory {
             AssistantProviderType.PREVIEW -> PreviewHiagentGateway()
             AssistantProviderType.DEEPSEEK -> DeepSeekAssistantGateway()
             AssistantProviderType.SPARK -> SparkAssistantGateway()
+            AssistantProviderType.VOLCENGINE -> createRouted() // 单网关模式下如果配了火山，直接走路由(因为火山没有单独的旧网关实现)
         }
     }
 
     /**
      * 显式创建多智能体路由网关。
      *
-     * 初始化 [SparkAgentClient] 和 [DeepSeekAgentClient]，
+     * 初始化 [SparkAgentClient]、[DeepSeekAgentClient] 和 [VolcengineAgentClient]，
      * 交由 [MultiAgentRouter] 统一调度。
      *
      * @param onStreamChunk 可选的流式分片回调，用于 UI 实时逐字渲染。
@@ -119,9 +122,11 @@ object AssistantGatewayFactory {
     ): HiagentGateway {
         val sparkClient = SparkAgentClient()
         val deepSeekClient = DeepSeekAgentClient()
+        val volcengineClient = VolcengineAgentClient()
         val router = MultiAgentRouter(
             sparkClient = sparkClient,
             deepSeekClient = deepSeekClient,
+            volcengineClient = volcengineClient,
         )
         return RoutedHiagentGateway(
             router = router,
@@ -142,6 +147,7 @@ object AssistantGatewayFactory {
         return when (raw.trim().uppercase()) {
             "PREVIEW" -> AssistantProviderType.PREVIEW
             "DEEPSEEK" -> AssistantProviderType.DEEPSEEK
+            "VOLCENGINE" -> AssistantProviderType.VOLCENGINE
             else -> AssistantProviderType.SPARK
         }
     }

@@ -49,6 +49,8 @@ class RoutedHiagentGateway(
         val targetProvider = router.classify(trimmed)
         val systemPrompt = if (targetProvider == AssistantProviderType.DEEPSEEK) {
             "【DeepSeek 推理引擎已接管】\n"
+        } else if (targetProvider == AssistantProviderType.VOLCENGINE) {
+            "【哈工深伴读管家已接管】\n"
         } else {
             "" // 星火处理日常，不需要特别提示
         }
@@ -59,10 +61,14 @@ class RoutedHiagentGateway(
 
         // 通过路由器分发
         val fullContent = StringBuilder(systemPrompt)
-        val routeResult = router.route(messages) { chunk ->
-            fullContent.append(chunk)
-            onStreamChunk?.invoke(chunk)
-        }
+        val routeResult = router.route(
+            messages = messages,
+            coreMemories = emptyList(),
+            onChunk = { chunk ->
+                fullContent.append(chunk)
+                onStreamChunk?.invoke(chunk)
+            }
+        )
 
         return if (routeResult.isSuccess) {
             ChatMessage(
@@ -120,6 +126,7 @@ class RoutedHiagentGateway(
         val providerName = when (result.provider) {
             AssistantProviderType.DEEPSEEK -> "DeepSeek"
             AssistantProviderType.SPARK -> "星火助手"
+            AssistantProviderType.VOLCENGINE -> "伴读管家"
             else -> "智能体"
         }
         val detail = result.error.orEmpty().trim()

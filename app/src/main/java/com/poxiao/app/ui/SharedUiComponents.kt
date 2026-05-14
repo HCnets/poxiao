@@ -308,8 +308,8 @@ internal fun ActionPill(
         Surface(
             shape = RoundedCornerShape(22.dp * densityPreset.scale),
             color = staticTint,
-            border = androidx.compose.foundation.BorderStroke(0.75.dp, staticBorder),
-            shadowElevation = 1.dp,
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, staticBorder),
+            shadowElevation = 0.dp,
             modifier = modifier.bouncyClick(hapticManager = hapticManager, onClick = onClick),
         ) {
             Box(
@@ -379,7 +379,7 @@ internal fun PrimaryActionButton(
         Surface(
             shape = shape,
             color = tint,
-            border = androidx.compose.foundation.BorderStroke(0.9.dp, borderColor),
+            border = androidx.compose.foundation.BorderStroke(0.5.dp, borderColor),
             modifier = contentModifier.then(
                 if (enabled) Modifier.bouncyClick(hapticManager = hapticManager, onClick = onClick) else Modifier
             ),
@@ -436,7 +436,7 @@ internal fun SecondaryActionButton(
     Surface(
         shape = shape,
         color = tint,
-        border = androidx.compose.foundation.BorderStroke(0.9.dp, borderColor),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, borderColor),
         modifier = contentModifier.then(
             if (enabled) Modifier.bouncyClick(hapticManager = hapticManager, onClick = onClick) else Modifier
         ),

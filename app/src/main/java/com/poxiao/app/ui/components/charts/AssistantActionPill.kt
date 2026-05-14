@@ -56,6 +56,14 @@ fun AssistantActionPill(
             val minutes = action.payload.optInt("minutes", 25)
             Triple(Icons.Rounded.PlayArrow, "开始专注", "$minutes 分钟 · $taskTitle")
         }
+        "remember" -> {
+            val fact = action.payload.optString("fact", "")
+            Triple(Icons.Rounded.CheckCircle, "记录记忆", fact)
+        }
+        "forget" -> {
+            val fact = action.payload.optString("fact", "")
+            Triple(Icons.Rounded.Build, "遗忘记忆", fact)
+        }
         else -> {
             Triple(Icons.Rounded.Build, "执行动作", action.type)
         }

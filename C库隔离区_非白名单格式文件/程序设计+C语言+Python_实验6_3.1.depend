@@ -1,0 +1,6 @@
+# depslib dependency file v1.0
+1764235353 source:e:\ftp\课程\05-计算思维\2025秋\结构体与结构体指针实验\3.1\main.c
+	<stdio.h>
+	<stdlib.h>
+	<string.h>
+

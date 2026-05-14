@@ -36,9 +36,9 @@ fun Modifier.bouncyClick(
     val scale by animateFloatAsState(
         targetValue = if (isPressed) scaleDown else 1f,
         animationSpec = if (isPressed) {
-            spring(stiffness = 600f, dampingRatio = 0.6f)
+            spring(stiffness = 1500f, dampingRatio = 0.5f) // 更强的物理阻力
         } else {
-            spring(stiffness = 400f, dampingRatio = 0.5f)
+            spring(stiffness = 800f, dampingRatio = 0.4f)  // 更Q弹的释放回弹
         },
         label = "bouncyClickScale"
     )

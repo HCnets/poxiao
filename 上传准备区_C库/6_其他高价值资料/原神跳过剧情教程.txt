@@ -1,0 +1,36 @@
+第一步，找到你想要跳过人生的原神剧情
+
+第二步，f12 console复制下面的东西
+
+//防止回退
+(function() {
+    'use strict';
+    const video = document.querySelector('video');
+    if (!video) return console.error('未找到视频元素');
+    const originalDescriptor = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime');
+    Object.defineProperty(video, 'currentTime', {
+        get: function() {
+            return originalDescriptor.get.call(this);
+        },
+        set: function(newTime) {
+            const actualTime = originalDescriptor.get.call(this);
+            if (newTime < actualTime - 1) {
+                console.log(`byd别回退了没用的`);
+                return;
+            }
+            originalDescriptor.set.call(this, newTime);
+        }
+    })
+    console.log("防回退已激活");
+})();
+//禁止暂停
+var video = document.querySelector('video');
+
+if (video) {
+    video._originalPause = video.pause;
+    video.pause = function() {
+        console.log("byd别暂停了没用的");
+    };
+}
+
+第三部：进度条拖到最后。

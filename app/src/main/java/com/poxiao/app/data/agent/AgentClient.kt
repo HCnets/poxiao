@@ -9,6 +9,7 @@ import com.poxiao.app.data.AssistantProviderType
 data class Message(
     val role: String,   // "system" / "user" / "assistant"
     val content: String,
+    val reasoningContent: String? = null // 深度思考内容 (R1/V4 等大模型推理过程)
 )
 
 /**

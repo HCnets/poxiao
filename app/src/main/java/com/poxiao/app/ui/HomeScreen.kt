@@ -17,6 +17,9 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -219,8 +222,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun HomeScreen(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     active: Boolean,
     repository: AcademicRepository,
     initialAssistantHistoryFocusAt: Long?,
@@ -537,6 +543,18 @@ internal fun HomeScreen(
                 }
                 onOpenPomodoro()
             }
+            "remember" -> {
+                val fact = action.payload.optString("fact", "")
+                if (fact.isNotBlank()) {
+                    assistantStore.addCoreMemory(fact)
+                }
+            }
+            "forget" -> {
+                val fact = action.payload.optString("fact", "")
+                if (fact.isNotBlank()) {
+                    assistantStore.removeCoreMemory(fact)
+                }
+            }
         }
     }
     val moduleActions = HomeModuleActionPack(
@@ -639,6 +657,8 @@ internal fun HomeScreen(
     }
 
     HomeScreenContent(
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope,
         todayLabel = todayLabel,
         homeEditMode = homeEditMode,
         welcomeSummary = welcomeSummary,

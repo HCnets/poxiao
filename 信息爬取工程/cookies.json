@@ -1,0 +1,26 @@
+[
+  {
+    "domain": "jw.hitsz.edu.cn",
+    "hostOnly": true,
+    "httpOnly": false,
+    "name": "route",
+    "path": "/",
+    "sameSite": "unspecified",
+    "secure": false,
+    "session": true,
+    "storeId": "0",
+    "value": "2f5ea2943ce43bccdc54bd1e6f73f716"
+  },
+  {
+    "domain": "jw.hitsz.edu.cn",
+    "hostOnly": true,
+    "httpOnly": true,
+    "name": "JSESSIONID",
+    "path": "/",
+    "sameSite": "unspecified",
+    "secure": false,
+    "session": true,
+    "storeId": "0",
+    "value": "C65322367A85C49A9D69CC0A4031DD89"
+  }
+]

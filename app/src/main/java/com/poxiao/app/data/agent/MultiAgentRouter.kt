@@ -13,12 +13,14 @@ import com.poxiao.app.data.AssistantProviderType
  * - **星火 Spark**：轻量场景（课表、闲聊、日常、待办、番茄 等）
  * - **兜底**：默认路由至星火
  *
- * @param sparkClient     星火大模型客户端
- * @param deepSeekClient  DeepSeek 大模型客户端
+ * @param sparkClient       星火大模型客户端
+ * @param deepSeekClient    DeepSeek 大模型客户端
+ * @param volcengineClient  火山大模型客户端 (主伴读管家)
  */
 class MultiAgentRouter(
     private val sparkClient: AgentClient,
     private val deepSeekClient: AgentClient,
+    private val volcengineClient: AgentClient,
 ) {
     /**
      * 根据意图路由并执行流式对话。
@@ -32,22 +34,42 @@ class MultiAgentRouter(
      */
     suspend fun route(
         messages: List<Message>,
+        coreMemories: List<String> = emptyList(),
         onChunk: (String) -> Unit,
+        onReasoningChunk: ((String) -> Unit)? = null,
     ): RouteResult {
         val userMessage = messages.lastOrNull { it.role == "user" }?.content.orEmpty()
         val target = classify(userMessage)
 
         // ── v1.10.0: 场景感知自动注入 System Prompt (图表/动作) ──
         var augmentedMessages = messages
+
+        // 注入长时记忆 (Core Memory)
+        if (coreMemories.isNotEmpty()) {
+            val memoryPrompt = "【核心记忆区】请记住以下关于用户的关键信息，并在对话中体现：\n" + coreMemories.joinToString("") { "- $it\n" }
+            augmentedMessages = injectSystemPrompt(augmentedMessages, memoryPrompt)
+        }
+
         if (shouldInjectChartPrompt(userMessage)) {
             augmentedMessages = injectSystemPrompt(augmentedMessages, CHART_SYSTEM_PROMPT)
         } else if (shouldInjectActionPrompt(userMessage)) {
             augmentedMessages = injectSystemPrompt(augmentedMessages, ACTION_SYSTEM_PROMPT)
+        } else if (shouldInjectMemoryPrompt(userMessage)) {
+            augmentedMessages = injectSystemPrompt(augmentedMessages, MEMORY_SYSTEM_PROMPT)
         }
 
         val result = try {
             when (target) {
-                AssistantProviderType.DEEPSEEK -> deepSeekClient.chat(augmentedMessages, onChunk)
+                AssistantProviderType.DEEPSEEK -> {
+                    // 如果底层的客户端支持 onReasoningChunk，需要做向下兼容或者类型判断
+                    // 但由于 AgentClient 接口目前只有 onChunk，我们修改 AgentClient
+                    if (deepSeekClient is DeepSeekAgentClient) {
+                        deepSeekClient.chatWithReasoning(augmentedMessages, onChunk, onReasoningChunk)
+                    } else {
+                        deepSeekClient.chat(augmentedMessages, onChunk)
+                    }
+                }
+                AssistantProviderType.VOLCENGINE -> volcengineClient.chat(augmentedMessages, onChunk)
                 else -> sparkClient.chat(augmentedMessages, onChunk)
             }
         } catch (e: Exception) {
@@ -72,6 +94,14 @@ class MultiAgentRouter(
     fun classify(prompt: String): AssistantProviderType {
         val normalized = prompt.lowercase().trim()
         if (normalized.isBlank()) return AssistantProviderType.SPARK
+
+        // ── 火山路由关键词：伴读管家 / 教务政策 / 选课排雷 ──
+        val volcengineKeywords = listOf(
+            "保研", "综测", "手册", "规定", "加分",
+            "选课", "怎么选", "评价", "给分", "老师",
+            "请假", "学工", "指南", "经验", "怎么做",
+            "排雷", "避坑", "资料", "方案", "大纲"
+        )
 
         // ── DeepSeek 路由关键词：复杂推理 / 代码 / 数学推导 ──
         val deepSeekKeywords = listOf(
@@ -99,7 +129,14 @@ class MultiAgentRouter(
             "图书馆", "地图", "导航",
         )
 
-        // 优先匹配 DeepSeek 关键词（复杂推理优先级更高）
+        // 优先匹配 火山 关键词（教务伴读优先级最高）
+        for (keyword in volcengineKeywords) {
+            if (normalized.contains(keyword)) {
+                return AssistantProviderType.VOLCENGINE
+            }
+        }
+
+        // 其次匹配 DeepSeek 关键词（复杂推理优先级较高）
         for (keyword in deepSeekKeywords) {
             if (normalized.contains(keyword)) {
                 return AssistantProviderType.DEEPSEEK
@@ -133,6 +170,7 @@ class MultiAgentRouter(
     fun clients(): Map<AssistantProviderType, AgentClient> = mapOf(
         AssistantProviderType.SPARK to sparkClient,
         AssistantProviderType.DEEPSEEK to deepSeekClient,
+        AssistantProviderType.VOLCENGINE to volcengineClient,
     )
 
     // ──── v1.10.0: 图表与动作 System Prompt 注入逻辑 ────
@@ -193,6 +231,27 @@ class MultiAgentRouter(
 ```"
         """.trimIndent()
 
+        val MEMORY_SYSTEM_PROMPT = """
+你现在具备了【长期记忆】的能力。如果用户在对话中提到了个人的关键信息（例如他的身份、专业、习惯、目标、偏好等），你可以使用以下 Action 将其永久记录下来。下次对话时，这些记忆会自动注入。
+
+如果需要记住某个事实，请严格输出以下格式：
+```action:remember
+{"fact": "用户的专业是计算机科学"}
+```
+如果是让遗忘某个事实：
+```action:forget
+{"fact": "用户的专业是计算机科学"}
+```
+
+注意：只有当用户明确告诉你或者你认为这个信息对未来的对话非常有价值时，才使用这个 Action。
+        """.trimIndent()
+
+        /** 触发长时记忆注入的关键词集合 */
+        private val MEMORY_TRIGGER_KEYWORDS = listOf(
+            "记住", "我是", "我喜欢", "我的", "以后",
+            "偏好", "习惯", "别忘了", "我是谁", "记录"
+        )
+
         /** 触发图表注入的关键词集合 */
         private val CHART_TRIGGER_KEYWORDS = listOf(
             "学情", "能力", "分布", "掌握", "雷达",
@@ -223,6 +282,14 @@ class MultiAgentRouter(
     private fun shouldInjectActionPrompt(userMessage: String): Boolean {
         val normalized = userMessage.lowercase().trim()
         return ACTION_TRIGGER_KEYWORDS.any { normalized.contains(it) }
+    }
+
+    /**
+     * 判断用户意图是否需要注入长时记忆 System Prompt。
+     */
+    private fun shouldInjectMemoryPrompt(userMessage: String): Boolean {
+        val normalized = userMessage.lowercase().trim()
+        return MEMORY_TRIGGER_KEYWORDS.any { normalized.contains(it) }
     }
 
     /**

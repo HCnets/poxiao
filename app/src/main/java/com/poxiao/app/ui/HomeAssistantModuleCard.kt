@@ -19,6 +19,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -74,14 +77,23 @@ internal fun HomeAssistantModuleCard(
     val palette = PoxiaoThemeState.palette
     GlassCard(modifier = modifier) {
         val activeSize = if (paired) HomeModuleSize.Compact else moduleSize
-        val visibleMessages = activeConversation.messages.takeLast(
-            when {
-                paired -> 2
-                moduleSize == HomeModuleSize.Compact -> 2
-                moduleSize == HomeModuleSize.Standard -> 3
-                else -> 4
-            },
-        )
+        val visibleMessages = remember(activeConversation.messages, paired, moduleSize) {
+            derivedStateOf {
+                activeConversation.messages.takeLast(
+                    when {
+                        paired -> 2
+                        moduleSize == HomeModuleSize.Compact -> 2
+                        moduleSize == HomeModuleSize.Standard -> 3
+                        else -> 4
+                    },
+                )
+            }
+        }.value
+        val sortedConversations = remember(conversations) {
+            derivedStateOf {
+                conversations.sortedByDescending { it.updatedAt }.take(6)
+            }
+        }.value
         HomeModuleHeader(
             title = "智能体",
             collapsed = collapsed,
@@ -101,12 +113,14 @@ internal fun HomeAssistantModuleCard(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                conversations.sortedByDescending { it.updatedAt }.take(6).forEach { conversation ->
-                    SelectionChip(
-                        text = conversation.title,
-                        chosen = conversation.id == activeConversationId,
-                        onClick = { onSelectConversation(conversation.id) },
-                    )
+                sortedConversations.forEach { conversation ->
+                    key(conversation.id) {
+                        SelectionChip(
+                            text = conversation.title,
+                            chosen = conversation.id == activeConversationId,
+                            onClick = { onSelectConversation(conversation.id) },
+                        )
+                    }
                 }
                 ActionPill("新建会话", WarmMist, onClick = onCreateConversation)
                 ActionPill("权限", Ginkgo, onClick = onOpenAssistantPermissions)
@@ -256,21 +270,24 @@ internal fun HomeAssistantModuleCard(
                 Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
             }
             visibleMessages.forEachIndexed { index, message ->
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = when (message.role) {
-                        "assistant" -> palette.card.copy(alpha = 0.52f)
-                        "system" -> TeaGreen.copy(alpha = 0.24f)
-                        else -> Color(0x2A2F7553)
-                    },
-                ) {
-                    AssistantMessageContent(
-                        content = message.content,
-                        modifier = Modifier.padding(14.dp),
-                        textStyle = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-                        textColor = PineInk,
-                        onActionClick = onActionClick
-                    )
+                key(message.id) {
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = when (message.role) {
+                            "assistant" -> palette.card.copy(alpha = 0.52f)
+                            "system" -> TeaGreen.copy(alpha = 0.24f)
+                            else -> Color(0x2A2F7553)
+                        },
+                    ) {
+                        AssistantMessageContent(
+                            content = message.content,
+                            reasoningContent = message.reasoningContent,
+                            modifier = Modifier.padding(14.dp),
+                            textStyle = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                            textColor = PineInk,
+                            onActionClick = onActionClick
+                        )
+                    }
                 }
                 if (index != visibleMessages.lastIndex) Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
             }

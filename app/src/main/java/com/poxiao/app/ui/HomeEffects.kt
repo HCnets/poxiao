@@ -6,6 +6,10 @@ import androidx.compose.runtime.LaunchedEffect
 import com.poxiao.app.data.AssistantConversation
 import com.poxiao.app.data.AssistantSessionStore
 import com.poxiao.app.data.ChatMessage
+import com.poxiao.app.data.agent.Message
+import com.poxiao.app.data.agent.MultiAgentRouter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.UUID
 
@@ -149,5 +153,98 @@ internal fun HomeAssistantPersistenceEffect(
             prompt = prompt,
         )
         assistantStore.saveConversations(snapshot, activeConversationId)
+    }
+}
+
+/**
+ * 处理发送消息给智能体的核心副作用逻辑。
+ * 
+ * v1.10.2: 引入 Memory Sandbox 多轮对话上下文。
+ */
+fun handleSendAssistantMessage(
+    input: String,
+    scope: CoroutineScope,
+    multiAgentRouter: MultiAgentRouter,
+    sessionStore: AssistantSessionStore,
+    activeConversationId: String,
+    onConversationUpdate: () -> Unit
+) {
+    if (input.isBlank()) return
+    
+    // 1. 将用户输入保存到数据库
+    val userMsgId = java.util.UUID.randomUUID().toString()
+    sessionStore.addMessageToConversation(
+        activeConversationId, 
+        com.poxiao.app.data.ChatMessage(id = userMsgId, role = "user", content = input, reasoningContent = null, timestamp = System.currentTimeMillis())
+    )
+    onConversationUpdate()
+    
+    // 2. 准备接收 AI 回复的占位记录
+    val aiMsgId = java.util.UUID.randomUUID().toString()
+    sessionStore.addMessageToConversation(
+        activeConversationId, 
+        com.poxiao.app.data.ChatMessage(id = aiMsgId, role = "assistant", content = "", reasoningContent = null, timestamp = System.currentTimeMillis())
+    )
+    onConversationUpdate()
+    
+    // 3. 构建多轮对话上下文 (Memory Sandbox)
+    val historyMessages = sessionStore.getRecentContextMessages(limit = 6) // 取最近的6条记录
+    val coreMemories = sessionStore.getCoreMemories() // 提取长时记忆库
+    
+    // 4. 发起流式请求
+    scope.launch {
+        try {
+            var fullResponse = ""
+            var fullReasoning = ""
+            val result = multiAgentRouter.route(
+                messages = historyMessages,
+                coreMemories = coreMemories,
+                onChunk = { chunk ->
+                    fullResponse += chunk
+                    // 实时更新数据库中的流式内容
+                    sessionStore.updateMessageContent(
+                        conversationId = activeConversationId, 
+                        messageId = aiMsgId, 
+                        newContent = fullResponse, 
+                        newReasoningContent = fullReasoning.takeIf { it.isNotEmpty() },
+                        isStreaming = true
+                    )
+                    onConversationUpdate()
+                },
+                onReasoningChunk = { reasoningChunk ->
+                    fullReasoning += reasoningChunk
+                    sessionStore.updateMessageContent(
+                        conversationId = activeConversationId, 
+                        messageId = aiMsgId, 
+                        newContent = fullResponse, 
+                        newReasoningContent = fullReasoning,
+                        isStreaming = true
+                    )
+                    onConversationUpdate()
+                }
+            )
+            
+            // 5. 请求结束，标记为非流式状态
+            sessionStore.updateMessageContent(
+                conversationId = activeConversationId, 
+                messageId = aiMsgId, 
+                newContent = result.content.ifEmpty { fullResponse }, 
+                newReasoningContent = fullReasoning.takeIf { it.isNotEmpty() },
+                isStreaming = false,
+                provider = result.provider.name
+            )
+            onConversationUpdate()
+            
+        } catch (e: Exception) {
+            e.printStackTrace()
+            sessionStore.updateMessageContent(
+                activeConversationId, 
+                aiMsgId, 
+                "抱歉，网络似乎出了点问题或连接超时。请稍后再试。\n(错误信息: ${e.message})", 
+                isStreaming = false,
+                isError = true
+            )
+            onConversationUpdate()
+        }
     }
 }

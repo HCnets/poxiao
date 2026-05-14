@@ -1,6 +1,9 @@
 package com.poxiao.app.ui
 
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -9,8 +12,11 @@ import androidx.compose.ui.unit.dp
 import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.review.ReviewPlannerSeed
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun HomeScreenContent(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     todayLabel: String,
     homeEditMode: Boolean,
     welcomeSummary: HomeWelcomeSummary,

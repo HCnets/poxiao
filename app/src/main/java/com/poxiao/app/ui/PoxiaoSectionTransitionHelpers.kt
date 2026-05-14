@@ -1,6 +1,16 @@
 package com.poxiao.app.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,6 +19,55 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.zIndex
 import kotlin.math.sin
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+internal fun PoxiaoSectionHostWrapper(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
+    scaffoldState: PoxiaoAppScaffoldState,
+) {
+    with(scaffoldState) {
+        AnimatedContent(
+            targetState = section,
+            transitionSpec = {
+                val enterIndex = targetState.ordinal
+                val exitIndex = initialState.ordinal
+                
+                if (enterIndex > exitIndex) {
+                    // 向右滑动（模拟前进）
+                    slideInHorizontally(
+                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
+                        initialOffsetX = { it / 5 }
+                    ) + fadeIn(tween(350)) togetherWith 
+                    slideOutHorizontally(
+                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
+                        targetOffsetX = { -it / 5 }
+                    ) + fadeOut(tween(350))
+                } else {
+                    // 向左滑动（模拟后退）
+                    slideInHorizontally(
+                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
+                        initialOffsetX = { -it / 5 }
+                    ) + fadeIn(tween(350)) togetherWith 
+                    slideOutHorizontally(
+                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
+                        targetOffsetX = { it / 5 }
+                    ) + fadeOut(tween(350))
+                }
+            },
+            label = "section-navigation-transition",
+            modifier = Modifier.fillMaxSize(),
+        ) { currentSection ->
+            PoxiaoSectionHost(
+                sharedTransitionScope = sharedTransitionScope,
+                animatedVisibilityScope = this,
+                scaffoldState = scaffoldState,
+                currentSection = currentSection,
+            )
+        }
+    }
+}
 
 private const val TransitionSettleStart = 0.88f // 提前开始沉降，让过渡更丝滑
 private const val TransitionSettleSpan = 0.12f
@@ -33,7 +92,7 @@ internal fun rememberPoxiaoSectionTransitionSnapshot(
     val settleWindow = ((easedTransition - TransitionSettleStart) / TransitionSettleSpan).coerceIn(0f, 1f)
     
     // 优化后的沉降脉冲：增加了一点回弹感（Overshoot）
-    val settlePulseBase = sin((settleWindow * Math.PI).toDouble()).toFloat().coerceAtLeast(0f)
+    val settlePulseBase = sin((settleWindow * Math.PI)).toFloat().coerceAtLeast(0f)
     val settlePulse = (settlePulseBase * settlePulseBase * (1f - settleWindow * 0.75f)).coerceIn(0f, 1f)
     
     return PoxiaoSectionTransitionSnapshot(

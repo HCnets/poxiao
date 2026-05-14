@@ -1,11 +1,17 @@
 package com.poxiao.app.ui
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.runtime.Composable
 import com.poxiao.app.ui.theme.PoxiaoThemePreset
 import com.poxiao.app.ui.rememberPoxiaoAppScaffoldState
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoAppScaffold(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     editionCapabilities: EditionCapabilities,
     themePreset: PoxiaoThemePreset,
     densityPreset: UiDensityPreset,
@@ -29,6 +35,8 @@ internal fun PoxiaoAppScaffold(
     val scaffoldState = rememberPoxiaoAppScaffoldState(editionCapabilities)
     PoxiaoAppScaffoldEffects(scaffoldState)
     PoxiaoAppScaffoldScene(
+        sharedTransitionScope = sharedTransitionScope,
+        animatedVisibilityScope = animatedVisibilityScope,
         scaffoldState = scaffoldState,
         themePreset = themePreset,
         densityPreset = densityPreset,

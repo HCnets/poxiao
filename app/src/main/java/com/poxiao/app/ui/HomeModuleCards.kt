@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -109,23 +110,25 @@ internal fun HomeRhythmModuleCard(
             val hapticManager = rememberHapticManager()
             val visibleTimeline = if (paired) todayTimeline.take(2) else todayTimeline
             visibleTimeline.forEachIndexed { index, item ->
-                HomeLine(
-                    time = item.timeLabel,
-                    title = item.title,
-                    body = item.subtitle,
-                    sizePreset = if (paired) HomeModuleSize.Compact else moduleSize,
-                    modifier = Modifier.bouncyClick(hapticManager = hapticManager) {
-                        when (item.timeLabel) {
-                            "今日课程" -> onOpenScheduleDay()
-                            "考试周" -> onOpenScheduleExamWeek()
-                            "今日复习" -> onOpenReviewPlanner()
-                            "待办优先" -> onOpenTodoPending(TodoFilter.Focus)
-                            "专注目标" -> onOpenTodoPending(TodoFilter.Focus)
-                            "专注绑定" -> onOpenPomodoro()
-                            "专注趋势" -> onOpenPomodoro()
-                        }
-                    },
-                )
+                key(item.title) {
+                    HomeLine(
+                        time = item.timeLabel,
+                        title = item.title,
+                        body = item.subtitle,
+                        sizePreset = if (paired) HomeModuleSize.Compact else moduleSize,
+                        modifier = Modifier.bouncyClick(hapticManager = hapticManager) {
+                            when (item.timeLabel) {
+                                "今日课程" -> onOpenScheduleDay()
+                                "考试周" -> onOpenScheduleExamWeek()
+                                "今日复习" -> onOpenReviewPlanner()
+                                "待办优先" -> onOpenTodoPending(TodoFilter.Focus)
+                                "专注目标" -> onOpenTodoPending(TodoFilter.Focus)
+                                "专注绑定" -> onOpenPomodoro()
+                                "专注趋势" -> onOpenPomodoro()
+                            }
+                        },
+                    )
+                }
                 if (index != visibleTimeline.lastIndex) {
                     Spacer(modifier = Modifier.height(homeLineGap(if (paired) HomeModuleSize.Compact else moduleSize)))
                 }

@@ -20,13 +20,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.ui.platform.LocalContext
 import com.poxiao.app.todo.TodoTask
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun TodoScreen(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     active: Boolean,
-    initialFilter: TodoFilter = TodoFilter.All,
+    initialFilter: TodoFilter = TodoFilter.All
 ) {
     var filter by remember(initialFilter) { mutableStateOf(initialFilter) }
     val context = LocalContext.current
@@ -187,6 +193,8 @@ internal fun TodoScreen(
                     onFocusGoalFilterChange = { focusGoalFilter = it },
                 )
                 TodoListSections(
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
                     viewMode = viewMode,
                     tasks = tasks,
                     finalVisibleTasks = snapshot.finalVisibleTasks,

@@ -19,6 +19,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -337,7 +340,9 @@ internal fun HomeSearchPanel(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     searchHistory.take(8).forEach { history ->
-                        ActionPill(history, WarmMist) { onSelectHistory(history) }
+                        key(history) {
+                            ActionPill(history, WarmMist) { onSelectHistory(history) }
+                        }
                     }
                     ActionPill("清空", CloudWhite, onClick = onClearHistory)
                 }
@@ -350,13 +355,19 @@ internal fun HomeSearchPanel(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 quickKeywords.forEach { keyword ->
-                    ActionPill(keyword, BambooGlass) { onSelectKeyword(keyword) }
+                    key(keyword) {
+                        ActionPill(keyword, BambooGlass) { onSelectKeyword(keyword) }
+                    }
                 }
             }
         }
         if (searchQuery.isNotBlank()) {
             Spacer(modifier = Modifier.height(12.dp))
-            val mergedResults = if (capabilities.canShowAcademic) localSearchResults + gradeSearchResults else localSearchResults
+            val mergedResults = remember(localSearchResults, gradeSearchResults, capabilities.canShowAcademic) {
+                derivedStateOf {
+                    if (capabilities.canShowAcademic) localSearchResults + gradeSearchResults else localSearchResults
+                }
+            }.value
             if (mergedResults.isEmpty()) {
                 Text(
                     text = if (capabilities.canShowAcademic && gradeSearchLoading) "正在整理搜索结果..." else gradeSearchStatus.ifBlank { "当前没有匹配结果。" },
@@ -365,10 +376,12 @@ internal fun HomeSearchPanel(
                 )
             } else {
                 mergedResults.take(8).forEachIndexed { index, result ->
-                    SearchResultRow(
-                        result = result,
-                        onClick = { onResultClick(result) },
-                    )
+                    key(result.id) {
+                        SearchResultRow(
+                            result = result,
+                            onClick = { onResultClick(result) },
+                        )
+                    }
                     if (index != minOf(mergedResults.size, 8) - 1) {
                         Spacer(modifier = Modifier.height(8.dp))
                     }

@@ -1,6 +1,9 @@
 package com.poxiao.app.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -29,8 +32,11 @@ import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PineInk
 import com.poxiao.app.ui.theme.WarmMist
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun TodoListSections(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     viewMode: TodoViewMode,
     tasks: List<TodoTask>,
     finalVisibleTasks: List<TodoTask>,
@@ -59,19 +65,25 @@ internal fun TodoListSections(
                     enter = fadeIn(tween(400, delayMillis = index * 40)) + slideInVertically(tween(400, delayMillis = index * 40)) { it / 4 },
                     exit = fadeOut(tween(300)) + shrinkVertically(tween(300))
                 ) {
-                    TodoTaskCard(
-                        task = task,
-                        onToggle = { onToggleTask(task) },
-                        onPostpone = { onPostponeTask(task) },
-                        onEdit = { onEditTask(task) },
-                        onBindPomodoro = { onBindPomodoroTask(task) },
-                        onNotify = { onNotifyTask(task) },
-                        onToggleSubtask = { onToggleSubtask(task, it) },
-                        onMoveUp = { onMoveUpTask(task) },
-                        onMoveDown = { onMoveDownTask(task) },
-                        canMoveUp = canMoveUp(task),
-                        canMoveDown = canMoveDown(task),
-                    )
+                    with(sharedTransitionScope) {
+                        TodoTaskCard(
+                            task = task,
+                            onToggle = { onToggleTask(task) },
+                            onPostpone = { onPostponeTask(task) },
+                            onEdit = { onEditTask(task) },
+                            onBindPomodoro = { onBindPomodoroTask(task) },
+                            onNotify = { onNotifyTask(task) },
+                            onToggleSubtask = { onToggleSubtask(task, it) },
+                            onMoveUp = { onMoveUpTask(task) },
+                            onMoveDown = { onMoveDownTask(task) },
+                            canMoveUp = canMoveUp(task),
+                            canMoveDown = canMoveDown(task),
+                            modifier = Modifier.sharedElement(
+                                sharedContentState = rememberSharedContentState(key = "todo_card_${task.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope,
+                            )
+                        )
+                    }
                 }
                 if (index != finalVisibleTasks.lastIndex) Spacer(modifier = Modifier.height(10.dp))
             }
@@ -85,6 +97,7 @@ internal fun TodoListSections(
                             enter = fadeIn(tween(400, delayMillis = index * 40)) + slideInVertically(tween(400, delayMillis = index * 40)) { it / 4 },
                             exit = fadeOut(tween(300)) + shrinkVertically(tween(300))
                         ) {
+                        with(sharedTransitionScope) {
                             TodoTaskCard(
                                 task = task,
                                 onToggle = { onToggleTask(task) },
@@ -97,7 +110,12 @@ internal fun TodoListSections(
                                 onMoveDown = { onMoveDownTask(task) },
                                 canMoveUp = canMoveUp(task),
                                 canMoveDown = canMoveDown(task),
+                                modifier = Modifier.sharedElement(
+                                    sharedContentState = rememberSharedContentState(key = "todo_card_${task.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope,
+                                )
                             )
+                        }
                         }
                         if (index != entry.value.lastIndex) Spacer(modifier = Modifier.height(10.dp))
                     }
@@ -114,6 +132,7 @@ internal fun TodoListSections(
                         enter = fadeIn(tween(400, delayMillis = index * 40)) + slideInVertically(tween(400, delayMillis = index * 40)) { it / 4 },
                         exit = fadeOut(tween(300)) + shrinkVertically(tween(300))
                     ) {
+                    with(sharedTransitionScope) {
                         TodoTaskCard(
                             task = task,
                             onToggle = { onToggleTask(task) },
@@ -126,7 +145,12 @@ internal fun TodoListSections(
                             onMoveDown = {},
                             canMoveUp = false,
                             canMoveDown = false,
+                            modifier = Modifier.sharedElement(
+                                sharedContentState = rememberSharedContentState(key = "todo_card_${task.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope,
+                            )
                         )
+                    }
                     }
                     if (index != entry.second.lastIndex) Spacer(modifier = Modifier.height(10.dp))
                 }
@@ -144,19 +168,25 @@ internal fun TodoListSections(
             if (archiveExpanded) {
                 Spacer(modifier = Modifier.height(10.dp))
                 archivedTasks.forEachIndexed { index, task ->
-                    TodoTaskCard(
-                        task = task,
-                        onToggle = { onToggleTask(task) },
-                        onPostpone = {},
-                        onEdit = { onEditTask(task) },
-                        onBindPomodoro = { onBindPomodoroTask(task) },
-                        onNotify = { onNotifyTask(task) },
-                        onToggleSubtask = { onToggleSubtask(task, it) },
-                        onMoveUp = {},
-                        onMoveDown = {},
-                        canMoveUp = false,
-                        canMoveDown = false,
-                    )
+                    with(sharedTransitionScope) {
+                        TodoTaskCard(
+                            task = task,
+                            onToggle = { onToggleTask(task) },
+                            onPostpone = {},
+                            onEdit = { onEditTask(task) },
+                            onBindPomodoro = { onBindPomodoroTask(task) },
+                            onNotify = { onNotifyTask(task) },
+                            onToggleSubtask = { onToggleSubtask(task, it) },
+                            onMoveUp = {},
+                            onMoveDown = {},
+                            canMoveUp = false,
+                            canMoveDown = false,
+                            modifier = Modifier.sharedElement(
+                                sharedContentState = rememberSharedContentState(key = "todo_card_${task.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope,
+                            )
+                        )
+                    }
                     if (index != archivedTasks.lastIndex) Spacer(modifier = Modifier.height(10.dp))
                 }
             }

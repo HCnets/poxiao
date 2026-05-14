@@ -6,6 +6,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -31,8 +34,11 @@ import com.poxiao.app.ui.theme.PoxiaoThemePreset
 import com.poxiao.app.ui.EditionCapabilities
 import com.poxiao.app.ui.LocalEditionCapabilities
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoAppScaffoldScene(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     scaffoldState: PoxiaoAppScaffoldState,
     themePreset: PoxiaoThemePreset,
     densityPreset: UiDensityPreset,
@@ -80,7 +86,11 @@ internal fun PoxiaoAppScaffoldScene(
                     capabilities = capabilities,
                 )
             } else {
-                PoxiaoSectionHost(scaffoldState)
+                PoxiaoSectionHostWrapper(
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    scaffoldState = scaffoldState,
+                )
             }
 
             PoxiaoScaffoldIslandHint(scaffoldState)
@@ -233,9 +243,13 @@ internal fun PoxiaoOverlayHost(
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoSectionHost(
+    sharedTransitionScope: SharedTransitionScope,
+    animatedVisibilityScope: AnimatedVisibilityScope,
     scaffoldState: PoxiaoAppScaffoldState,
+    currentSection: PrimarySection,
 ) {
     with(scaffoldState) {
         val renderSections = sectionOrder.filter { it in residentSections }
@@ -243,7 +257,7 @@ internal fun PoxiaoSectionHost(
         Box(modifier = Modifier.fillMaxSize()) {
             renderSections.forEach { residentSection ->
                 key(residentSection) {
-                    val isCurrentSection = residentSection == section
+                    val isCurrentSection = residentSection == currentSection
                     val sectionModifier = Modifier.poxiaoSectionHostModifier(
                         isCurrentSection = isCurrentSection,
                         transition = transition,
@@ -251,6 +265,8 @@ internal fun PoxiaoSectionHost(
                     Box(modifier = sectionModifier) {
                         when (residentSection) {
                             PrimarySection.Home -> HomeScreen(
+                                sharedTransitionScope = sharedTransitionScope,
+                                animatedVisibilityScope = animatedVisibilityScope,
                                 active = isCurrentSection,
                                 repository = repository,
                                 initialAssistantHistoryFocusAt = assistantHistoryFocusAt,
@@ -275,6 +291,8 @@ internal fun PoxiaoSectionHost(
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
                             )
                             PrimarySection.Todo -> TodoScreen(
+                                sharedTransitionScope = sharedTransitionScope,
+                                animatedVisibilityScope = animatedVisibilityScope,
                                 active = isCurrentSection,
                                 initialFilter = todoEntryFilter
                             )

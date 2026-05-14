@@ -64,6 +64,12 @@ import com.poxiao.app.schedule.HitaTerm
 import com.poxiao.app.ui.LiquidGlassSurface
 import com.poxiao.app.ui.interactions.bouncyClick
 import com.poxiao.app.ui.interactions.rememberHapticManager
+import com.poxiao.app.ui.components.charts.AssistantMessageContent
+import com.poxiao.app.ui.components.charts.AssistantMessageParser
+import com.poxiao.app.ui.components.charts.ParsedAction
+import com.poxiao.app.data.agent.DeepSeekAgentClient
+import com.poxiao.app.data.agent.MultiAgentRouter
+import com.poxiao.app.data.agent.Message
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 import com.poxiao.app.ui.interactions.SkeletonPlaceholder
 import java.time.LocalDate
@@ -241,6 +247,15 @@ fun CampusServicesScreen(
     // 注入 DeepSeek 教务直连的上下文状态
     var aiQuery by remember { mutableStateOf("") }
     var isAiAnalyzing by remember { mutableStateOf(false) }
+    var aiResponse by remember { mutableStateOf("") }
+    var aiReasoning by remember { mutableStateOf("") }
+    val agentRouter = remember { 
+        com.poxiao.app.data.agent.MultiAgentRouter(
+            sparkClient = com.poxiao.app.data.agent.SparkAgentClient(), 
+            deepSeekClient = com.poxiao.app.data.agent.DeepSeekAgentClient(),
+            volcengineClient = com.poxiao.app.data.agent.VolcengineAgentClient()
+        ) 
+    }
     val filteredBuildings = remember(buildings, buildingKeyword) {
         if (buildingKeyword.isBlank()) {
             buildings
@@ -375,13 +390,37 @@ fun CampusServicesScreen(
                             tint = PoxiaoThemeState.palette.primary.copy(alpha = 0.8f),
                             borderColor = PoxiaoThemeState.palette.primary.copy(alpha = 0.4f),
                             modifier = Modifier.bouncyClick(hapticManager = rememberHapticManager()) {
-                                if (aiQuery.isNotBlank()) {
+                                if (aiQuery.isNotBlank() && !isAiAnalyzing) {
                                     isAiAnalyzing = true
-                                    // 模拟网络请求或后续真实接入
+                                    aiResponse = ""
+                                    aiReasoning = ""
+                                    val queryCopy = aiQuery
+                                    aiQuery = ""
+                                    
+                                    val contextStr = buildString {
+                                        append("【当前用户的教务真实数据】\n")
+                                        if (gradeDetails.isNotEmpty()) {
+                                            append("成绩：\n")
+                                            gradeDetails.take(15).forEach { append("- ${it.title}: ${it.source} ${it.description}\n") }
+                                        }
+                                        if (emptyClassrooms.isNotEmpty()) {
+                                            append("空教室（${classroomDate}）：\n")
+                                            emptyClassrooms.take(10).forEach { append("- ${it.title}: ${it.description}\n") }
+                                        }
+                                    }
+                                    
                                     scope.launch {
-                                        kotlinx.coroutines.delay(1500)
+                                        val messages = listOf(
+                                            Message("system", "你是一个校园教务管家，请根据提供的教务上下文回答用户问题。"),
+                                            Message("user", "$contextStr\n\n用户问题：$queryCopy")
+                                        )
+                                        agentRouter.route(
+                                            messages = messages,
+                                            coreMemories = emptyList(),
+                                            onChunk = { chunk -> aiResponse += chunk },
+                                            onReasoningChunk = { chunk -> aiReasoning += chunk }
+                                        )
                                         isAiAnalyzing = false
-                                        aiQuery = ""
                                     }
                                 }
                             }
@@ -393,6 +432,18 @@ fun CampusServicesScreen(
                                 color = Color.White
                             )
                         }
+                    }
+                    
+                    // 渲染智能体回复结果（含深度思考与雷达图）
+                    if (aiResponse.isNotBlank() || aiReasoning.isNotBlank()) {
+                        Spacer(Modifier.height(8.dp))
+                        AssistantMessageContent(
+                            content = aiResponse,
+                            reasoningContent = aiReasoning.ifBlank { null },
+                            textColor = PoxiaoThemeState.palette.ink,
+                            textStyle = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)
+                        )
                     }
                 }
             }

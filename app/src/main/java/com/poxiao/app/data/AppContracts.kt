@@ -1,4 +1,4 @@
-﻿package com.poxiao.app.data
+package com.poxiao.app.data
 
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -8,6 +8,7 @@ data class ChatMessage(
     val id: String,
     val role: String,
     val content: String,
+    val reasoningContent: String? = null,
     val timestamp: Long,
 )
 
@@ -68,6 +69,7 @@ enum class AssistantProviderType {
     PREVIEW,
     SPARK,
     DEEPSEEK,
+    VOLCENGINE, // 火山 Agent
 }
 
 interface HiagentGateway {
@@ -174,6 +176,7 @@ class PreviewHiagentGateway : HiagentGateway {
             id = "assistant-${System.currentTimeMillis()}",
             role = "assistant",
             content = "已收到：$message。当前是本地预览智能体入口，后续可直接替换为真实接口。",
+            reasoningContent = null,
             timestamp = System.currentTimeMillis(),
         )
     }
@@ -184,6 +187,7 @@ class PreviewHiagentGateway : HiagentGateway {
             id = "assistant-voice-${System.currentTimeMillis()}",
             role = "assistant",
             content = "语音入口已预留，当前路径为 $audioUri。",
+            reasoningContent = null,
             timestamp = System.currentTimeMillis(),
         )
     }
@@ -194,6 +198,7 @@ class PreviewHiagentGateway : HiagentGateway {
             id = "assistant-image-${System.currentTimeMillis()}",
             role = "assistant",
             content = "图像入口已预留，提示词为：$prompt。",
+            reasoningContent = null,
             timestamp = System.currentTimeMillis(),
         )
     }
