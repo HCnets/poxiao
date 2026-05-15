@@ -87,7 +87,7 @@ class MultiAgentRouter(
     }
 
     /**
-     * 基于规则的轻量级意图分类器。
+     * 基于规则与正则模糊匹配的意图分类器。
      *
      * @param prompt 用户输入的原始文本
      * @return 应该处理该请求的模型提供商类型
@@ -96,69 +96,47 @@ class MultiAgentRouter(
         val normalized = prompt.lowercase().trim()
         if (normalized.isBlank()) return AssistantProviderType.SPARK
 
-        // ── 火山路由关键词：伴读管家 / 教务政策 / 选课排雷 ──
-        val volcengineKeywords = listOf(
-            "保研", "综测", "手册", "规定", "加分",
-            "选课", "怎么选", "评价", "给分", "老师",
-            "请假", "学工", "指南", "经验", "怎么做",
-            "排雷", "避坑", "资料", "方案", "大纲"
-        )
-
-        // ── DeepSeek 路由关键词：复杂推理 / 代码 / 数学推导 ──
-        val deepSeekKeywords = listOf(
-            // 数学与推导
-            "高数", "高等数学", "微积分", "线性代数", "概率论",
-            "推导", "证明", "求解", "方程", "定理", "极限",
-            "导数", "积分", "矩阵", "特征值", "微分",
-            // 编程与代码
-            "代码", "编程", "算法", "debug", "调试",
-            "数据结构", "leetcode", "编译", "报错",
-            "python", "java", "kotlin", "c++", "函数",
-            // 深度分析
-            "分析", "推理", "为什么", "怎么做", "原理",
-            "深度", "逻辑", "归纳", "总结建议", "帮我看看",
-            "优化建议", "对比", "区别", "优缺点",
-        )
-
-        // ── 星火路由关键词：轻量 / 闲聊 / 校园生活 ──
-        val sparkKeywords = listOf(
-            "课表", "课程", "上课", "教室",
-            "闲聊", "聊天", "你好", "嗨", "哈哈",
-            "天气", "吃饭", "食堂",
-            "待办", "任务", "番茄", "专注",
-            "复习", "考试", "成绩",
-            "图书馆", "地图", "导航",
-        )
-
-        // 优先匹配 火山 关键词（教务伴读优先级最高）
-        for (keyword in volcengineKeywords) {
-            if (normalized.contains(keyword)) {
-                return AssistantProviderType.VOLCENGINE
-            }
+        // ── 1. 显式指令强路由 (Explicit Override) ──
+        // 允许用户通过特殊前缀直接强制唤起指定的智能体
+        if (normalized.startsWith("/v") || normalized.startsWith("@火山") || normalized.startsWith("@教务")) {
+            return AssistantProviderType.VOLCENGINE
         }
-
-        // 其次匹配 DeepSeek 关键词（复杂推理优先级较高）
-        for (keyword in deepSeekKeywords) {
-            if (normalized.contains(keyword)) {
-                return AssistantProviderType.DEEPSEEK
-            }
+        if (normalized.startsWith("/d") || normalized.startsWith("@ds") || normalized.startsWith("@深度")) {
+            return AssistantProviderType.DEEPSEEK
         }
-
-        // 其次匹配星火关键词
-        for (keyword in sparkKeywords) {
-            if (normalized.contains(keyword)) {
-                return AssistantProviderType.SPARK
-            }
-        }
-
-        // 兜底：短问题（≤6 字）通常为闲聊，路由至星火
-        if (prompt.trim().length <= 6) {
+        if (normalized.startsWith("/s") || normalized.startsWith("@星火") || normalized.startsWith("@闲聊")) {
             return AssistantProviderType.SPARK
         }
 
-        // 中等长度问题倾向于星火（更稳定、更快）
+        // ── 2. 模糊正则匹配 (Fuzzy Regex Matching) ──
+        // 包含常见的错别字、同音词以及核心语义簇，解决模糊输入无法匹配的问题
+        val volcengineRegex = Regex("保研|报验|保延|包严|综测|总测|综合测评|加分|加芬|选课|选客|排雷|避坑|大纲|学分|政策|手册|教务|怎么选|给分|老师评价|请假|学工|指南|经验")
+        val deepSeekRegex = Regex("高数|高等数学|微积分|线代|代数|概率论|推导|证明|求解|方程|定理|极限|导数|积分|矩阵|特征值|微分|代码|编程|算法|debug|调试|数据结构|leetcode|编译|报错|python|java|kotlin|c\\+\\+|函数|分析|推理|原理|深度|逻辑|归纳")
+        val sparkRegex = Regex("课表|课程|上课|教室|闲聊|聊天|你好|天气|吃饭|食堂|待办|任务|番茄|专注|复习|考试|成绩|图书馆|地图|导航")
+
+        // 优先匹配 火山 关键词（教务伴读优先级最高）
+        if (volcengineRegex.containsMatchIn(normalized)) {
+            return AssistantProviderType.VOLCENGINE
+        }
+
+        // 其次匹配 DeepSeek 关键词（复杂推理优先级较高）
+        if (deepSeekRegex.containsMatchIn(normalized)) {
+            return AssistantProviderType.DEEPSEEK
+        }
+
+        // 其次匹配星火关键词
+        if (sparkRegex.containsMatchIn(normalized)) {
+            return AssistantProviderType.SPARK
+        }
+
+        // ── 3. 兜底策略 ──
+        // 短问题（≤6 字）通常为闲聊，路由至星火
+        if (normalized.length <= 6) {
+            return AssistantProviderType.SPARK
+        }
+
         // 长问题（>30 字）倾向于 DeepSeek（需要深度理解）
-        return if (prompt.trim().length > 30) {
+        return if (normalized.length > 30) {
             AssistantProviderType.DEEPSEEK
         } else {
             AssistantProviderType.SPARK
