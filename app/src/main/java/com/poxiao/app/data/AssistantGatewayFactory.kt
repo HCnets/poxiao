@@ -124,7 +124,7 @@ object AssistantGatewayFactory {
     ): HiagentGateway {
         val sparkClient = SparkAgentClient()
         val deepSeekClient = DeepSeekAgentClient()
-        val volcengineClient = VolcengineAgentClient(studentId = studentId.ifBlank { "poxiao_user_123" })
+        val volcengineClient = VolcengineAgentClient(studentId = studentId)
         val router = MultiAgentRouter(
             sparkClient = sparkClient,
             deepSeekClient = deepSeekClient,

@@ -11,9 +11,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Psychology
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -22,7 +36,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.data.AssistantContextSummary
@@ -274,22 +290,41 @@ internal fun HomeAssistantModuleCard(
             }
             visibleMessages.forEachIndexed { index, message ->
                 key(message.id) {
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = when (message.role) {
-                            "assistant" -> palette.card.copy(alpha = 0.52f)
-                            "system" -> TeaGreen.copy(alpha = 0.24f)
-                            else -> Color(0x2A2F7553)
-                        },
-                    ) {
-                        AssistantMessageContent(
-                            content = message.content,
-                            reasoningContent = message.reasoningContent,
-                            modifier = Modifier.padding(14.dp),
-                            textStyle = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-                            textColor = PineInk,
-                            onActionClick = onActionClick
-                        )
+                    // 判断这条消息的来源（我们可以在 message 中增加 provider 字段，但目前通过简单的特征或者默认给予边框）
+                    // 为了向前兼容，我们可以根据 providerType 动态赋予左侧边框。由于 Message 实体目前可能没有存 provider，
+                    // 我们暂且在气泡渲染时默认给予星火主题色，如果有办法获取 provider，可以做动态切换。
+                    val (bubbleBg, indicatorColor) = when (message.role) {
+                        "assistant" -> palette.card.copy(alpha = 0.52f) to ForestGreen.copy(alpha = 0.8f)
+                        "system" -> TeaGreen.copy(alpha = 0.24f) to Color.Transparent
+                        else -> Color(0x2A2F7553) to Color.Transparent
+                    }
+
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        if (message.role == "assistant") {
+                            Box(
+                                modifier = Modifier
+                                    .padding(vertical = 8.dp)
+                                    .width(3.dp)
+                                    .height(24.dp)
+                                    .clip(RoundedCornerShape(1.5.dp))
+                                    .background(indicatorColor)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = bubbleBg,
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            AssistantMessageContent(
+                                content = message.content,
+                                reasoningContent = message.reasoningContent,
+                                modifier = Modifier.padding(14.dp),
+                                textStyle = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
+                                textColor = PineInk,
+                                onActionClick = onActionClick
+                            )
+                        }
                     }
                 }
                 if (index != visibleMessages.lastIndex) Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
@@ -318,6 +353,58 @@ internal fun HomeAssistantModuleCard(
                 }
             }
             Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
+
+            // --- 多智能体路由实时状态预测 Pill ---
+            val router = remember { MultiAgentRouter(com.poxiao.app.data.agent.SparkAgentClient(), com.poxiao.app.data.agent.DeepSeekAgentClient(), com.poxiao.app.data.agent.VolcengineAgentClient()) }
+            val predictedModel = remember(prompt) { router.classify(prompt) }
+            
+            val (pillColor, pillText, pillIcon) = when (predictedModel) {
+                com.poxiao.app.data.AssistantProviderType.DEEPSEEK -> Triple(
+                    Color(0xFF2C52F5).copy(alpha = 0.8f),
+                    "DeepSeek V4 Pro 正在思考",
+                    Icons.Rounded.Psychology
+                )
+                com.poxiao.app.data.AssistantProviderType.VOLCENGINE -> Triple(
+                    Color(0xFFFF5722).copy(alpha = 0.8f),
+                    "火山 HiAgent 校园知识库已接入",
+                    Icons.Rounded.AccountBalance
+                )
+                else -> Triple(
+                    PoxiaoThemeState.palette.primary,
+                    "星火小助手",
+                    Icons.Rounded.AutoAwesome
+                )
+            }
+
+            AnimatedVisibility(
+                visible = prompt.isNotBlank(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .padding(bottom = 6.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(pillColor.copy(alpha = 0.12f))
+                        .border(0.5.dp, pillColor.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = pillIcon,
+                        contentDescription = null,
+                        tint = pillColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = pillText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = pillColor
+                    )
+                }
+            }
+
             LiquidGlassTextField(
                 value = prompt,
                 onValueChange = onPromptChange,

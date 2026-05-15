@@ -31,7 +31,7 @@ import com.poxiao.app.data.network.GlobalOkHttpClient
  * ```
  */
 class VolcengineAgentClient(
-    private val studentId: String = "poxiao_user_123",
+    private val studentId: String = "poxiao_user_default", // 由外部传入真实的 UserID
     private val baseUrl: String = resolveBaseUrl(),
     private val apiKey: String = resolveApiKey(),
     private val botId: String = resolveBotId(),
