@@ -4,12 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -18,8 +21,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
@@ -41,6 +42,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.poxiao.app.data.agent.MultiAgentRouter
+import com.poxiao.app.data.agent.SparkAgentClient
+import com.poxiao.app.data.agent.DeepSeekAgentClient
+import com.poxiao.app.data.agent.VolcengineAgentClient
+import com.poxiao.app.data.AssistantProviderType
 import com.poxiao.app.data.AssistantContextSummary
 import com.poxiao.app.data.AssistantConversation
 import com.poxiao.app.data.AssistantToolDefinition
@@ -355,16 +361,16 @@ internal fun HomeAssistantModuleCard(
             Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
 
             // --- 多智能体路由实时状态预测 Pill ---
-            val router = remember { MultiAgentRouter(com.poxiao.app.data.agent.SparkAgentClient(), com.poxiao.app.data.agent.DeepSeekAgentClient(), com.poxiao.app.data.agent.VolcengineAgentClient()) }
+            val router = remember { MultiAgentRouter(SparkAgentClient(), DeepSeekAgentClient(), VolcengineAgentClient()) }
             val predictedModel = remember(prompt) { router.classify(prompt) }
             
             val (pillColor, pillText, pillIcon) = when (predictedModel) {
-                com.poxiao.app.data.AssistantProviderType.DEEPSEEK -> Triple(
+                AssistantProviderType.DEEPSEEK -> Triple(
                     Color(0xFF2C52F5).copy(alpha = 0.8f),
                     "DeepSeek V4 Pro 正在思考",
                     Icons.Rounded.Psychology
                 )
-                com.poxiao.app.data.AssistantProviderType.VOLCENGINE -> Triple(
+                AssistantProviderType.VOLCENGINE -> Triple(
                     Color(0xFFFF5722).copy(alpha = 0.8f),
                     "火山 HiAgent 校园知识库已接入",
                     Icons.Rounded.AccountBalance
