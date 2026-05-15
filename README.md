@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.10.0_Multi_Agent_Router-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.10.0" />
+  <img src="https://img.shields.io/badge/Version-1.10.2_Agent_Network_Core-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.10.2" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,8 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.10.2 (Agent Network Core & Swipe Stutter Fix)** 现已发布。本次更新完成了底层渲染生命周期的终极优化：彻底解决了全面屏手势（如上划返回桌面）时由 GPU 渲染过载导致的系统级过渡动画卡顿（抽搐）问题，通过注入 `LocalWindowInfo.current.isWindowFocused` 实现了毫秒级 GPU 降级。此外，端侧智能体中枢网络 (`MultiAgentRouter`) 与火山引擎 (HiAgent) 的网络层已成功闭环，实现了抗 TCP 断连 (EOFException) 的防御性 SSE 流式解析，并在端侧支持 `ActionPill` 的原生渲染转换。
 
 **v1.10.1 (Knowledge Base Compliance & Isolation)** 现已发布。本次更新完成了 C库（自救群民间资料）的深度合规清洗与多级分类隔离，彻底剥离了可能触碰红线的严重违规与敏感文件，并重新生成了脱敏且干净的三维知识库压缩包。所有安全合规资料已准备就绪，确保火山 Agent 平台数据输入的纯净性。
 
@@ -72,36 +74,37 @@
 | `08` | **全域深拆** | **原子级解耦**：完成 Scaffold, Todo, Schedule, More 等核心模块的 Thin Shell 改造。 |
 | `09` | **联动增强** | **逻辑闭环** | 实现复习-待办-课表-番茄钟四端联动，支持掌握度智能写回。 |
 | `10` | **多产品线** | **架构演进** | 引入 hitsz / academic / lite 产品线方案，支持能力感知的动态裁剪。 |
-| `11` | **多智能体** | **内核升级** | 落地基于 `async` 的并行专家网络与 DeepSeek 反思协议，实现主动式助理。 |
-| `12` | **极致 UI** | **视觉升维** | 落地 Liquid Glass 2.0，重塑卡片排版留白，增加 SharedElement 共享元素路由过渡与全局 Haptics 触觉物理反馈。 |
-| `13` | **v1.2.0** | **多智能体与液态玻璃 2.0 (MAS & Liquid Glass 2.0)** | 落地基于协程并行的专家智能体系统 (Multi-Agent System)，UI 引入物理视差陀螺仪动效与风格无级自定义。实现主动式学务助手与高定物理动效。 |
-| `14` | **v1.2.1** | **骨架屏与修复 (Skeleton & Fixes)** | 全面引入骨架屏 (SkeletonPlaceholder) 过渡状态，修复多处编译时重声明与模型冲突。优化了应用启动时的空间连贯性。 |
-| `15` | **v1.2.2** | **陀螺仪调优 (Gyroscope Refinement)** | 为陀螺仪视差引入 Leaky Integrator 自居中算法，解决初始姿态偏移与抖动问题。提升了 UI 在动态握持下的防抖平滑度。 |
-| `16` | **v1.2.3** | **全局组件大一统 (Global Unity)** | 将二级页面老旧 Surface 替换为 LiquidGlass，引入顶层 Z 轴悬浮岛 (Floating Header) 布局。消灭应用内部风格割裂感。 |
-| `17` | **v1.2.4** | **人机工程学重构 (Ergonomics Overhaul)** | 对重度输入模块进行视线焦点与按键网格重组，支持不等宽键盘与实时公式推演反馈。提升了计算过程中的交互顺滑度。 |
-| `18` | **v1.2.5** | **便当盒布局 (Bento Box Layout)** | 彻底重构首页模块加载引擎，全面引入 Bento Box (便当盒) 交错网格布局。大幅提升首页仪表盘科技感与空间利用率。 |
-| `19` | **v1.2.6** | **黄金流交互革命 (Golden Flow)** | 彻底重构科学计算器，采用固定底部键盘布局，引入 `FocusTarget` 全局焦点路由系统。解决了长列表滚动交互的痛点。 |
-| `20` | **v1.2.7** | **黑曜石霓虹进化 (Obsidian Neon)** | 全量落地计算器双主题美学 (iOS-like / Obsidian)，为交互组件注入物理级 HapticFeedback。提升了操作的物理反馈质感。 |
-| `21` | **v1.2.8** | **专业工具链与手势 (Pro Toolchain)** | 重构方程、复数、向量等专业模块，支持极坐标运算；为历史记录引入侧滑删除 (Swipe-to-Dismiss) 高阶交互。 |
-| `22` | **v1.2.9** | **工作区头部修复 (Header Layout Fix)** | 优化顶部信息卡片排版，将标题由纵向改为横向紧凑排列，解决了进入模块时卡片遮挡操作面板的空间冲突问题。 |
-| `23` | **v1.3.0** | **终极计算器 (Ultimate Calculator)** | 引入 Swipe-on-Keys 全域侧滑交互、Undo/Redo 堆栈、Base-N 实时预览与智能括号补全。实现了操作零层级跃迁。 |
-| `24` | **v1.3.1** | **自然数学引擎 (Natural Math Engine)** | 实现自然数学渲染 (WYSIWYG)，支持分式、根号递归排版。开发物理光标 (Logical Cursor) 逻辑跳转系统。 |
-| `25` | **v1.3.2** | **感知增强 (Intelligence Awareness)** | 引入实时函数图像预览 (Graphing Sparkline)，利用物理引擎实装光标刻度感触觉。增强了公式输入的直观物理感知。 |
-| `26` | **v1.3.3** | **单位感知计算 (Unit-Aware Computation)** | 科学计算器支持物理单位感知计算，实现 `UnitDimension` 量纲代数系统。支持单位自动推导与兼容性校验。 |
-| `27` | **v1.3.5** | **架构稳定性加固 (Stability Refinement)** | 实施递归深度监控 (上限 100 层) 与表达式长度限制。注入全局 `runCatching` 异常拦截器，杜绝 StackOverflow。 |
-| `28` | **v1.3.6** | **渲染管线修复 (Pipeline Fix)** | 修正 Compose 渲染管线中的非法 Composable 调用。下沉 UI 防御逻辑至解析层，实现“静默降级”渲染机制。 |
-| `29` | **v1.3.7** | **历史记录稳定性 (History Stabilization)** | 引入 `HistoryRecord` 唯一标识符系统 (UID)。解决 `LazyColumn` 在 `reverseLayout` 下使用非稳定 Key 导致的滑动闪退。 |
-| `30` | **v1.3.8** | **可视化网格输入 (Natural Grid Input)** | 重构矩阵与向量模块为可视化网格布局，支持物理单元格导航与嵌套渲染。实现类似 Excel 的无缝单元格跳转交互。 |
-| `31` | **v1.3.9** | **方程可视化革命 (Equation WYSIWYG)** | 彻底重构方程模块为所见即所得 (WYSIWYG) 布局，支持系数网格的物理焦点导航。 |
-| `32` | **v1.4.1** | **统计数据网格化 (Statistics Data Grid)** | 重构统计模块为专业数据网格布局，支持 X/Y 序列的可视化编辑与物理焦点导航。 |
-| `33` | **v1.5.0** | **灵动屏与视觉升级 (Dynamic Display & UX)** | 为科学计算器引入“灵动屏”视觉体系，增强 Liquid Glass 2.0 呼吸光效与卡片微动效；全面优化各专业模块的 UI 层次感。 |
-| `34` | **v1.9.0** | **UI品质大重构 (De-noise & Systematize)** | 字体SansSerif化、LiquidGlass参数收敛至克制、全局卡片切换为纯色Surface、语义色体系精简为中性灰阶，彻底消除"花哨廉价"感。 |
-| `35` | **v1.9.6** | **全局硬编码清零 (Final Whiteout)** | 彻底清除四文件的 `Color.White` 硬编码为 `palette.card` 语义色；边框同步减半强化克制感；全局 UI 层除 LiquidGlass 外已无裸白色，语义色体系 100% 覆盖，实现完美暗色模式与自适应。 |
-| `36` | **v1.9.7** | **UI/UX 维度再进化 (Dimension Upgrade)** | 全面升级二级功能目录 `MoreScreen.kt`。引入 `LiquidGlassTextField` 与 `CollapsingToolbar` 折叠视差过渡，并为版本号 Tag 赋予呼吸光晕动画，质感向 Apple/Craft 商业级水准靠拢。 |
-| `37` | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
-| `当前` | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| `历史版本` | **v1.10.1** | **知识库合规隔离与脱敏 (Knowledge Base Compliance)** | **核心数据基建**：彻底完成 C 库资料的多级分类与合规筛查，剥离红线违规与黄线敏感文件，确保上传至火山 Agent 平台的语料符合数据安全与学术诚信规范，彻底消除 AI 幻觉引发的合规风险。 |
-| `历史版本` | **v1.10.0** | **多智能体路由与全域伴读 (Multi-Agent Router)** | **AI 内核革命**：1. **路由中枢**：手写 `MultiAgentRouter` 桥接层，基于意图动态派发至星火 (Spark) 与 DeepSeek V4 Pro 双脑系统。2. **本地数据感知**：智能体通过读取本地 `SharedPreferences` 的日程、待办，结合 `LocalTime` 引擎输出千人千面的分时段感性问候。3. **多模态学情诊断**：利用正则拦截大模型生成的 `chart:radar` Markdown，并在本地原生渲染为 Compose 蜘蛛网雷达图，彻底解决数据隐私与 AI 幻觉，完成多模态仪表盘的基建闭环。 |
+| 11 | **多智能体** | **内核升级** | 落地基于 `async` 的并行专家网络与 DeepSeek 反思协议，实现主动式助理。 |
+| 12 | **极致 UI** | **视觉升维** | 落地 Liquid Glass 2.0，重塑卡片排版留白，增加 SharedElement 共享元素路由过渡与全局 Haptics 触觉物理反馈。 |
+| 13 | **v1.2.0** | **多智能体与液态玻璃 2.0 (MAS & Liquid Glass 2.0)** | 落地基于协程并行的专家智能体系统 (Multi-Agent System)，UI 引入物理视差陀螺仪动效与风格无级自定义。实现主动式学务助手与高定物理动效。 |
+| 14 | **v1.2.1** | **骨架屏与修复 (Skeleton & Fixes)** | 全面引入骨架屏 (SkeletonPlaceholder) 过渡状态，修复多处编译时重声明与模型冲突。优化了应用启动时的空间连贯性。 |
+| 15 | **v1.2.2** | **陀螺仪调优 (Gyroscope Refinement)** | 为陀螺仪视差引入 Leaky Integrator 自居中算法，解决初始姿态偏移与抖动问题。提升了 UI 在动态握持下的防抖平滑度。 |
+| 16 | **v1.2.3** | **全局组件大一统 (Global Unity)** | 将二级页面老旧 Surface 替换为 LiquidGlass，引入顶层 Z 轴悬浮岛 (Floating Header) 布局。消灭应用内部风格割裂感。 |
+| 17 | **v1.2.4** | **人机工程学重构 (Ergonomics Overhaul)** | 对重度输入模块进行视线焦点与按键网格重组，支持不等宽键盘与实时公式推演反馈。提升了计算过程中的交互顺滑度。 |
+| 18 | **v1.2.5** | **便当盒布局 (Bento Box Layout)** | 彻底重构首页模块加载引擎，全面引入 Bento Box (便当盒) 交错网格布局。大幅提升首页仪表盘科技感与空间利用率。 |
+| 19 | **v1.2.6** | **黄金流交互革命 (Golden Flow)** | 彻底重构科学计算器，采用固定底部键盘布局，引入 `FocusTarget` 全局焦点路由系统。解决了长列表滚动交互的痛点。 |
+| 20 | **v1.2.7** | **黑曜石霓虹进化 (Obsidian Neon)** | 全量落地计算器双主题美学 (iOS-like / Obsidian)，为交互组件注入物理级 HapticFeedback。提升了操作的物理反馈质感。 |
+| 21 | **v1.2.8** | **专业工具链与手势 (Pro Toolchain)** | 重构方程、复数、向量等专业模块，支持极坐标运算；为历史记录引入侧滑删除 (Swipe-to-Dismiss) 高阶交互。 |
+| 22 | **v1.2.9** | **工作区头部修复 (Header Layout Fix)** | 优化顶部信息卡片排版，将标题由纵向改为横向紧凑排列，解决了进入模块时卡片遮挡操作面板的空间冲突问题。 |
+| 23 | **v1.3.0** | **终极计算器 (Ultimate Calculator)** | 引入 Swipe-on-Keys 全域侧滑交互、Undo/Redo 堆栈、Base-N 实时预览与智能括号补全。实现了操作零层级跃迁。 |
+| 24 | **v1.3.1** | **自然数学引擎 (Natural Math Engine)** | 实现自然数学渲染 (WYSIWYG)，支持分式、根号递归排版。开发物理光标 (Logical Cursor) 逻辑跳转系统。 |
+| 25 | **v1.3.2** | **感知增强 (Intelligence Awareness)** | 引入实时函数图像预览 (Graphing Sparkline)，利用物理引擎实装光标刻度感触觉。增强了公式输入的直观物理感知。 |
+| 26 | **v1.3.3** | **单位感知计算 (Unit-Aware Computation)** | 科学计算器支持物理单位感知计算，实现 `UnitDimension` 量纲代数系统。支持单位自动推导与兼容性校验。 |
+| 27 | **v1.3.5** | **架构稳定性加固 (Stability Refinement)** | 实施递归深度监控 (上限 100 层) 与表达式长度限制。注入全局 `runCatching` 异常拦截器，杜绝 StackOverflow。 |
+| 28 | **v1.3.6** | **渲染管线修复 (Pipeline Fix)** | 修正 Compose 渲染管线中的非法 Composable 调用。下沉 UI 防御逻辑至解析层，实现“静默降级”渲染机制。 |
+| 29 | **v1.3.7** | **历史记录稳定性 (History Stabilization)** | 引入 `HistoryRecord` 唯一标识符系统 (UID)。解决 `LazyColumn` 在 `reverseLayout` 下使用非稳定 Key 导致的滑动闪退。 |
+| 30 | **v1.3.8** | **可视化网格输入 (Natural Grid Input)** | 重构矩阵与向量模块为可视化网格布局，支持物理单元格导航与嵌套渲染。实现类似 Excel 的无缝单元格跳转交互。 |
+| 31 | **v1.3.9** | **方程可视化革命 (Equation WYSIWYG)** | 彻底重构方程模块为所见即所得 (WYSIWYG) 布局，支持系数网格的物理焦点导航。 |
+| 32 | **v1.4.1** | **统计数据网格化 (Statistics Data Grid)** | 重构统计模块为专业数据网格布局，支持 X/Y 序列的可视化编辑与物理焦点导航。 |
+| 33 | **v1.5.0** | **灵动屏与视觉升级 (Dynamic Display & UX)** | 为科学计算器引入“灵动屏”视觉体系，增强 Liquid Glass 2.0 呼吸光效与卡片微动效；全面优化各专业模块的 UI 层次感。 |
+| 34 | **v1.9.0** | **UI品质大重构 (De-noise & Systematize)** | 字体SansSerif化、LiquidGlass参数收敛至克制、全局卡片切换为纯色Surface、语义色体系精简为中性灰阶，彻底消除"花哨廉价"感。 |
+| 35 | **v1.9.6** | **全局硬编码清零 (Final Whiteout)** | 彻底清除四文件的 `Color.White` 硬编码为 `palette.card` 语义色；边框同步减半强化克制感；全局 UI 层除 LiquidGlass 外已无裸白色，语义色体系 100% 覆盖，实现完美暗色模式与自适应。 |
+| 36 | **v1.9.7** | **UI/UX 维度再进化 (Dimension Upgrade)** | 全面升级二级功能目录 `MoreScreen.kt`。引入 `LiquidGlassTextField` 与 `CollapsingToolbar` 折叠视差过渡，并为版本号 Tag 赋予呼吸光晕动画，质感向 Apple/Craft 商业级水准靠拢。 |
+| 37 | **v1.10.0** | **多智能体与端侧 LUI (Multi-Agent & LUI)** | 构建端侧 Multi-Agent Router 中枢，接管 Spark/DeepSeek/HiAgent 流量分发；原生渲染大模型输出的 ActionPill（待办/番茄钟）。 |
+| 38 | **v1.10.1** | **合规知识库清洗 (Compliance Isolation)** | 构建脱敏与红线清洗管道，彻底剥离 C 库中的学术不端及违规灰产数据，输出纯净版知识库压缩包供火山 Agent 使用。 |
+| 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
+| 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
+| 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
 | `历史版本` | **v1.8.3** | **UI重叠与陀螺仪性能修复 (UI & Gyroscope Fixes)** | 移除实验性 `SharedTransitionLayout` 以修复计算器与更多界面的重叠问题；将 LiquidGlass 陀螺仪动效由 `animateTo` 切换为 `snapTo`，消除计算延迟与卡顿，恢复极速响应；恢复稳定纯净的视觉参数。 |
 | `历史版本` | **v1.8.2** | **手势冲突修复与体验闭环 (Gesture & UX Finalization)** | 彻底解决拖拽手势与 LazyColumn 滚动的冲突问题，构建基于 `awaitPointerEventScope` 的状态机；清理白皮书相关的破坏性 UI 实验。 |
 | `历史版本` | **v1.8.1** | **深度数学渲染与矩阵演算 (Deep Math & Matrix CAS)** | 修复 `NaturalMathRenderer` 对 `y` 变量等单一字符的识别漏洞，彻底重构 `MatrixModulePro` 引入完整的 Cramer 法则行列式、伴随矩阵求逆以及点乘乘法，替换所有占位符，实现真实的计算能力 。 |
