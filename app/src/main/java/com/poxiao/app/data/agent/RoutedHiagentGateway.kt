@@ -133,7 +133,7 @@ class RoutedHiagentGateway(
         return if (detail.isBlank()) {
             "$providerName 暂时不可用，请稍后再试。"
         } else {
-            "$providerName 暂时不可用，原因：$detail"
+            "$providerName 暂时不可用，原因：$detail\n\n(内部错误码: ${result.provider})"
         }
     }
 }

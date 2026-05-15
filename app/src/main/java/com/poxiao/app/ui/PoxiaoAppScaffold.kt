@@ -22,6 +22,9 @@ internal fun PoxiaoAppScaffold(
     customAlpha: Float,
     customHueOffset: Float,
     customSaturation: Float,
+    gyroIntensity: Float,
+    gyroInvertX: Boolean,
+    gyroInvertY: Boolean,
     onThemePresetChange: (PoxiaoThemePreset) -> Unit,
     onDensityPresetChange: (UiDensityPreset) -> Unit,
     onGlassStrengthChange: (GlassStrengthPreset) -> Unit,
@@ -31,6 +34,9 @@ internal fun PoxiaoAppScaffold(
     onCustomAlphaChange: (Float) -> Unit,
     onCustomHueOffsetChange: (Float) -> Unit,
     onCustomSaturationChange: (Float) -> Unit,
+    onGyroIntensityChange: (Float) -> Unit,
+    onGyroInvertXChange: (Boolean) -> Unit,
+    onGyroInvertYChange: (Boolean) -> Unit,
 ) {
     val scaffoldState = rememberPoxiaoAppScaffoldState(editionCapabilities)
     PoxiaoAppScaffoldEffects(scaffoldState)
@@ -47,6 +53,9 @@ internal fun PoxiaoAppScaffold(
         customAlpha = customAlpha,
         customHueOffset = customHueOffset,
         customSaturation = customSaturation,
+        gyroIntensity = gyroIntensity,
+        gyroInvertX = gyroInvertX,
+        gyroInvertY = gyroInvertY,
         onThemePresetChange = onThemePresetChange,
         onDensityPresetChange = onDensityPresetChange,
         onGlassStrengthChange = onGlassStrengthChange,
@@ -56,5 +65,8 @@ internal fun PoxiaoAppScaffold(
         onCustomAlphaChange = onCustomAlphaChange,
         onCustomHueOffsetChange = onCustomHueOffsetChange,
         onCustomSaturationChange = onCustomSaturationChange,
+        onGyroIntensityChange = onGyroIntensityChange,
+        onGyroInvertXChange = onGyroInvertXChange,
+        onGyroInvertYChange = onGyroInvertYChange,
     )
 }

@@ -29,11 +29,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -290,187 +298,239 @@ fun ExportCenterScreen(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        palette.backgroundTop.copy(alpha = 0.95f),
-                        palette.backgroundBottom.copy(alpha = 0.98f),
+                        palette.backgroundTop,
+                        palette.backgroundBottom,
                     )
                 )
             ),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 120.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 20.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 26.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
-            ExportGlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text("导出中心", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
+                    Text("一键生成极简数据卡片", style = MaterialTheme.typography.bodyMedium, color = palette.ink.copy(alpha = 0.6f))
+                }
+                com.poxiao.app.ui.LiquidGlassSurface(
+                    cornerRadius = 16.dp,
+                    tint = palette.card.copy(alpha = 0.5f),
+                    borderColor = palette.cardBorder,
+                    modifier = Modifier.clickable { onBack() },
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(0.76f),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text("导出中心", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
-                        Text(
-                            "支持主题联动、版式切换、范围筛选和对象定向导出。",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = palette.softText,
-                        )
-                    }
-                    ActionPill("返回", palette.secondary, onClick = onBack)
+                    androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.ArrowBack, contentDescription = "返回", tint = palette.ink, modifier = Modifier.padding(12.dp).size(20.dp))
                 }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(statusText, style = MaterialTheme.typography.bodyMedium, color = palette.softText)
-                if (history.value.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Text("最近导出", style = MaterialTheme.typography.titleMedium, color = palette.ink)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    ExportChipRow(
-                        options = history.value.map {
-                    "${it.bundleName} · ${it.action} · ${it.templateName}"
-                        },
-                        selected = "",
-                        active = palette.primary,
-                        idle = palette.secondary,
-                    ) { clicked ->
-                        val record = history.value.firstOrNull {
-                    "${it.bundleName} · ${it.action} · ${it.templateName}" == clicked
+            }
+        }
+        
+        if (statusText.isNotBlank()) {
+            item {
+                Text(statusText, style = MaterialTheme.typography.bodySmall, color = palette.primary)
+            }
+        }
+
+        // Global Configuration Bento
+        item {
+            com.poxiao.app.ui.LiquidGlassSurface(
+                cornerRadius = 24.dp,
+                tint = palette.card.copy(alpha = 0.4f),
+                borderColor = palette.cardBorder.copy(alpha = 0.2f),
+                glowColor = palette.cardGlow.copy(alpha = 0.1f),
+            ) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text("全局导出设置", style = MaterialTheme.typography.titleMedium, color = palette.ink)
+                    
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("导出范围", style = MaterialTheme.typography.labelMedium, color = palette.ink.copy(alpha = 0.6f))
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ExportRange.entries.forEach { range ->
+                                ExportFilterPill(
+                                    title = range.title,
+                                    selected = range == selectedRange,
+                                    activeColor = palette.primary,
+                                ) {
+                                    selectedRange = range
+                                    exportPrefs.edit().putString("range", range.name).apply()
+                                    statusText = "已切换导出范围为：${range.title}"
+                                }
+                            }
                         }
-                        if (record != null) {
-                            restoreHistory(record)
-                        } else {
-                            statusText = "最近导出：$clicked"
+                    }
+                    
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("卡片版式", style = MaterialTheme.typography.labelMedium, color = palette.ink.copy(alpha = 0.6f))
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ExportTemplate.entries.forEach { template ->
+                                ExportFilterPill(
+                                    title = template.title,
+                                    selected = template == selectedTemplate,
+                                    activeColor = palette.primary,
+                                ) {
+                                    selectedTemplate = template
+                                    exportPrefs.edit().putString("template", template.name).apply()
+                                    statusText = "已切换卡片版式为：${template.title}"
+                                }
+                            }
                         }
                     }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                ExportChipRow(
-                    options = ExportTemplate.entries.map { it.title },
-                    selected = selectedTemplate.title,
-                    active = palette.primary,
-                    idle = palette.secondary,
-                ) { clicked ->
-                    selectedTemplate = ExportTemplate.entries.first { it.title == clicked }
-                    exportPrefs.edit().putString("template", selectedTemplate.name).apply()
-                    statusText = "当前导出模板已切换为“$clicked”。"
-                }
-                Spacer(modifier = Modifier.height(10.dp))
-                ExportChipRow(
-                    options = ExportRange.entries.map { it.title },
-                    selected = selectedRange.title,
-                    active = palette.primary,
-                    idle = palette.secondary,
-                ) { clicked ->
-                    selectedRange = ExportRange.entries.first { it.title == clicked }
-                    exportPrefs.edit().putString("range", selectedRange.name).apply()
-                    statusText = "当前导出范围已切换为“$clicked”。"
                 }
             }
         }
 
-        items(items, key = { it.bundle.name }) { item ->
-            ExportGlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top,
+        if (history.value.isNotEmpty()) {
+            item {
+                com.poxiao.app.ui.LiquidGlassSurface(
+                    cornerRadius = 24.dp,
+                    tint = palette.card.copy(alpha = 0.4f),
+                    borderColor = palette.cardBorder.copy(alpha = 0.2f),
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(0.72f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(item.bundle.title, style = MaterialTheme.typography.titleLarge, color = palette.ink)
-                        Text(item.bundle.subtitle, style = MaterialTheme.typography.bodyLarge, color = palette.softText)
+                    Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("最近导出", style = MaterialTheme.typography.titleMedium, color = palette.ink)
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            history.value.forEach { record ->
+                                ExportFilterPill(
+                                    title = "${record.bundleName} · ${record.action}",
+                                    selected = false,
+                                    activeColor = palette.primary,
+                                ) {
+                                    restoreHistory(record)
+                                }
+                            }
+                        }
                     }
-                    Text(item.previewCount, style = MaterialTheme.typography.titleMedium, color = item.bundle.accent)
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = item.preview,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.softText,
-                    maxLines = 6,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (item.targets.size > 1) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    ExportChipRow(
-                        options = item.targets,
-                        selected = targetSelections[item.bundle.name] ?: item.targets.first(),
-                        active = item.bundle.accent,
-                        idle = palette.secondary,
-                    ) { clicked ->
-                        targetSelections[item.bundle.name] = clicked
-                        exportPrefs.edit().putString("target_${item.bundle.name}", clicked).apply()
-                        statusText = "“${item.bundle.title}”已切换到对象“$clicked”。"
-                    }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ExportActionPill("复制文本", item.bundle.accent) { copyText(item.bundle.title, item.fullText) }
-                    ExportActionPill("保存文件", Ginkgo) { saveText(item) }
-                    ExportActionPill("系统分享", palette.secondary) { shareText(item.bundle.title, item.fullText) }
-                    ExportActionPill("分享卡片", palette.primary) { shareCard(item) }
                 }
             }
         }
-    }
-}
 
-@Composable
-private fun ExportGlassCard(content: @Composable ColumnScope.() -> Unit) {
-    val palette = PoxiaoThemeState.palette
-    LiquidGlassCard(
-        modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 28.dp,
-        contentPadding = PaddingValues(18.dp),
-        tint = palette.card.copy(alpha = 0.34f),
-        borderColor = palette.cardBorder.copy(alpha = 0.8f),
-        glowColor = palette.cardGlow.copy(alpha = 0.22f),
-        blurRadius = 12.dp,
-        refractionHeight = 12.dp,
-        refractionAmount = 18.dp,
-        content = content,
-    )
-}
+        item {
+            Text("导出模块", style = MaterialTheme.typography.titleMedium, color = palette.ink, modifier = Modifier.padding(top = 8.dp))
+        }
 
-@Composable
-private fun ExportActionPill(title: String, tint: Color, onClick: () -> Unit) {
-    Surface(
-        shape = RoundedCornerShape(18.dp),
-        color = tint.copy(alpha = 0.92f),
-        modifier = Modifier.clickable(onClick = onClick),
-    ) {
-        Text(
-            text = title,
-            color = Color.White,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-        )
-    }
-}
-
-@Composable
-private fun ExportChipRow(
-    options: List<String>,
-    selected: String,
-    active: Color,
-    idle: Color,
-    onClick: (String) -> Unit,
-) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        options.forEach { option ->
-            ExportActionPill(
-                title = option,
-                tint = if (option == selected) active else idle,
-                onClick = { onClick(option) },
+        // Bento Grid for Export Items
+        items(items) { item ->
+            ExportBentoCard(
+                item = item,
+                target = targetSelections[item.bundle.name] ?: item.targets.firstOrNull() ?: "全部",
+                onTargetChange = { newTarget ->
+                    targetSelections[item.bundle.name] = newTarget
+                    exportPrefs.edit().putString("target_${item.bundle.name}", newTarget).apply()
+                    statusText = "“${item.bundle.title}”已切换到对象“$newTarget”。"
+                },
+                onCopy = { copyText(item.bundle.title, item.fullText) },
+                onShareCard = { shareCard(item) },
+                onSaveText = { saveText(item) },
+                modifier = Modifier.fillMaxWidth()
             )
         }
+    }
+}
+
+@Composable
+private fun ExportFilterPill(title: String, selected: Boolean, activeColor: Color, onClick: () -> Unit) {
+    val palette = PoxiaoThemeState.palette
+    com.poxiao.app.ui.LiquidGlassSurface(
+        cornerRadius = 16.dp,
+        tint = if (selected) activeColor.copy(alpha = 0.15f) else palette.card.copy(alpha = 0.5f),
+        borderColor = if (selected) activeColor.copy(alpha = 0.3f) else palette.cardBorder.copy(alpha = 0.3f),
+        modifier = Modifier.clickable(onClick = onClick),
+    ) {
+        Text(title, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelMedium, color = if (selected) activeColor else palette.ink.copy(alpha = 0.8f))
+    }
+}
+
+@Composable
+private fun ExportBentoCard(
+    item: ExportItem,
+    target: String,
+    onTargetChange: (String) -> Unit,
+    onCopy: () -> Unit,
+    onShareCard: () -> Unit,
+    onSaveText: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = PoxiaoThemeState.palette
+    var showTargets by remember { mutableStateOf(false) }
+
+    com.poxiao.app.ui.LiquidGlassSurface(
+        cornerRadius = 24.dp,
+        tint = palette.card.copy(alpha = 0.6f),
+        borderColor = palette.cardBorder.copy(alpha = 0.4f),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(item.bundle.title, style = MaterialTheme.typography.titleLarge, color = palette.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.bundle.subtitle, style = MaterialTheme.typography.bodySmall, color = palette.ink.copy(alpha = 0.6f))
+                }
+                Text(item.previewCount, style = MaterialTheme.typography.titleMedium, color = item.bundle.accent)
+            }
+            
+            Text(
+                text = item.preview,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.ink.copy(alpha = 0.8f),
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+            )
+            
+            if (showTargets && item.targets.size > 1) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(item.targets) { t ->
+                            ExportFilterPill(
+                                title = t,
+                                selected = t == target,
+                                activeColor = item.bundle.accent
+                            ) {
+                                onTargetChange(t)
+                                showTargets = false
+                            }
+                        }
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (item.targets.size > 1) {
+                        ActionMiniButton("筛选对象", palette.ink.copy(alpha = 0.08f), palette.ink) { showTargets = true }
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
+                    ActionMiniButton("保存", palette.ink.copy(alpha = 0.08f), palette.ink, onSaveText)
+                    ActionMiniButton("复制", palette.ink.copy(alpha = 0.08f), palette.ink, onCopy)
+                    ActionMiniButton("生成卡片", item.bundle.accent.copy(alpha = 0.15f), item.bundle.accent, onShareCard)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActionMiniButton(text: String, bg: Color, contentColor: Color, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = bg,
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = contentColor,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+        )
     }
 }
 

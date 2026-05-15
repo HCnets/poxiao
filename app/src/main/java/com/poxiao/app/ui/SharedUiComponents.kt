@@ -666,12 +666,13 @@ internal fun <T> SelectionRow(
     selected: T,
     label: (T) -> String,
     onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val palette = PoxiaoThemeState.palette
     val densityPreset = LocalUiDensityPreset.current
     val staticGlass = LocalStaticGlassMode.current
     Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
+        modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp * densityPreset.scale),
     ) {
         options.forEach { item ->

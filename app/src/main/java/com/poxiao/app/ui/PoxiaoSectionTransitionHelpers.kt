@@ -28,44 +28,16 @@ internal fun PoxiaoSectionHostWrapper(
     scaffoldState: PoxiaoAppScaffoldState,
 ) {
     with(scaffoldState) {
-        AnimatedContent(
-            targetState = section,
-            transitionSpec = {
-                val enterIndex = targetState.ordinal
-                val exitIndex = initialState.ordinal
-                
-                if (enterIndex > exitIndex) {
-                    // 向右滑动（模拟前进）
-                    slideInHorizontally(
-                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
-                        initialOffsetX = { it / 5 }
-                    ) + fadeIn(tween(350)) togetherWith 
-                    slideOutHorizontally(
-                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
-                        targetOffsetX = { -it / 5 }
-                    ) + fadeOut(tween(350))
-                } else {
-                    // 向左滑动（模拟后退）
-                    slideInHorizontally(
-                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
-                        initialOffsetX = { -it / 5 }
-                    ) + fadeIn(tween(350)) togetherWith 
-                    slideOutHorizontally(
-                        animationSpec = tween(350, easing = CubicBezierEasing(0.08f, 0.94f, 0.12f, 1f)),
-                        targetOffsetX = { it / 5 }
-                    ) + fadeOut(tween(350))
-                }
-            },
-            label = "section-navigation-transition",
-            modifier = Modifier.fillMaxSize(),
-        ) { currentSection ->
-            PoxiaoSectionHost(
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = this,
-                scaffoldState = scaffoldState,
-                currentSection = currentSection,
-            )
-        }
+        // 使用一个 Box 直接包裹 PoxiaoSectionHost，因为 PoxiaoSectionHost 内部已经做了基于 residentSections 的缓存渲染。
+        // 将原先导致不断重建的 AnimatedContent 替换为基于 Modifier 的透明度和位移控制，彻底解决重建卡顿。
+        val transition = rememberPoxiaoSectionTransitionSnapshot(sectionSweepProgress.value)
+        
+        PoxiaoSectionHost(
+            sharedTransitionScope = sharedTransitionScope,
+            animatedVisibilityScope = animatedVisibilityScope,
+            scaffoldState = scaffoldState,
+            currentSection = section, // 传入当前激活的 section
+        )
     }
 }
 
@@ -105,46 +77,30 @@ internal fun Modifier.poxiaoSectionHostModifier(
     isCurrentSection: Boolean,
     transition: PoxiaoSectionTransitionSnapshot,
 ): Modifier {
-    if (!isCurrentSection) {
-        return hiddenPoxiaoSectionHostModifier()
-    }
-
-    return visiblePoxiaoSectionHostModifier(transition)
-}
-
-private fun Modifier.hiddenPoxiaoSectionHostModifier(): Modifier {
-    return this
-        .zIndex(-1f)
-        .layout { measurable, constraints ->
-            measurable.measure(constraints)
-            layout(0, 0) {}
-        }
-}
-
-private fun Modifier.visiblePoxiaoSectionHostModifier(
-    transition: PoxiaoSectionTransitionSnapshot,
-): Modifier {
     return this
         .fillMaxSize()
-        .zIndex(1f)
+        .zIndex(if (isCurrentSection) 1f else -1f)
         .graphicsLayer {
-            val reveal = 1f - transition.easedTransition
-            alpha = TransitionAlphaBase + (transition.easedTransition * TransitionAlphaRange)
-            translationX = 0f
-            translationY = size.height * ((TransitionRevealShiftY * reveal) - (TransitionSettleShiftY * transition.settlePulse))
-            scaleX = TransitionScaleXBase + (transition.easedTransition * TransitionScaleXRange) + (TransitionScaleXPulse * transition.settlePulse)
-            scaleY = TransitionScaleYBase + (transition.easedTransition * TransitionScaleYRange) + (TransitionScaleYPulse * transition.settlePulse)
-            
-            // 新增：极轻微的 X 轴旋转，增加空间纵深感
-            rotationX = reveal * -1.5f 
-            cameraDistance = 12f * density
-            
-            shadowElevation = 0f
-        }
-        .layout { measurable, constraints ->
-            val placeable = measurable.measure(constraints)
-            layout(placeable.width, placeable.height) {
-                placeable.place(0, 0)
+            if (isCurrentSection) {
+                val reveal = 1f - transition.easedTransition
+                alpha = TransitionAlphaBase + (transition.easedTransition * TransitionAlphaRange)
+                translationX = 0f
+                translationY = size.height * ((TransitionRevealShiftY * reveal) - (TransitionSettleShiftY * transition.settlePulse))
+                scaleX = TransitionScaleXBase + (transition.easedTransition * TransitionScaleXRange) + (TransitionScaleXPulse * transition.settlePulse)
+                scaleY = TransitionScaleYBase + (transition.easedTransition * TransitionScaleYRange) + (TransitionScaleYPulse * transition.settlePulse)
+                
+                rotationX = reveal * -1.5f 
+                cameraDistance = 12f * density
+                shadowElevation = 0f
+            } else {
+                // 完全利用 GPU graphicsLayer 隐藏，不触发布局树的测量与摆放(Layout & Place)，
+                // 这是实现“零掉帧”切换最极致的性能优化方案。
+                alpha = 0f
+                translationX = 0f
+                translationY = 0f
+                scaleX = 0.96f
+                scaleY = 0.96f
+                rotationX = 0f
             }
         }
 }

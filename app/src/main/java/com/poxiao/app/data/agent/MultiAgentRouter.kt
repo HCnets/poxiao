@@ -74,14 +74,15 @@ class MultiAgentRouter(
             }
         } catch (e: Exception) {
             // 弱网容灾：抛出异常时也调用回调返回提示，而不是完全卡死
-            onChunk("\n\n[离线模式/网络异常] 当前无法连接到大模型核心，请检查网络后重试。本地教务、待办与专注功能仍可正常使用。")
+            val errorMsg = e.message ?: e.toString()
+            onChunk("\n\n[离线模式/网络异常] 当前无法连接到大模型核心，请检查网络后重试。($errorMsg)")
             Result.failure(e)
         }
 
         return RouteResult(
             provider = target,
             content = result.getOrNull().orEmpty(),
-            error = result.exceptionOrNull()?.message,
+            error = result.exceptionOrNull()?.let { "${it.javaClass.simpleName}: ${it.message}" },
         )
     }
 

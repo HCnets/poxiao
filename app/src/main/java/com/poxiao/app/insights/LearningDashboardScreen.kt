@@ -15,11 +15,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -145,16 +151,25 @@ fun LearningDashboardScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth(0.78f)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                         Text("学习数据", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
                         Text("汇总课表密度、待办推进、成绩缓存、课程笔记和专注记录。", style = MaterialTheme.typography.bodyLarge, color = palette.softText)
                     }
-                    ActionPill("导出", ForestGreen, onClick = onOpenExportCenter)
-                    ActionPill("返回", palette.secondary, onClick = onBack)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+                        com.poxiao.app.ui.LiquidGlassSurface(
+                            cornerRadius = 16.dp,
+                            tint = palette.card.copy(alpha = 0.5f),
+                            borderColor = palette.cardBorder,
+                            modifier = Modifier.clickable { onBack() },
+                        ) {
+                            Icon(Icons.Rounded.ArrowBack, contentDescription = "返回", tint = palette.ink, modifier = Modifier.padding(12.dp).size(20.dp))
+                        }
+                        ActionPill("导出", ForestGreen, onClick = onOpenExportCenter)
+                    }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(18.dp))
                 DashboardScopeRow(
                     selected = scope,
                     onSelect = {
@@ -169,24 +184,31 @@ fun LearningDashboardScreen(
         item {
             DashboardCard {
                 Text("核心概览", style = MaterialTheme.typography.titleLarge, color = palette.ink)
-                Spacer(modifier = Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    metrics.forEach { metric ->
+                Spacer(modifier = Modifier.height(16.dp))
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(metrics) { metric ->
                         Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = palette.card.copy(alpha = 0.42f),
-                            border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.2f)),
+                            modifier = Modifier.fillParentMaxWidth(0.85f),
+                            shape = RoundedCornerShape(24.dp),
+                            color = palette.cardGlow.copy(alpha = 0.15f),
+                            border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.4f)),
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth(0.72f)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
                                     Text(metric.title, style = MaterialTheme.typography.titleMedium, color = palette.ink)
-                                    Text(metric.subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.softText)
+                                    Text(metric.value, style = MaterialTheme.typography.headlineMedium, color = metric.accent)
                                 }
-                                Text(metric.value, style = MaterialTheme.typography.headlineSmall, color = metric.accent)
+                                Text(metric.subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.softText)
                             }
                         }
                     }
@@ -216,27 +238,31 @@ fun LearningDashboardScreen(
         item {
             DashboardCard {
                 Text("趋势分析", style = MaterialTheme.typography.titleLarge, color = palette.ink)
-                Spacer(modifier = Modifier.height(12.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    trends.forEach { trend ->
+                Spacer(modifier = Modifier.height(16.dp))
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(trends) { trend ->
                         Surface(
-                            shape = RoundedCornerShape(22.dp),
-                            color = palette.card.copy(alpha = 0.40f),
-                            border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.2f)),
+                            modifier = Modifier.fillParentMaxWidth(0.85f),
+                            shape = RoundedCornerShape(24.dp),
+                            color = palette.cardGlow.copy(alpha = 0.15f),
+                            border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.4f)),
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(20.dp),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(0.72f),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(trend.title, style = MaterialTheme.typography.titleMedium, color = palette.ink)
-                                    Text(trend.detail, style = MaterialTheme.typography.bodyMedium, color = palette.softText)
+                                    Text(trend.value, style = MaterialTheme.typography.headlineMedium, color = trend.accent)
                                 }
-                                Text(trend.value, style = MaterialTheme.typography.headlineSmall, color = trend.accent)
+                                Text(trend.detail, style = MaterialTheme.typography.bodyMedium, color = palette.softText)
                             }
                         }
                     }

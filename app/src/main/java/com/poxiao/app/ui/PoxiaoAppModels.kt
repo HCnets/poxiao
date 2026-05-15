@@ -12,6 +12,9 @@ internal data class PoxiaoAppUiState(
     val customAlpha: Float,
     val customHueOffset: Float,
     val customSaturation: Float,
+    val gyroIntensity: Float = 1f,
+    val gyroInvertX: Boolean = false,
+    val gyroInvertY: Boolean = false,
     val onThemePresetChange: (PoxiaoThemePreset) -> Unit,
     val onDensityPresetChange: (UiDensityPreset) -> Unit,
     val onGlassStrengthChange: (GlassStrengthPreset) -> Unit,
@@ -21,4 +24,7 @@ internal data class PoxiaoAppUiState(
     val onCustomAlphaChange: (Float) -> Unit,
     val onCustomHueOffsetChange: (Float) -> Unit,
     val onCustomSaturationChange: (Float) -> Unit,
+    val onGyroIntensityChange: (Float) -> Unit = {},
+    val onGyroInvertXChange: (Boolean) -> Unit = {},
+    val onGyroInvertYChange: (Boolean) -> Unit = {},
 )

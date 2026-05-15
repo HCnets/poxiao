@@ -23,6 +23,15 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Navigation
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -49,6 +58,12 @@ import com.poxiao.app.ui.theme.ForestDeep
 import com.poxiao.app.ui.theme.PineInk
 import kotlinx.coroutines.launch
 
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+
 @Composable
 fun CampusMapScreen(
     modifier: Modifier = Modifier,
@@ -66,7 +81,7 @@ fun CampusMapScreen(
             null
         }
     }
-    val mapGateway = remember { PreviewCampusMapGateway() }
+    val mapGateway = remember(context) { com.poxiao.app.data.RealCampusMapGateway(context) }
     val scope = rememberCoroutineScope()
 
     var keyword by remember { mutableStateOf("") }
@@ -80,9 +95,30 @@ fun CampusMapScreen(
     val homeShortcuts = remember { mutableStateListOf<String>().apply { addAll(loadMapHomeShortcuts(prefs)) } }
     val recentIds = remember { mutableStateListOf<String>().apply { addAll(loadRecentPoints(prefs)) } }
 
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                      permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        if (granted) {
+            scope.launch {
+                currentLocation = mapGateway.locateMe()
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         availableMapApps = MapNavigator.availableMapApps(context)
-        currentLocation = mapGateway.locateMe()
+        
+        // 检查定位权限并请求
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+            currentLocation = mapGateway.locateMe()
+        } else {
+            permissionLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            )
+        }
+
         val buildingPoints = if (academicGateway != null) {
             runCatching { academicGateway.fetchTeachingBuildings() }.getOrDefault(emptyList()).map { item ->
                 CampusLocation(
@@ -283,32 +319,38 @@ private fun MapSectionCard(
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = Color.White.copy(alpha = 0.18f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+        color = Color.White.copy(alpha = 0.5f),
+        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.4f)),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "\u5de5\u5177\u4e2d\u5fc3",
                         style = MaterialTheme.typography.labelMedium,
-                        color = ForestDeep.copy(alpha = 0.62f),
+                        color = ForestDeep.copy(alpha = 0.6f),
                     )
-                    Text(title, style = MaterialTheme.typography.headlineSmall, color = PineInk)
+                    Text(title, style = MaterialTheme.typography.headlineMedium, color = PineInk)
                 }
-                MapFavoriteChip(trailing, onTrailingClick)
+                IconButton(onClick = onTrailingClick) {
+                    Icon(
+                        imageVector = Icons.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        tint = PineInk.copy(alpha = 0.8f)
+                    )
+                }
             }
             Text(
                 body,
-                style = MaterialTheme.typography.bodySmall,
-                color = ForestDeep.copy(alpha = 0.74f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = ForestDeep.copy(alpha = 0.8f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -322,23 +364,28 @@ private fun MapSearchField(
     onValueChange: (String) -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(22.dp),
-        color = Color.White.copy(alpha = 0.18f),
-        border = BorderStroke(1.dp, BambooStroke.copy(alpha = 0.16f)),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White.copy(alpha = 0.35f),
+        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.4f)),
     ) {
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text("\u641c\u7d22\u6559\u5b66\u697c\u4e0e\u70b9\u4f4d") },
+            placeholder = { Text("\u641c\u7d22\u6559\u5b66\u697c\u4e0e\u70b9\u4f4d", style = MaterialTheme.typography.bodyMedium) },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = "Search",
+                    tint = PineInk.copy(alpha = 0.6f)
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(22.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
-                focusedLabelColor = ForestDeep.copy(alpha = 0.7f),
-                unfocusedLabelColor = ForestDeep.copy(alpha = 0.62f),
                 focusedTextColor = PineInk,
                 unfocusedTextColor = PineInk,
                 cursorColor = PineInk,
@@ -351,24 +398,23 @@ private fun MapSearchField(
 @Composable
 private fun MapSectionTitle(title: String, body: String) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth(0.78f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.fillMaxWidth(0.85f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = PineInk)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = PineInk)
             Text(
                 body,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = ForestDeep.copy(alpha = 0.7f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        MapMetaPill("\u5206\u7ec4")
     }
 }
 
@@ -383,12 +429,12 @@ private fun MapPointCard(
     onOpen: () -> Unit,
 ) {
     val animatedColor by animateColorAsState(
-        targetValue = if (selected) Color.White.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.22f),
+        targetValue = if (selected) Color.White.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.28f),
         animationSpec = tween(220),
         label = "mapCardColor",
     )
     val animatedBorder by animateColorAsState(
-        targetValue = if (selected) Color.White.copy(alpha = 0.28f) else BambooStroke.copy(alpha = 0.16f),
+        targetValue = if (selected) Color.White.copy(alpha = 0.4f) else Color.White.copy(alpha = 0.2f),
         animationSpec = tween(220),
         label = "mapCardBorder",
     )
@@ -398,9 +444,9 @@ private fun MapPointCard(
         label = "mapCardScale",
     )
     Surface(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(24.dp),
         color = animatedColor,
-        border = BorderStroke(1.dp, animatedBorder),
+        border = BorderStroke(0.5.dp, animatedBorder),
         modifier = Modifier
             .graphicsLayer {
                 scaleX = animatedScale
@@ -408,67 +454,65 @@ private fun MapPointCard(
             }
             .clickable(onClick = onOpen),
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(0.76f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     MapMetaPill(title)
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = PineInk,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text = body,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ForestDeep.copy(alpha = 0.76f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    if (selected) {
+                        MapMetaPill("\u5f53\u524d\u9009\u4e2d")
+                    }
                 }
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.End,
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = PineInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                {
-                    if (onToggleFavorite != null) {
-                        MapMetaPill(
-                            when {
-                                selected -> "\u5f53\u524d"
-                                favorite -> "\u5df2\u6536\u85cf"
-                                else -> "\u6536\u85cf"
-                            },
-                        )
-                    }
-                    Text(
-                        "\u5bfc\u822a",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = PineInk,
-                    )
-                }
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ForestDeep.copy(alpha = 0.7f),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+            
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (onToggleFavorite != null) {
-                        MapFavoriteChip(
-                            if (favorite) "\u53d6\u6d88\u6536\u85cf" else "\u6536\u85cf",
-                            onToggleFavorite,
+                if (onToggleFavorite != null) {
+                    IconButton(onClick = onToggleFavorite) {
+                        Icon(
+                            imageVector = if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                            contentDescription = "Favorite",
+                            tint = if (favorite) Color(0xFFE57373) else PineInk.copy(alpha = 0.4f)
                         )
                     }
-                    MapFavoriteChip("\u8df3\u8f6c\u5730\u56fe", onOpen)
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = PineInk.copy(alpha = 0.05f),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Navigation,
+                        contentDescription = "Navigate",
+                        tint = PineInk.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(8.dp)
+                    )
                 }
             }
         }
@@ -479,14 +523,14 @@ private fun MapPointCard(
 private fun MapMetaPill(text: String) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = Color.White.copy(alpha = 0.16f),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+        color = Color.White.copy(alpha = 0.5f),
+        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.4f)),
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = ForestDeep.copy(alpha = 0.72f),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = ForestDeep.copy(alpha = 0.85f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -499,15 +543,15 @@ private fun MapFavoriteChip(
     onClick: () -> Unit,
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = Color.White.copy(alpha = 0.24f),
-        border = BorderStroke(1.dp, BambooStroke.copy(alpha = 0.18f)),
+        shape = RoundedCornerShape(20.dp),
+        color = Color.White.copy(alpha = 0.6f),
+        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.4f)),
         modifier = Modifier.clickable(onClick = onClick),
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelLarge,
             color = PineInk,
         )
     }
@@ -519,20 +563,30 @@ private fun MapFilterChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val animatedColor by animateColorAsState(
+        targetValue = if (selected) PineInk else Color.White.copy(alpha = 0.4f),
+        animationSpec = tween(200),
+        label = "chipColor"
+    )
+    val animatedTextColor by animateColorAsState(
+        targetValue = if (selected) Color.White else PineInk,
+        animationSpec = tween(200),
+        label = "chipTextColor"
+    )
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.14f),
+        shape = RoundedCornerShape(20.dp),
+        color = animatedColor,
         border = BorderStroke(
-            1.dp,
-            if (selected) Color.White.copy(alpha = 0.24f) else BambooStroke.copy(alpha = 0.12f),
+            0.5.dp,
+            if (selected) Color.Transparent else Color.White.copy(alpha = 0.5f),
         ),
         modifier = Modifier.clickable(onClick = onClick),
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            style = MaterialTheme.typography.labelMedium,
-            color = PineInk,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = animatedTextColor,
         )
     }
 }
@@ -541,18 +595,18 @@ private fun MapFilterChip(
 private fun MapHintCard(title: String, body: String) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = Color.White.copy(alpha = 0.18f),
-        border = BorderStroke(1.dp, BambooStroke.copy(alpha = 0.16f)),
+        color = Color.White.copy(alpha = 0.4f),
+        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.3f)),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = PineInk)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = PineInk)
             Text(
                 body,
-                style = MaterialTheme.typography.bodySmall,
-                color = ForestDeep.copy(alpha = 0.72f),
+                style = MaterialTheme.typography.bodyMedium,
+                color = ForestDeep.copy(alpha = 0.8f),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -570,12 +624,12 @@ private fun MapDetailCard(
 ) {
     Surface(
         shape = RoundedCornerShape(24.dp),
-        color = Color.White.copy(alpha = 0.22f),
-        border = BorderStroke(1.dp, BambooStroke.copy(alpha = 0.18f)),
+        color = Color.White.copy(alpha = 0.6f),
+        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.5f)),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -584,27 +638,48 @@ private fun MapDetailCard(
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(0.72f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text("\u70b9\u4f4d\u8be6\u60c5", style = MaterialTheme.typography.labelMedium, color = ForestDeep.copy(alpha = 0.7f))
-                    Text(point.name, style = MaterialTheme.typography.headlineSmall, color = PineInk)
-                    Text(pointGroupTitle(point), style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.74f))
+                    MapMetaPill("\u70b9\u4f4d\u8be6\u60c5")
+                    Text(point.name, style = MaterialTheme.typography.headlineMedium, color = PineInk)
+                    Text(pointGroupTitle(point), style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.8f))
                 }
-                MapMetaPill(pointGroupBadge(point))
-            }
-            Text(
-                text = "\u9644\u8fd1\u670d\u52a1",
-                style = MaterialTheme.typography.titleSmall,
-                color = PineInk,
-            )
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(nearbyServiceItems(point)) { item ->
-                    MapMetaPill(item)
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        imageVector = if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (favorite) Color(0xFFE57373) else PineInk.copy(alpha = 0.4f)
+                    )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MapFavoriteChip(if (favorite) "\u53d6\u6d88\u6536\u85cf" else "\u6536\u85cf\u70b9\u4f4d", onToggleFavorite)
-                MapFavoriteChip(if (inHome) "\u79fb\u51fa\u9996\u9875" else "\u52a0\u5165\u9996\u9875", onToggleHome)
+            
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "\u9644\u8fd1\u670d\u52a1",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = PineInk.copy(alpha = 0.7f),
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(nearbyServiceItems(point)) { item ->
+                        MapMetaPill(item)
+                    }
+                }
+            }
+            
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = PineInk.copy(alpha = 0.05f),
+                    modifier = Modifier.clickable(onClick = onToggleHome).weight(1f),
+                ) {
+                    Text(
+                        text = if (inHome) "\u79fb\u51fa\u9996\u9875" else "\u52a0\u5165\u9996\u9875",
+                        modifier = Modifier.padding(vertical = 12.dp),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = PineInk,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
             }
         }
     }

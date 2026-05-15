@@ -18,7 +18,7 @@ data class CampusSnapshot(
 
 class CampusServicesRepository(
     private val academicGateway: AcademicGateway = PreviewAcademicGateway(),
-    private val campusMapGateway: CampusMapGateway = PreviewCampusMapGateway(),
+    private val campusMapGateway: CampusMapGateway = PreviewCampusMapGateway(), // 恢复 Preview，避免这里需要 Context
     private val marketplaceGateway: MarketplaceGateway = PreviewMarketplaceGateway(),
 ) {
     suspend fun loadSnapshot(userToken: String = ""): CampusSnapshot {

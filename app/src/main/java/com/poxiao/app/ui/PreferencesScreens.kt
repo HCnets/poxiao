@@ -1,6 +1,7 @@
 package com.poxiao.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,9 +9,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -44,6 +50,9 @@ internal fun PreferencesScreen(
     customAlpha: Float,
     customHueOffset: Float,
     customSaturation: Float,
+    gyroIntensity: Float,
+    gyroInvertX: Boolean,
+    gyroInvertY: Boolean,
     onSelectPreset: (PoxiaoThemePreset) -> Unit,
     onSelectDensity: (UiDensityPreset) -> Unit,
     onSelectGlassStrength: (GlassStrengthPreset) -> Unit,
@@ -53,6 +62,9 @@ internal fun PreferencesScreen(
     onCustomAlphaChange: (Float) -> Unit,
     onCustomHueOffsetChange: (Float) -> Unit,
     onCustomSaturationChange: (Float) -> Unit,
+    onGyroIntensityChange: (Float) -> Unit,
+    onGyroInvertXChange: (Boolean) -> Unit,
+    onGyroInvertYChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     val palette = PoxiaoThemeState.palette
@@ -63,17 +75,27 @@ internal fun PreferencesScreen(
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        Text("界面偏好", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
-                        ActionPill("返回", palette.secondary, onClick = onBack)
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text("界面偏好", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
+                            Text(
+                                "从自然书卷、Y2K 水润玻璃到夜航霓光，选择更适合自己的使用氛围。还可以微调陀螺仪视差与色彩属性。",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = palette.softText,
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+                            com.poxiao.app.ui.LiquidGlassSurface(
+                                cornerRadius = 16.dp,
+                                tint = palette.card.copy(alpha = 0.5f),
+                                borderColor = palette.cardBorder,
+                                modifier = Modifier.clickable { onBack() },
+                            ) {
+                                androidx.compose.material3.Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.ink, modifier = Modifier.padding(12.dp).size(20.dp))
+                            }
+                        }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "从自然书卷、Y2K 水润玻璃到夜航霓光，选择更适合自己的使用氛围。",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.softText,
-                    )
                 }
             }
             item {
@@ -107,6 +129,7 @@ internal fun PreferencesScreen(
                         selected = currentDensity,
                         label = { it.title },
                         onSelect = onSelectDensity,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -125,6 +148,7 @@ internal fun PreferencesScreen(
                         selected = currentGlassStyle,
                         label = { it.title },
                         onSelect = onSelectGlassStyle,
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(currentGlassStyle.subtitle, style = MaterialTheme.typography.bodyMedium, color = palette.softText)
@@ -147,6 +171,7 @@ internal fun PreferencesScreen(
                         selected = currentGlassStrength,
                         label = { it.title },
                         onSelect = onSelectGlassStrength,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
             }
@@ -235,6 +260,65 @@ internal fun PreferencesScreen(
                     )
                 }
             }
+            item {
+                GlassCard {
+                    Text("陀螺仪与视差 (Gyroscope Parallax)", style = MaterialTheme.typography.titleLarge, color = palette.ink)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        "调整晃动手机时界面产生三维视差偏移的幅度和方向。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = palette.softText,
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        "视差强度 (Intensity)",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = palette.ink,
+                    )
+                    Slider(
+                        value = gyroIntensity,
+                        onValueChange = onGyroIntensityChange,
+                        valueRange = 0.0f..3.0f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = palette.primary,
+                            activeTrackColor = palette.primary,
+                            inactiveTrackColor = palette.secondary.copy(alpha = 0.2f)
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("反转 X 轴 (Invert X)", style = MaterialTheme.typography.labelLarge, color = palette.ink)
+                            Text("左右倾斜时方向相反", style = MaterialTheme.typography.bodySmall, color = palette.softText)
+                        }
+                        Switch(
+                            checked = gyroInvertX,
+                            onCheckedChange = onGyroInvertXChange,
+                            colors = SwitchDefaults.colors(checkedThumbColor = palette.primary, checkedTrackColor = palette.primary.copy(alpha = 0.5f))
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("反转 Y 轴 (Invert Y)", style = MaterialTheme.typography.labelLarge, color = palette.ink)
+                            Text("上下倾斜时方向相反", style = MaterialTheme.typography.bodySmall, color = palette.softText)
+                        }
+                        Switch(
+                            checked = gyroInvertY,
+                            onCheckedChange = onGyroInvertYChange,
+                            colors = SwitchDefaults.colors(checkedThumbColor = palette.primary, checkedTrackColor = palette.primary.copy(alpha = 0.5f))
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -258,13 +342,13 @@ internal fun AssistantPermissionScreen(
                 GlassCard {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top,
                     ) {
                         Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = 72.dp),
+                                .weight(1f)
+                                .padding(end = 12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text("智能体权限", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
@@ -274,7 +358,16 @@ internal fun AssistantPermissionScreen(
                                 color = palette.softText,
                             )
                         }
-                        ActionPill("返回", WarmMist, onClick = onBack)
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+                            com.poxiao.app.ui.LiquidGlassSurface(
+                                cornerRadius = 16.dp,
+                                tint = palette.card.copy(alpha = 0.5f),
+                                borderColor = palette.cardBorder,
+                                modifier = Modifier.clickable { onBack() },
+                            ) {
+                                androidx.compose.material3.Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = palette.ink, modifier = Modifier.padding(12.dp).size(20.dp))
+                            }
+                        }
                     }
                 }
             }

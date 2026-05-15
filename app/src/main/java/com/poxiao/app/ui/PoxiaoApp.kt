@@ -47,7 +47,11 @@ fun PoxiaoApp() {
         customHueOffset = uiState.customHueOffset,
         customSaturation = uiState.customSaturation,
     ) {
-        GyroScopeProvider {
+        GyroScopeProvider(
+            intensity = uiState.gyroIntensity,
+            invertX = uiState.gyroInvertX,
+            invertY = uiState.gyroInvertY,
+        ) {
             // 屏蔽 Android 原生的丑陋 Overscroll 水波纹，提升 iOS 级的滑动弹性阻尼感
             CompositionLocalProvider(
                 LocalUiDensityPreset provides uiState.densityPreset,
@@ -56,6 +60,9 @@ fun PoxiaoApp() {
                 LocalCustomBlur provides uiState.customBlur,
                 LocalCustomGlow provides uiState.customGlow,
                 LocalCustomAlpha provides uiState.customAlpha,
+                LocalGyroIntensity provides uiState.gyroIntensity,
+                LocalGyroInvertX provides uiState.gyroInvertX,
+                LocalGyroInvertY provides uiState.gyroInvertY,
                 androidx.compose.foundation.LocalOverscrollFactory provides null,
             ) {
                 SharedTransitionLayout {
@@ -82,7 +89,10 @@ fun PoxiaoApp() {
                             customAlpha = uiState.customAlpha,
                             customHueOffset = uiState.customHueOffset,
                             customSaturation = uiState.customSaturation,
-                            onThemePresetChange = uiState.onThemePresetChange,
+                    gyroIntensity = uiState.gyroIntensity,
+                    gyroInvertX = uiState.gyroInvertX,
+                    gyroInvertY = uiState.gyroInvertY,
+                    onThemePresetChange = uiState.onThemePresetChange,
                             onDensityPresetChange = uiState.onDensityPresetChange,
                             onGlassStrengthChange = uiState.onGlassStrengthChange,
                             onLiquidGlassStyleChange = uiState.onLiquidGlassStyleChange,
@@ -91,6 +101,9 @@ fun PoxiaoApp() {
                             onCustomAlphaChange = uiState.onCustomAlphaChange,
                             onCustomHueOffsetChange = uiState.onCustomHueOffsetChange,
                             onCustomSaturationChange = uiState.onCustomSaturationChange,
+                            onGyroIntensityChange = uiState.onGyroIntensityChange,
+                            onGyroInvertXChange = uiState.onGyroInvertXChange,
+                            onGyroInvertYChange = uiState.onGyroInvertYChange,
                         )
                         }
                     }

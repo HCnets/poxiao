@@ -47,6 +47,9 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Density
@@ -77,83 +80,114 @@ import kotlin.math.sin
 /**
  * 陀螺仪偏移量数据类
  */
-data class GyroOffset(
-    val x: Float = 0f,
-    val y: Float = 0f
-)
+class GyroOffsetState {
+    var x by mutableStateOf(0f)
+    var y by mutableStateOf(0f)
+}
 
 /**
  * 全局陀螺仪 CompositionLocal
  */
-val LocalGyroOffset = staticCompositionLocalOf { GyroOffset() }
+val LocalGyroOffset = staticCompositionLocalOf { GyroOffsetState() }
+val LocalGyroIntensity = staticCompositionLocalOf { 1f }
+val LocalGyroInvertX = staticCompositionLocalOf { false }
+val LocalGyroInvertY = staticCompositionLocalOf { false }
 
 @Composable
-fun GyroScopeProvider(content: @Composable () -> Unit) {
+fun GyroScopeProvider(
+    intensity: Float = LocalGyroIntensity.current,
+    invertX: Boolean = LocalGyroInvertX.current,
+    invertY: Boolean = LocalGyroInvertY.current,
+    content: @Composable () -> Unit
+) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val sensorManager = remember { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
-    val gyroOffset = remember { Animatable(0f) } // 用于平滑处理
-    val xOffset = remember { Animatable(0f) }
-    val yOffset = remember { Animatable(0f) }
-    val scope = rememberCoroutineScope()
+    val gyroState = remember { GyroOffsetState() }
     
-    // 用于低通滤波的平滑状态
-    var smoothedRoll by remember { mutableStateOf(0f) }
-    var smoothedPitch by remember { mutableStateOf(0f) }
-    
-    // 初始校准参考值
-    var baseRoll by remember { mutableStateOf<Float?>(null) }
-    var basePitch by remember { mutableStateOf<Float?>(null) }
+    // 使用 rememberUpdatedState 保证在 DisposableEffect 中总是能读到最新的配置
+    val currentIntensity by androidx.compose.runtime.rememberUpdatedState(intensity)
+    val currentInvertX by androidx.compose.runtime.rememberUpdatedState(invertX)
+    val currentInvertY by androidx.compose.runtime.rememberUpdatedState(invertY)
 
-    DisposableEffect(Unit) {
+    DisposableEffect(lifecycleOwner) {
+        // 用于低通滤波的平滑状态
+        var smoothedRoll = 0f
+        var smoothedPitch = 0f
+        
+        // 初始校准参考值
+        var baseRoll: Float? = null
+        var basePitch: Float? = null
+        
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
                 if (event == null) return
                 
                 // GRAVITY 传感器返回的是各轴的重力加速度 (m/s^2)
                 val pitch = event.values[1] // Y轴，上下倾斜
-                val roll = event.values[0]  // X轴，左右倾斜 (纠正: 之前误用 values[2] 且未考虑设备平放姿态)
+                val roll = event.values[0]  // X轴，左右倾斜
 
-                // 1. 动态自适应基准面 (解决初始姿态偏右/偏下的问题)
+                // 1. 动态自适应基准面
                 if (baseRoll == null || basePitch == null) {
                     baseRoll = roll
                     basePitch = pitch
                 } else {
-                    // 缓慢的自居中校准（Leaky Integrator），确保长时间握持时自然回正
                     baseRoll = baseRoll!! * 0.995f + roll * 0.005f
                     basePitch = basePitch!! * 0.995f + pitch * 0.005f
                 }
 
-                // 2. 计算相对偏移量
-                val relativeRoll = roll - (baseRoll ?: 0f)
-                val relativePitch = pitch - (basePitch ?: 0f)
+                val currentBaseRoll = baseRoll ?: 0f
+                val currentBasePitch = basePitch ?: 0f
 
-                // 3. 低通滤波平滑处理 (去除微小抖动)
-                val alpha = 0.12f // 稍微减小滤波系数，增加平滑度
+                val relativeRoll = roll - currentBaseRoll
+                val relativePitch = pitch - currentBasePitch
+
+                val alpha = 0.12f
                 smoothedRoll = smoothedRoll + alpha * (relativeRoll - smoothedRoll)
                 smoothedPitch = smoothedPitch + alpha * (relativePitch - smoothedPitch)
                 
-                scope.launch {
-                    // 4. 将加速度转换为合理的范围映射 (-1 到 1)，提升一点敏感度
-                    val targetX = (smoothedRoll / 4.5f).coerceIn(-1f, 1f)
-                    val targetY = (smoothedPitch / 4.5f).coerceIn(-1f, 1f)
-                    
-                    xOffset.snapTo(targetX)
-                    yOffset.snapTo(targetY)
-                }
+                val baseTargetX = (smoothedRoll / 4.5f).coerceIn(-1f, 1f)
+                val baseTargetY = (smoothedPitch / 4.5f).coerceIn(-1f, 1f)
+                
+                gyroState.x = (if (currentInvertX) -baseTargetX else baseTargetX) * currentIntensity
+                gyroState.y = (if (currentInvertY) -baseTargetY else baseTargetY) * currentIntensity
             }
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
         }
         
         val gravitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY)
-        sensorManager.registerListener(listener, gravitySensor, SensorManager.SENSOR_DELAY_UI)
+        var isRegistered = false
+
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    if (!isRegistered) {
+                        sensorManager.registerListener(listener, gravitySensor, SensorManager.SENSOR_DELAY_UI)
+                        isRegistered = true
+                    }
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    if (isRegistered) {
+                        sensorManager.unregisterListener(listener)
+                        isRegistered = false
+                    }
+                }
+                else -> {}
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
         
         onDispose {
-            sensorManager.unregisterListener(listener)
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            if (isRegistered) {
+                sensorManager.unregisterListener(listener)
+            }
         }
     }
 
     CompositionLocalProvider(
-        LocalGyroOffset provides GyroOffset(xOffset.value, yOffset.value)
+        LocalGyroOffset provides gyroState
     ) {
         content()
     }
@@ -321,10 +355,10 @@ fun LiquidGlassSurface(
     val styledGlow = glowColor.copy(alpha = (glowColor.alpha * stylePreset.glowScale * glassStrength.glowScale * customGlowVal).coerceIn(0f, 1f))
     val styledBorder = borderColor.copy(alpha = (borderColor.alpha * stylePreset.edgeScale).coerceIn(0f, 1f))
 
-    val gyroOffset = LocalGyroOffset.current
+    val gyroState = LocalGyroOffset.current
     val parallaxModifier = modifier.graphicsLayer {
-        translationX = gyroOffset.x * 4.dp.toPx()
-        translationY = gyroOffset.y * 4.dp.toPx()
+        translationX = gyroState.x * 6.dp.toPx()
+        translationY = gyroState.y * 6.dp.toPx()
     }
 
     val modifierWithEffect = if (backdrop != null) {
@@ -454,8 +488,45 @@ private fun LiquidGlassBackdropLayer(
     backdrop: LayerBackdrop,
     modifier: Modifier = Modifier,
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var isForeground by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) isForeground = true
+            else if (event == Lifecycle.Event.ON_PAUSE) isForeground = false
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     val palette = PoxiaoThemeState.palette
     val stylePreset = LocalLiquidGlassStylePreset.current
+
+    if (!isForeground) {
+        // 当应用退后台时，直接卸载掉所有的 infiniteRepeatable 动画，绘制纯净的底色，彻底斩断上划卡顿黑洞
+        Canvas(
+            modifier = modifier
+                .fillMaxSize()
+                .layerBackdrop(backdrop),
+        ) {
+            val isDarkMode = stylePreset == LiquidGlassStylePreset.Hyper
+            drawRect(
+                brush = Brush.verticalGradient(
+                    colors = if (isDarkMode) {
+                        listOf(Color(0xFF0F0F12), Color(0xFF16161A), Color(0xFF09090B))
+                    } else {
+                        listOf(
+                            palette.backgroundTop.copy(alpha = 0.98f),
+                            palette.backgroundBottom.copy(alpha = 0.98f),
+                            palette.backgroundBottom.copy(alpha = 0.95f),
+                        )
+                    },
+                ),
+            )
+        }
+        return
+    }
+
     val transition = rememberInfiniteTransition(label = "liquid-glass-backdrop")
     val driftA = transition.animateFloat(
         initialValue = -0.08f,

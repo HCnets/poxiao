@@ -3,6 +3,8 @@ package com.poxiao.app.data.network
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
+import okhttp3.Protocol
+
 /**
  * 全局单例的 OkHttpClient。
  *
@@ -17,9 +19,10 @@ object GlobalOkHttpClient {
      */
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(120, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(60, TimeUnit.SECONDS)
+            .readTimeout(300, TimeUnit.SECONDS) // 增加到 300 秒，防止庞大知识库检索导致的首次 token 响应超时
+            .writeTimeout(60, TimeUnit.SECONDS)
+            .protocols(listOf(Protocol.HTTP_1_1)) // 强制使用 HTTP/1.1，避免学校代理网关的 HTTP/2 SSE stream reset bug
             .build()
     }
 

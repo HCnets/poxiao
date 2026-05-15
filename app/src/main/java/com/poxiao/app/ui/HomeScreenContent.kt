@@ -135,7 +135,8 @@ internal fun HomeScreenContent(
         // 性能优化：将单个 item 包裹所有模块改为 items 遍历，实现 LazyColumn 的按需渲染和节点复用
         items(
             count = moduleRows.size,
-            key = { index -> moduleRows[index].joinToString { it.name } }
+            key = { index -> moduleRows[index].joinToString { it.name } },
+            contentType = { "HomeModuleRow" }
         ) { index ->
             val rowModules = moduleRows[index]
             HomeModuleRow(

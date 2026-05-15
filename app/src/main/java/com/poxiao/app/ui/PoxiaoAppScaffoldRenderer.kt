@@ -19,9 +19,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.poxiao.app.calculator.ScientificCalculatorScreen
 import com.poxiao.app.campus.CampusMapScreen
 import com.poxiao.app.campus.CampusServicesScreen
@@ -49,6 +58,9 @@ internal fun PoxiaoAppScaffoldScene(
     customAlpha: Float,
     customHueOffset: Float,
     customSaturation: Float,
+    gyroIntensity: Float,
+    gyroInvertX: Boolean,
+    gyroInvertY: Boolean,
     onThemePresetChange: (PoxiaoThemePreset) -> Unit,
     onDensityPresetChange: (UiDensityPreset) -> Unit,
     onGlassStrengthChange: (GlassStrengthPreset) -> Unit,
@@ -58,6 +70,9 @@ internal fun PoxiaoAppScaffoldScene(
     onCustomAlphaChange: (Float) -> Unit,
     onCustomHueOffsetChange: (Float) -> Unit,
     onCustomSaturationChange: (Float) -> Unit,
+    onGyroIntensityChange: (Float) -> Unit,
+    onGyroInvertXChange: (Boolean) -> Unit,
+    onGyroInvertYChange: (Boolean) -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
 ) {
     with(scaffoldState) {
@@ -74,6 +89,9 @@ internal fun PoxiaoAppScaffoldScene(
                     customAlpha = customAlpha,
                     customHueOffset = customHueOffset,
                     customSaturation = customSaturation,
+                    gyroIntensity = gyroIntensity,
+                    gyroInvertX = gyroInvertX,
+                    gyroInvertY = gyroInvertY,
                     onThemePresetChange = onThemePresetChange,
                     onDensityPresetChange = onDensityPresetChange,
                     onGlassStrengthChange = onGlassStrengthChange,
@@ -83,6 +101,9 @@ internal fun PoxiaoAppScaffoldScene(
                     onCustomAlphaChange = onCustomAlphaChange,
                     onCustomHueOffsetChange = onCustomHueOffsetChange,
                     onCustomSaturationChange = onCustomSaturationChange,
+                    onGyroIntensityChange = onGyroIntensityChange,
+                    onGyroInvertXChange = onGyroInvertXChange,
+                    onGyroInvertYChange = onGyroInvertYChange,
                     capabilities = capabilities,
                 )
             } else {
@@ -130,6 +151,9 @@ internal fun PoxiaoOverlayHost(
     customAlpha: Float,
     customHueOffset: Float,
     customSaturation: Float,
+    gyroIntensity: Float,
+    gyroInvertX: Boolean,
+    gyroInvertY: Boolean,
     onThemePresetChange: (PoxiaoThemePreset) -> Unit,
     onDensityPresetChange: (UiDensityPreset) -> Unit,
     onGlassStrengthChange: (GlassStrengthPreset) -> Unit,
@@ -139,6 +163,9 @@ internal fun PoxiaoOverlayHost(
     onCustomAlphaChange: (Float) -> Unit,
     onCustomHueOffsetChange: (Float) -> Unit,
     onCustomSaturationChange: (Float) -> Unit,
+    onGyroIntensityChange: (Float) -> Unit,
+    onGyroInvertXChange: (Boolean) -> Unit,
+    onGyroInvertYChange: (Boolean) -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
 ) {
     with(scaffoldState) {
@@ -221,6 +248,9 @@ internal fun PoxiaoOverlayHost(
                 customAlpha = customAlpha,
                 customHueOffset = customHueOffset,
                 customSaturation = customSaturation,
+                gyroIntensity = gyroIntensity,
+                gyroInvertX = gyroInvertX,
+                gyroInvertY = gyroInvertY,
                 onSelectPreset = onThemePresetChange,
                 onSelectDensity = onDensityPresetChange,
                 onSelectGlassStrength = onGlassStrengthChange,
@@ -230,6 +260,9 @@ internal fun PoxiaoOverlayHost(
                 onCustomAlphaChange = onCustomAlphaChange,
                 onCustomHueOffsetChange = onCustomHueOffsetChange,
                 onCustomSaturationChange = onCustomSaturationChange,
+                onGyroIntensityChange = onGyroIntensityChange,
+                onGyroInvertXChange = onGyroInvertXChange,
+                onGyroInvertYChange = onGyroInvertYChange,
                 onBack = scaffoldState::closeOverlay,
             )
             OverlayPage.AssistantPermissions -> AssistantPermissionScreen(
@@ -254,20 +287,44 @@ internal fun PoxiaoSectionHost(
     with(scaffoldState) {
         val renderSections = sectionOrder.filter { it in residentSections }
         val transition = rememberPoxiaoSectionTransitionSnapshot(sectionSweepProgress.value)
+        
+        val lifecycleOwner = LocalLifecycleOwner.current
+        var isForeground by remember { mutableStateOf(true) }
+        
+        DisposableEffect(lifecycleOwner) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    isForeground = true
+                } else if (event == Lifecycle.Event.ON_PAUSE) {
+                    isForeground = false
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
+        
+        // 性能优化：使用 movableContentOf 缓存已经创建的页面节点，避免切换时的冗余重绘
+        // 将 active 状态作为参数传入，避免因为闭包捕获导致死值，同时也避免了 active 变化引发整个组件树的暴力重建
+        val movableSections = remember {
+            mutableMapOf<PrimarySection, @Composable (Boolean) -> Unit>()
+        }
+
         Box(modifier = Modifier.fillMaxSize()) {
             renderSections.forEach { residentSection ->
-                key(residentSection) {
-                    val isCurrentSection = residentSection == currentSection
-                    val sectionModifier = Modifier.poxiaoSectionHostModifier(
-                        isCurrentSection = isCurrentSection,
-                        transition = transition,
-                    )
-                    Box(modifier = sectionModifier) {
+                val isCurrentSection = residentSection == currentSection
+                val sectionModifier = Modifier.poxiaoSectionHostModifier(
+                    isCurrentSection = isCurrentSection,
+                    transition = transition,
+                )
+
+                // 获取或创建缓存的页面内容
+                val sectionContent = movableSections.getOrPut(residentSection) {
+                    movableContentOf { active: Boolean ->
                         when (residentSection) {
                             PrimarySection.Home -> HomeScreen(
                                 sharedTransitionScope = sharedTransitionScope,
                                 animatedVisibilityScope = animatedVisibilityScope,
-                                active = isCurrentSection,
+                                active = active,
                                 repository = repository,
                                 initialAssistantHistoryFocusAt = assistantHistoryFocusAt,
                                 onAssistantHistoryFocusConsumed = scaffoldState::consumeAssistantHistoryFocus,
@@ -284,7 +341,7 @@ internal fun PoxiaoSectionHost(
                             )
                             PrimarySection.Schedule -> ScheduleScreen(
                                 repository,
-                                active = isCurrentSection,
+                                active = active,
                                 initialMode = scheduleEntryMode,
                                 initialWorkbench = scheduleEntryWorkbench,
                                 onOpenAcademicAccount = scaffoldState::openMoreSection,
@@ -293,10 +350,10 @@ internal fun PoxiaoSectionHost(
                             PrimarySection.Todo -> TodoScreen(
                                 sharedTransitionScope = sharedTransitionScope,
                                 animatedVisibilityScope = animatedVisibilityScope,
-                                active = isCurrentSection,
+                                active = active,
                                 initialFilter = todoEntryFilter
                             )
-                            PrimarySection.Pomodoro -> PomodoroScreen(active = isCurrentSection)
+                            PrimarySection.Pomodoro -> PomodoroScreen(active = active)
                             PrimarySection.More -> MoreScreen(
                                 repository = repository,
                                 onOpenAcademicAccount = scaffoldState::openAcademicAccount,
@@ -310,6 +367,21 @@ internal fun PoxiaoSectionHost(
                                 onOpenPreferences = scaffoldState::openPreferences,
                             )
                         }
+                    }
+                }
+
+                // 为了彻底解决退后台/多页面并行渲染导致的严重卡顿，我们引入了 isForeground 状态：
+                // 1. 当 App 在前台时 (isForeground = true)：我们将所有访问过的页面保留在节点树上。
+                //    此时 graphicsLayer 的 alpha=0 会跳过绘制，实现页面间“零掉帧”的神级秒切。
+                // 2. 当 App 退居后台时 (isForeground = false，如上划回桌面)：我们将非活跃页面“物理拔除”。
+                //    这瞬间干掉了所有隐藏页面的 infiniteRepeatable 和毛玻璃计算，保证桌面过渡动画满血丝滑。
+                val isPreviousSection = residentSection == previousSection
+                val isTransitioning = transition.easedTransition < 1f
+                val shouldMount = isForeground || isCurrentSection || (isPreviousSection && isTransitioning)
+
+                if (shouldMount) {
+                    Box(modifier = sectionModifier) {
+                        sectionContent(isCurrentSection)
                     }
                 }
             }

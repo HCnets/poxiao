@@ -3,7 +3,10 @@ package com.poxiao.app.data
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.Immutable
 
+@Stable
 data class AssistantToolCall(
     val id: String,
     val title: String,
@@ -12,6 +15,7 @@ data class AssistantToolCall(
     val timestamp: Long,
 )
 
+@Stable
 data class AssistantConversation(
     val id: String,
     val title: String,

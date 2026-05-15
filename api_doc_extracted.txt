@@ -1,0 +1,4198 @@
+ 
+ 
+HiAgent v2.0.0 智能体接⼝⽂档  
+API ⽂档 
+调⽤示例（以对话类聊天为例） 
+ 
+⼀、调⽤说明 
+第⼀步：在智能体预览⻚右侧，获取API 调⽤的URL 和鉴权⽤的{{ ApiKey }} 
+第⼆步： 
+• 
+在请求header 加上Apikey={{ ApiKey }}，body 参数中包括AppKey，也赋值为{{ ApiKey }}； 
+• 
+所有接⼝需要在Body 中加上UserID，UserID 为调⽤API 的⽤户ID（⽤户标识，⽤于定义终端⽤户的
+⾝份，⽅便检索、统计。 由开发者定义规则，需保证⽤户标识在应⽤内唯⼀）； 
+第三步：开始对话（通⽤流程） 
+• 
+选择⼀个合适的应⽤，获取应⽤AppID，调⽤CreateConversation ⽣成⼀个会话ID； 
+• 
+调⽤ChatQuery 接⼝（所有流式接⼝都是SSE），传⼊会话ID，即可开始聊天，返回流式的对话数据； 
+• 
+停⽌聊天：在流式输出的过程中调⽤StopMessage 接⼝，即可停⽌聊天； 
+• 
+重新⽣成：如果需要重新⽣成聊天结果，调⽤QueryAgain，可重新⽣成聊天结果； 
+• 
+结果反馈：调⽤Feedback 接⼝，传⼊消息ID，可对回答进⾏反馈评价（赞或踩）； 
+• 
+查看聊天历史：获取会话的聊天历史：GetConversationMessages； 
+服务：ChatService 
+API 列表概览 
+ChatQuery: 对话类聊天 
+ 
+ 
+ChatQueryV2: 对话类聊天V2 
+QueryAgain: 重新⽣成回复 
+GetAppConfigPreview: 获取应⽤配置 
+GetConversationList: 获取对话列表 
+GetConversationInputs: 获取对话变量输⼊ 
+CreateConversation: 创建会话 
+UpdateConversation: 更新会话 
+DeleteConversation: 删除会话 
+StopMessage: 停⽌响应 
+GetConversationMessages: 获取会话历史消息列表 
+GetMessageInfo: 获取消息详情 
+DeleteMessage: 删除消息 
+Feedback: 回答反馈评价（赞或踩） 
+SetMessageAnswerUsed: 多组回答时，设置某个回答为默认使⽤的回答 
+GetSuggestedQuestions: 获取提问建议 
+RunAppWorkflow: 测试运⾏⼯作流(异步) 
+QueryRunAppProcess: 查询测试运⾏⼯作流运⾏进展(异步) 
+ListOauth2Token: 查询⽤户oauth2 登录信息的接⼝ 
+QueryAgainV2: 重新⽣成回复V2 
+ClearMessage: 清除消息 
+SyncRunAppWorkflow: 测试运⾏⼯作流(同步) 
+CallTriggerWebhook: 触发事件触发器 
+ 
+API 接⼝ 
+创建会话 
+• 
+接⼝说明：对话类聊天接⼝，需要先⽣成会话，会话ID 为AppConversationID，后续的聊天接⼝
+ChatQuery 都需要传⼊会话ID。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+ 
+ 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）,已废弃可不传； 
+b. Inputs：变量输⼊，可选，根据应⽤编排时设置的变量确定； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份，⽅便检索、统计。 由开发者定义规则，需保证⽤户
+标识在应⽤内唯⼀。（⻓度：1-20） ； 
+• 
+response body 参数说明： 
+a. Conversation：AppConversationID,后续的聊天接⼝ChatQuery 都需要传⼊会话
+ID;ConversationName,会话默认名（可修改）； 
+b. BaseResp：系统参数，不关注； 
+Post /create_conversation 
+请求 (app.CreateConversationRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request 
+header 
+ 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+Inputs 
+map[string, 
+string] 
+false 
+Request 
+body(json) 
+变量输⼊。可选，根据应⽤编排时设置的
+变量确定 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (app.CreateConversationResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Conversation 
+app.AppConversati
+onBrief 
+false 
+对话信息 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 示例 
+py 代码示例 
+请
+求
+JSON 
+curl --location 
+python 
+def create_conversation(user_id: str) -> str: 
+ 
+ 
+示
+例
+： 
+'{{apiurl}}/api/proxy/a
+pi/v1/create_conversati
+on' \ 
+--header 'Apikey: 
+co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "Inputs": { 
+        "var": 
+"variable" 
+    }, 
+    "UserID": "321" 
+}' 
+ 
+    """ 
+    创建会话 
+    :param user_id: 用户id 
+    :return: 对话id 
+    :raises: ValueError, 
+requests.exceptions.RequestException 
+    """ 
+    url = base_url + "create_conversation" 
+    headers = {'Apikey': api_key, 'Content-Type': 
+'application/json'} 
+    data = {"UserID": user_id, "Inputs": {"var": 
+"variable"}} 
+ 
+    try: 
+        response = requests.post(url, 
+headers=headers, data=json.dumps(data)) 
+        response.raise_for_status() 
+    except requests.exceptions.RequestException as e: 
+        raise requests.exceptions.RequestException(f"
+网络请求失败: {e}") 
+ 
+    try: 
+        result = response.json() 
+    except json.JSONDecodeError as e: 
+        raise ValueError(f"响应 JSON 解析失败: {e}") 
+ 
+    if "Conversation" not in result: 
+        raise ValueError("API 返回的结果缺少 
+'Conversation' 字段") 
+     
+    if "AppConversationID" not in 
+result["Conversation"]: 
+        raise ValueError("API 返回的结果缺少 
+'AppConversationID' 字段") 
+ 
+    return 
+result["Conversation"]["AppConversationID"] 
+ 
+返
+回
+示
+例
+： 
+JSON 
+{ 
+    "Conversation": { 
+        
+"AppConversationID": 
+"ct4m7gmoc93a9ns2sngg", 
+ 
+ 
+ 
+        
+"ConversationName": "新
+的会话", 
+        "CreateTime": 
+"", 
+        "LastChatTime": 
+"", 
+        
+"EmptyConversation": 
+false 
+    }, 
+    "BaseResp": null 
+} 
+ 
+ 
+对话类聊天（建议使⽤V2 接⼝） 
+• 
+接⼝说明： 对话类聊天接⼝，需要先⽣成会话。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份，⽅便检索、统计。 由开发者定义规则，需保证⽤户
+标识在应⽤内唯⼀。（⻓度：1-20）； 
+d. Query：⽤户输⼊/提问内容； 
+e. ResponseMode：streaming 流式模式（推荐）。基于 SSE（Server-Sent Events）实现类似打字机
+输出⽅式的流式返回。 blocking 阻塞模式，等待执⾏完毕后返回结果； 
+• 
+response body 参数说明： 
+a. Data：SSE 格式的输出； 
+Post /chat_query 
+请求 (app.ChatQueryRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+ 
+string 
+false 
+Request 
+header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+ 
+ 
+ 
+AppConversati
+onID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧对话ID 
+Query 
+string 
+true 
+Request 
+body(json) 
+⽤户询问内容 
+ResponseMod
+e 
+ 
+string 
+false 
+Request 
+body(json) 
+返回数据的格式，枚举值：
+streaming、blocking，默认：
+streaming 
+QueryExtends 
+app.QueryExt
+endsInfo 
+false 
+Request 
+body(json) 
+询问扩展信息 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (app.MessageStreamResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Data 
+string 
+false 
+EventStream(data: json) 
+ 
+ 
+Postman 示例 
+py 代码示例 
+备注 
+请
+求
+示
+例
+： 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/a
+pi/v1/chat_query' \ 
+--header 'Apikey: 
+co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "Query": "给我讲个故
+事", 
+    
+"AppConversationID": 
+"co6deaa1hp0kieia13bg", 
+    "ResponseMode": 
+"streaming", 
+python 
+def chat_query(user_id: 
+str, app_conversation_id: 
+str, content: str): 
+    """ 
+    对话类聊天 
+    :param user_id: 用户id 
+    :param 
+app_conversation_id: 对话id 
+    :param content: ⽤户询问
+的内容 
+    :return: 
+    """ 
+    url = base_url + 
+"chat_query" 
+    headers = {'Apikey': 
+Files 信息包括obs 链接，
+关于如何将⽂件上传obs
+参考⽂档：Hi Agent Up 服
+务接⼝调⽤说明 
+ 
+流式请求时： 
+请求头注意'Accept': 
+'text/event-stream' 
+代码请求时：request 设置
+stream=True 
+ 
+ 
+ 
+    "UserID": "321", 
+    "QueryExtends": { 
+        "Files": [ 
+          { 
+            "Name": "图
+片.jpeg", 
+            "Path": 
+"upload/full/59/e8/0304
+b770fd1dfebe806bf1ade61
+a4bc5ded18f969a1c8f8039
+98eeb60573", 
+            "Size": 
+47525, 
+            "Url": 
+"{{apiurl}}/api/proxy/d
+own?Action=Download&Ver
+sion=2022-01-
+01&Path=upload%2Ffull%2
+F59%2Fe8%2F0304b770fd1d
+febe806bf1ade61a4bc5ded
+18f969a1c8f803998eeb605
+73&IsAnonymous=true" 
+          } 
+        ] 
+    } 
+}' 
+ 
+api_key, 
+               'Content-
+Type': 'application/json', 
+               'Accept': 
+'text/event-stream'} 
+    data = {"UserID": 
+user_id, 
+            
+"AppConversationID": 
+app_conversation_id, 
+            "Query": 
+content, 
+            "ResponseMode": 
+"streaming"} 
+    try: 
+        response = 
+requests.post(url, 
+headers=headers, 
+data=json.dumps(data), 
+stream=True) 
+    except Exception as e: 
+        raise 
+ParamsException(403, 
+str(e)) 
+    return response 
+ 
+返
+回
+示
+例
+： 
+流
+式 
+JSON 
+{ 
+event:text 
+data:data: {"event": 
+"message_start", 
+"task_id": "6b2f4720-
+a14e-413d-9783-
+024442a58e7d"} 
+ 
+event:text 
+data:data: {"event": 
+"message", "task_id": 
+"6b2f4720-a14e-413d-
+9783-024442a58e7d", 
+"id": 
+"01JDHDFNH1XMJG89SEP2F4
+9HDV", "answer": "你", 
+"created_at": 
+python 
+if __name__ == '__main__': 
+    try: 
+        uid = "321" 
+        conversation_id = 
+create_conversation(uid) 
+        
+print(f"conversation_id: 
+{conversation_id}") 
+ 
+        question = "给我讲个
+故事" 
+        resp = 
+chat_query(uid, 
+conversation_id, question) 
+        start_time = 
+time.time() 
+        task_id = None 
+Data 是标准的sse 流式返
+回，⽤户需要⾃⾏解析
+data 字段。字段含义如
+下： 
+• 
+event：事件类型,枚举
+值 
+￮ 
+message_start：
+消息开始 
+￮ 
+message：消息 
+￮ 
+message_end：
+消息结束 
+￮ 
+message_output_
+start：开始输出 
+ 
+ 
+1732530134, 
+"conversation_id": 
+"01JDHDFNGYRB130PZSEDE8
+R70B"} 
+} 
+ 
+ 
+        for line in 
+resp.iter_lines(chunk_size=
+4): 
+            if line:  # 过滤
+掉空行 
+                line = 
+line.decode("utf-8") 
+                if 
+line.startswith("data:"): 
+                    data = 
+line.strip("data:").strip() 
+                    if 
+data: 
+                        
+try: 
+                            
+data = json.loads(data) 
+                            
+if "event" in data and 
+data["event"] == "message": 
+                             
+print(data["answer"], 
+end="") 
+                            
+if "task_id" in data: 
+                             
+task_id = data["task_id"] 
+                        
+except json.JSONDecodeError 
+as e: 
+                            
+print(f"JSON 解析失败: {e}") 
+                        
+except KeyError as e: 
+                            
+print(f"返回数据缺少必要字段: 
+{e}") 
+ 
+        print("\n") 
+        print(f"整体耗时：
+{time.time() - 
+start_time}") 
+ 
+    except 
+￮ 
+message_output_
+end：输出结束 
+￮ 
+message_cost：
+消息消耗 
+￮ 
+suggestion：问题
+建议 
+￮ 
+suggestion_cost
+：问题建议消耗 
+￮ 
+agent_thought：
+思考 
+￮ 
+agent_thought_e
+nd：思考结束 
+￮ 
+message_replace
+：消息替换 
+￮ 
+message_failed
+：消息失败 
+￮ 
+knowledge_retrie
+ve：知识库检索 
+￮ 
+knowledge_retrie
+ve_end：知识库检索
+结束 
+￮ 
+agent_jump：
+agent 跳转事件 
+￮ 
+agent_take_over
+：agent 接管最终回答
+的事件 
+￮ 
+intention：意图 
+￮ 
+qa_retrieve：问
+答库检索 
+￮ 
+qa_retrieve_end
+：问答库检索结束 
+￮ 
+knowledge_graph
+_retrieve：图谱库检
+ 
+ 
+requests.exceptions.Request
+Exception as e: 
+        print(f"网络请求失
+败: {e}") 
+    except ValueError as e: 
+        print(f"API 返回结果
+异常: {e}") 
+    except Exception as e: 
+        print(f"未知错误: 
+{e}") 
+ 
+索 
+￮ 
+knowledge_graph
+_retrieve_end：图谱
+库检索结束 
+￮ 
+terminology_retri
+eve：术语库检索 
+￮ 
+terminology_retri
+eve_end：术语库检
+索结束 
+￮ 
+tool_message：
+消息节点 
+￮ 
+think_message_o
+utput_start：思考开始 
+￮ 
+think_message：
+思考内容 
+￮ 
+think_message_o
+utput_end：思考结束 
+• 
+task_id：任务ID，等
+效于当前对话的全局消息
+ID 
+• 
+id：消息ID，包括当
+前对话的全局消息ID 和嵌
+套的⼦消息ID：全局消息
+ID 作为其他接⼝的
+MessageID ⼊参；对话时
+如果调⽤⼯具等，会⽣成
+⼦消息ID。流式场景下，
+最外层的
+message_start、
+message_end ⾥的ID 为
+全局消息ID；⾮流式场景
+只会返回全局消息ID。 
+• 
+answer：模型回复内
+容； 
+• 
+created_at：消息创建
+时间； 
+ 
+ 
+• 
+conversation_id：模
+型会话ID，作⽤与
+app_conversation_id ⼀
+致。区别为：
+app_conversation_id 作为
+⽤户感知的⼀个会话的标
+识，具有业务属性；
+conversation_id 只作为底
+层模型交互的会话的标
+识，屏蔽⽤户感知 
+返
+回
+示
+例
+： 
+⾮
+流
+式 
+JSON 
+{ 
+event:text 
+data:data: {"event": 
+"message_end", "task_id": 
+"6b2f4720-a14e-413d-9783-
+024442a58e7d", "id": 
+"01JDHDFNH1XMJG89SEP2F49H
+DV", "answer": "你好，回答
+完毕", "created_at": 
+1732530134, 
+"conversation_id": 
+"01JDHDFNGYRB130PZSEDE8R7
+0B"} 
+} 
+ 
+python 
+if __name__ == '__main__': 
+    try: 
+        uid = "321" 
+        conversation_id = 
+create_conversation(uid) 
+        
+print(f"conversation_id: 
+{conversation_id}") 
+ 
+        question = "给我讲个
+故事" 
+        resp = 
+chat_query(uid, 
+conversation_id, question) 
+        start_time = 
+time.time() 
+        task_id = None 
+ 
+        for line in 
+resp.iter_lines(chunk_size=
+4): 
+            if line:  # 过滤
+掉空行 
+                line = 
+line.decode("utf-8") 
+                if 
+line.startswith("data:"): 
+                    data = 
+line.strip("data:").strip() 
+                    if 
+data: 
+chat_query 接⼝⾮流式返
+回也是SSE 结构的数据
+（历史遗留问题），该接⼝
+不再推荐，建议使⽤
+chat_query_v2 
+ 
+ 
+ 
+                        
+try: 
+                            
+data = json.loads(data) 
+                            
+if "event" in data and 
+data["event"] == 
+"message_end": 
+                             
+print(data["answer"], 
+end="") 
+                            
+if "task_id" in data: 
+                             
+task_id = data["task_id"] 
+                        
+except json.JSONDecodeError 
+as e: 
+                            
+print(f"JSON 解析失败: {e}") 
+                        
+except KeyError as e: 
+                            
+print(f"返回数据缺少必要字段: 
+{e}") 
+ 
+        print("\n") 
+        print(f"整体耗时：
+{time.time() - 
+start_time}") 
+ 
+    except 
+requests.exceptions.Request
+Exception as e: 
+        print(f"网络请求失
+败: {e}") 
+    except ValueError as e: 
+        print(f"API 返回结果
+异常: {e}") 
+    except Exception as e: 
+        print(f"未知错误: 
+{e}") 
+ 
+ 
+ 
+ 
+对话类聊天V2（推荐使⽤） 
+• 
+接⼝说明： 对话类聊天接⼝，和ChatQuery 区别是，ChatQueryV2 返回结构更加规范 
+a. 流式返回：标准的SSE 返回（区别于chat_query,每个消息体⾥没有嵌套data 字段）； 
+b. ⾮流式返回：返回完整的消息内容（json 格式返回，区别于chat_query,返回不是SSE 格式的）； 
+c. 
+其他与ChatQuery 完全⼀致 
+Post /chat_query_v2 
+请求 (app.ChatQueryRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request 
+header 
+ 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversati
+onID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧对话ID 
+Query 
+string 
+true 
+Request 
+body(json) 
+⽤户询问内容 
+ResponseMod
+e 
+string 
+false 
+Request 
+body(json) 
+返回数据的格式，枚举值：streaming、
+blocking，默认：streaming 
+QueryExtends 
+app.QueryExt
+endsInfo 
+false 
+Request 
+body(json) 
+询问扩展信息 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (app.MessageStreamResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Data 
+string 
+false 
+EventStream(data: json) 
+ 
+ 
+Postman 示例 
+py 代码示例 
+备注 
+请
+求
+JSON 
+curl --location 
+python 
+def chat_query_v2(user_id: str, 
+Files 信息包括obs 链
+接，关于如何将⽂件上传
+ 
+ 
+示
+例
+： 
+'{{apiurl}}/api/proxy/api
+/v1/chat_query' \ 
+--header 'Apikey: 
+co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "Query": "给我讲个故事
+", 
+    "AppConversationID": 
+"co6deaa1hp0kieia13bg", 
+    "ResponseMode": 
+"streaming", 
+    "UserID": "321", 
+    "QueryExtends": { 
+        "Files": [ 
+          { 
+            "Name": "图
+片.jpeg", 
+            "Path": 
+"upload/full/59/e8/0304b7
+70fd1dfebe806bf1ade61a4bc
+5ded18f969a1c8f803998eeb6
+0573", 
+            "Size": 
+47525, 
+            "Url": 
+"{{apiurl}}/api/proxy/dow
+n?Action=Download&Version
+=2022-01-
+01&Path=upload%2Ffull%2F5
+9%2Fe8%2F0304b770fd1dfebe
+806bf1ade61a4bc5ded18f969
+a1c8f803998eeb60573&IsAno
+nymous=true" 
+          } 
+        ] 
+    } 
+}' 
+ 
+app_conversation_id: str, 
+content: str): 
+    """ 
+    对话类聊天V2 
+    :param user_id: 用户id 
+    :param app_conversation_id: 
+对话id 
+    :param content: ⽤户询问的内
+容 
+    :return: 
+    """ 
+    url = base_url + 
+"chat_query_v2" 
+    headers = {'Apikey': 
+api_key, 
+               'Content-Type': 
+'application/json'} 
+    data = {"UserID": user_id, 
+            
+"AppConversationID": 
+app_conversation_id, 
+            "Query": content, 
+            "ResponseMode": 
+"blocking"} 
+    try: 
+        response = 
+requests.post(url, 
+headers=headers, 
+data=json.dumps(data)) 
+        
+response.raise_for_status() 
+    except 
+requests.exceptions.RequestExce
+ption as e: 
+        raise 
+requests.exceptions.RequestExce
+ption(f"网络请求失败: {e}") 
+ 
+    return response 
+ 
+obs 参考⽂档：Hi Agent 
+Up 服务接⼝调⽤说明 
+ 
+流式请求时： 
+请求头注意'Accept': 
+'text/event-stream' 
+代码请求时：request 设
+置stream=True 
+返
+回
+示
+例
+JSON 
+{ 
+event:text 
+data: {"event": 
+python 
+if __name__ == '__main__': 
+    try: 
+        uid = "321" 
+Data 是标准的sse 流式
+返回，⽤户需要⾃⾏解析
+data 字段。字段含义如
+下： 
+ 
+ 
+： 
+流
+式 
+"message_start", 
+"task_id": "6b2f4720-
+a14e-413d-9783-
+024442a58e7d"} 
+ 
+event:text 
+data: {"event": 
+"message", "task_id": 
+"6b2f4720-a14e-413d-9783-
+024442a58e7d", "id": 
+"01JDHDFNH1XMJG89SEP2F49H
+DV", "answer": "你", 
+"created_at": 1732530134, 
+"conversation_id": 
+"01JDHDFNGYRB130PZSEDE8R7
+0B"} 
+} 
+ 
+        conversation_id = 
+create_conversation(uid) 
+        print(f"conversation_id: 
+{conversation_id}") 
+ 
+        question = "给我讲个故事" 
+        resp = chat_query_v2(uid, 
+conversation_id, question) 
+        start_time = time.time() 
+        task_id = None 
+ 
+        for line in 
+resp.iter_lines(chunk_size=4): 
+            if line:  # 过滤掉空行 
+                line = 
+line.decode("utf-8") 
+                if 
+line.startswith("data:"): 
+                    data = 
+line.strip("data:").strip() 
+                    if data: 
+                        try: 
+                            data 
+= json.loads(data) 
+                            if 
+"event" in data and data["event"] 
+== "message": 
+                                
+print(data["answer"], end="") 
+                            if 
+"task_id" in data: 
+                                
+task_id = data["task_id"] 
+                        except 
+json.JSONDecodeError as e: 
+                            
+print(f"JSON 解析失败: {e}") 
+                        except 
+KeyError as e: 
+                            
+print(f"返回数据缺少必要字段: {e}") 
+ 
+        print("\n") 
+        print(f"整体耗时：
+{time.time() - start_time}") 
+• 
+event：事件类型,枚
+举值 
+￮ 
+message_start
+：消息开始 
+￮ 
+message：消息 
+￮ 
+message_end：
+消息结束 
+￮ 
+message_outpu
+t_start：开始输出 
+￮ 
+message_outpu
+t_end：输出结束 
+￮ 
+message_cost
+：消息消耗 
+￮ 
+suggestion：问
+题建议 
+￮ 
+suggestion_cost
+：问题建议消耗 
+￮ 
+agent_thought
+：思考 
+￮ 
+agent_thought_
+end：思考结束 
+￮ 
+message_repla
+ce：消息替换 
+￮ 
+message_failed
+：消息失败 
+￮ 
+knowledge_retri
+eve：知识库检索 
+￮ 
+knowledge_retri
+eve_end：知识库检
+索结束 
+￮ 
+agent_jump：
+agent 跳转事件 
+￮ 
+agent_take_ove
+ 
+ 
+ 
+    except 
+requests.exceptions.RequestExcept
+ion as e: 
+        print(f"网络请求失败: 
+{e}") 
+    except ValueError as e: 
+        print(f"API 返回结果异常: 
+{e}") 
+    except Exception as e: 
+        print(f"未知错误: {e}") 
+ 
+r：agent 接管最终回
+答的事件 
+￮ 
+intention：意图 
+￮ 
+qa_retrieve：问
+答库检索 
+￮ 
+qa_retrieve_end
+：问答库检索结束 
+￮ 
+knowledge_gra
+ph_retrieve：图谱库
+检索 
+￮ 
+knowledge_gra
+ph_retrieve_end：
+图谱库检索结束 
+￮ 
+terminology_retr
+ieve：术语库检索 
+￮ 
+terminology_retr
+ieve_end：术语库检
+索结束 
+￮ 
+tool_message：
+消息节点 
+￮ 
+think_message_
+output_start：思考
+开始 
+￮ 
+think_message
+：思考内容 
+￮ 
+think_message_
+output_end：思考结
+束 
+• 
+task_id：任务ID，
+等效于当前对话的全局消
+息ID 
+• 
+id：消息ID，包括当
+前对话的全局消息ID 和
+嵌套的⼦消息ID：全局
+ 
+ 
+消息ID 作为其他接⼝的
+MessageID ⼊参；对话
+时如果调⽤⼯具等，会⽣
+成⼦消息ID。流式场景
+下，最外层的
+message_start、
+message_end ⾥的ID 为
+全局消息ID；⾮流式场
+景只会返回全局消息
+ID。 
+• 
+answer：模型回复内
+容； 
+• 
+created_at：消息创
+建时间； 
+• 
+conversation_id：模
+型会话ID，作⽤与
+app_conversation_id ⼀
+致。区别为：
+app_conversation_id 作
+为⽤户感知的⼀个会话的
+标识，具有业务属性；
+conversation_id 只作为
+底层模型交互的会话的标
+识，屏蔽⽤户感知 
+返
+回
+示
+例
+： 
+⾮
+流
+式 
+JSON 
+{ 
+    "event": 
+"message", 
+    
+"task_id": 
+"01JFW1QJJBRN
+VZ0B7JH0E034S
+T", 
+    "id": 
+"01JFW1QJJBRN
+VZ0B7JH0E034S
+T", 
+    
+"conversation
+python 
+if __name__ == '__main__': 
+    try: 
+        uid = "321" 
+        conversation_id = 
+create_conversation(uid) 
+        
+print(f"conversation_id: 
+{conversation_id}") 
+ 
+        question = "给我讲个
+故事" 
+        resp = 
+chat_query_v2(uid, 
+conversation_id, question) 
+推荐使⽤chat_query_v2 
+返回参数： 
+think_messages： 
+推理思考消息列表。
+开启模型配置推理过
+程开关，则输出智能
+体对话中推理的过程
+消息，如果智能体中
+包含多个可推理模型
+对话，则返回每次推
+理的信息。 
+tool_messages：⼯
+具消息列表。⼯作流
+ 
+ 
+_id": 
+"01JFW1P2DC7H
+BVK1383KCN494
+W", 
+    "answer": 
+"你好！你是想
+分享这个图片文
+件的相关信息
+呢，还是有关于
+这个文件有什么
+问题想询问，比
+如如何打开、保
+存之类的？", 
+    
+"created_at": 
+1735034398， 
+    
+"think_messag
+es": ["推理过
+程消息内容"], 
+    
+"tool_message
+s": ["工具消息
+输出内容"] 
+} 
+ 
+        start_time = 
+time.time() 
+ 
+        try: 
+            result = 
+resp.json() 
+        except 
+json.JSONDecodeError as e: 
+            raise 
+ValueError(f"JSON 解析失败: 
+{e}") 
+ 
+        print("解析返回的 
+JSON 数据：") 
+        for key, value in 
+result.items(): 
+            print(f"{key}: 
+{value}") 
+ 
+        print("\n") 
+        print(f"整体耗时：
+{time.time() - 
+start_time}") 
+ 
+    except 
+requests.exceptions.Request
+Exception as e: 
+        print(f"网络请求失
+败: {e}") 
+    except ValueError as e: 
+        print(f"API 返回结果
+异常: {e}") 
+    except Exception as e: 
+        print(f"未知错误: 
+{e}") 
+ 
+中消息节点输出的消
+息。 
+重新⽣成回复 
+• 
+接⼝说明：⽤于对话类聊天接⼝，重新⽣成回复（所有流式接⼝都是SSE）。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }} 
+• 
+body 参数说明： 
+ 
+ 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份，⽅便检索、统计。 由开发者定义规则，需保证⽤户
+标识在应⽤内唯⼀。（⻓度：1-20）； 
+d. MessageID：上轮对话返回的ID； 
+• 
+response body 参数说明： 
+a. Data：SSE 格式的输出； 
+Post /query_again 
+请求 (app.QueryAgainRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request 
+header 
+ 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversatio
+nID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧对话ID 
+MessageID 
+ 
+string 
+true 
+Request 
+body(json) 
+消息ID 
+UserID 
+ 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (app.MessageStreamResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Data 
+string 
+false 
+EventStream(data: json) 
+ 
+ 
+ 
+Postman 
+python 代码 
+备注 
+请
+求
+示
+python 
+curl --location 
+'{{apiurl}}/api/pro
+python 
+def query_again(user_id: str, 
+app_conversation_id: str, message_id: 
+只有流式 
+ 
+ 
+例 
+xy/api/v1/query_aga
+in' \ 
+--header 'Apikey: 
+co6dd4i1hp0kieia137
+g' \ 
+--header 'Content-
+Type: 
+application/json' \ 
+--data '{ 
+    
+"AppConversationID"
+: 
+"co6deaa1hp0kieia13
+bg", 
+    "MessageID": 
+"01HTH3FGMYMSYDH8JY
+Y3V7AGE9", 
+    "UserID": "321" 
+}' 
+ 
+str): 
+    url = base_url + "query_again" 
+    headers = {'Apikey': api_key, 
+               'Content-Type': 
+'application/json', 
+               'Accept': 'text/event-
+stream'} 
+    data = { 
+        "AppConversationID": 
+app_conversation_id, 
+        "MessageID": message_id, 
+        "UserID": user_id 
+    } 
+ 
+    try: 
+        response = requests.post(url, 
+headers=headers, data=json.dumps(data), 
+stream=True) 
+        response.raise_for_status() 
+    except 
+requests.exceptions.RequestException as 
+e: 
+        raise 
+requests.exceptions.RequestException(f"网
+络请求失败: {e}") 
+ 
+    return response 
+ 
+返
+回
+示
+例 
+python 
+{ 
+event:text 
+data:data: 
+{"event": 
+"message_start", 
+"task_id": 
+"6b2f4720-a14e-
+413d-9783-
+024442a58e7d"} 
+ 
+event:text 
+data:data: 
+{"event": 
+"message", 
+"task_id": 
+"6b2f4720-a14e-
+python 
+if __name__ == '__main__': 
+    try: 
+        uid = "321" 
+        app_conversation_id = 
+"cv5c9rl93q03lmornb2g" 
+        message_id = 
+"01JNR12H305AET4ZZ7TFT08MAN" 
+ 
+        resp = query_again(uid, 
+app_conversation_id, message_id) 
+        start_time = time.time() 
+        task_id = None 
+ 
+        for line in 
+resp.iter_lines(chunk_size=4): 
+            if line:  # 过滤掉空行 
+ 
+ 
+ 
+413d-9783-
+024442a58e7d", 
+"id": 
+"01JDHDFNH1XMJG89SE
+P2F49HDV", 
+"answer": "你", 
+"created_at": 
+1732530134, 
+"conversation_id": 
+"01JDHDFNGYRB130PZS
+EDE8R70B"} 
+} 
+ 
+                line = line.decode("utf-
+8") 
+                if 
+line.startswith("data:"): 
+                    data = 
+line.strip("data:").strip() 
+                    if data: 
+                        try: 
+                            data = 
+json.loads(data) 
+                            if "event" in 
+data and data["event"] == "message": 
+                                
+print(data["answer"], end="") 
+                            if "task_id" 
+in data: 
+                                task_id = 
+data["task_id"] 
+                        except 
+json.JSONDecodeError as e: 
+                            print(f"JSON 
+解析失败: {e}") 
+                        except KeyError 
+as e: 
+                            print(f"返回数
+据缺少必要字段: {e}") 
+ 
+        print("\n") 
+        print(f"整体耗时：{time.time() - 
+start_time}") 
+ 
+    except 
+requests.exceptions.RequestException as 
+e: 
+        print(f"网络请求失败: {e}") 
+    except ValueError as e: 
+        print(f"API 返回结果异常: {e}") 
+    except Exception as e: 
+        print(f"未知错误: {e}") 
+ 
+重新⽣成回复V2 
+• 
+接⼝说明： ⽤于对话类聊天接⼝，重新⽣成回复（所有流式接⼝都是SSE），和QueryAgain 区别是，
+QueryAgainV2 返回结构更加规范 
+ 
+ 
+a. 流式返回：标准的SSE 返回（区别于query_again,每个消息体⾥没有嵌套data 字段）； 
+b. 其他与QueryAgain 完全⼀致 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }} 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份，⽅便检索、统计。 由开发者定义规则，需保证⽤户
+标识在应⽤内唯⼀。（⻓度：1-20）； 
+d. MessageID：上轮对话返回的ID； 
+• 
+response body 参数说明： 
+a. Data：SSE 格式的输出； 
+Post /query_again 
+请求 (app.QueryAgainRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+ 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversati
+onID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧对话ID 
+MessageID 
+string 
+true 
+Request 
+body(json) 
+消息ID 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (app.MessageStreamResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Data 
+string 
+false 
+EventStream(data: json) 
+ 
+ 
+Postman 
+python 代码 
+备注 
+ 
+ 
+请
+求
+示
+例 
+python 
+curl --location 
+'{{apiurl}}/api/pro
+xy/api/v1/query_aga
+in_v2' \ 
+--header 'Apikey: 
+co6dd4i1hp0kieia137
+g' \ 
+--header 'Content-
+Type: 
+application/json' \ 
+--data '{ 
+    
+"AppConversationID"
+: 
+"co6deaa1hp0kieia13
+bg", 
+    "MessageID": 
+"01HTH3FGMYMSYDH8JY
+Y3V7AGE9", 
+    "UserID": "321" 
+}' 
+ 
+python 
+def query_again2(user_id: str, 
+app_conversation_id: str, message_id: 
+str): 
+    url = base_url + "query_again" 
+    headers = {'Apikey': api_key, 
+               'Content-Type': 
+'application/json', 
+               'Accept': 'text/event-
+stream'} 
+    data = { 
+        "AppConversationID": 
+app_conversation_id, 
+        "MessageID": message_id, 
+        "UserID": user_id 
+    } 
+ 
+    try: 
+        response = requests.post(url, 
+headers=headers, 
+data=json.dumps(data), stream=True) 
+        response.raise_for_status() 
+    except 
+requests.exceptions.RequestException 
+as e: 
+        raise 
+requests.exceptions.RequestException(f
+"网络请求失败: {e}") 
+ 
+    return response 
+ 
+只有流式 
+返
+回
+示
+例 
+python 
+{ 
+event:text 
+data: {"event": 
+"message_start", 
+"task_id": 
+"6b2f4720-a14e-
+413d-9783-
+024442a58e7d"} 
+ 
+event:text 
+data: {"event": 
+"message", 
+"task_id": 
+python 
+if __name__ == '__main__': 
+    try: 
+        uid = "321" 
+        app_conversation_id = 
+"cv5c9rl93q03lmornb2g" 
+        message_id = 
+"01JNR12H305AET4ZZ7TFT08MAN" 
+ 
+        resp = query_again2(uid, 
+app_conversation_id, message_id) 
+        start_time = time.time() 
+        task_id = None 
+ 
+ 
+ 
+ 
+"6b2f4720-a14e-
+413d-9783-
+024442a58e7d", 
+"id": 
+"01JDHDFNH1XMJG89SE
+P2F49HDV", 
+"answer": "你", 
+"created_at": 
+1732530134, 
+"conversation_id": 
+"01JDHDFNGYRB130PZS
+EDE8R70B"} 
+} 
+ 
+        for line in 
+resp.iter_lines(chunk_size=4): 
+            if line:  # 过滤掉空行 
+                line = 
+line.decode("utf-8") 
+                if 
+line.startswith("data:"): 
+                    data = 
+line.strip("data:").strip() 
+                    if data: 
+                        try: 
+                            data = 
+json.loads(data) 
+                            if "event" 
+in data and data["event"] == 
+"message": 
+                                
+print(data["answer"], end="") 
+                            if 
+"task_id" in data: 
+                                
+task_id = data["task_id"] 
+                        except 
+json.JSONDecodeError as e: 
+                            
+print(f"JSON 解析失败: {e}") 
+                        except 
+KeyError as e: 
+                            print(f"返
+回数据缺少必要字段: {e}") 
+ 
+        print("\n") 
+        print(f"整体耗时：{time.time() 
+- start_time}") 
+ 
+    except 
+requests.exceptions.RequestException 
+as e: 
+        print(f"网络请求失败: {e}") 
+    except ValueError as e: 
+        print(f"API 返回结果异常: {e}") 
+    except Exception as e: 
+        print(f"未知错误: {e}") 
+ 
+ 
+ 
+获取应⽤配置 
+• 
+接⼝说明： 获取应⽤配置。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /get_app_config_preview 
+请求 (app.GetAppConfigPreviewRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID，此接⼝不需要强校验⽤户ID 
+响应 (app.GetAppConfigPreviewResponse): 
+参数 
+类型 
+是否必填 
+说明 
+VariableConfigs 
+list[app.Variable
+Config] 
+false 
+变量配置 
+Name 
+string 
+false 
+名称 
+OpenMessage 
+string 
+false 
+开场⽩⽂本 
+OpenQuery 
+list[string] 
+false 
+开场⽩问题 
+Icon 
+string 
+false 
+图标 
+Background 
+string 
+false 
+图标背景⾊ 
+MessageTimes 
+i32 
+false 
+⽣成更多类似 
+SuggestEnabled 
+bool 
+false 
+会话建议 
+ 
+ 
+Image 
+string 
+false 
+⾃定义图⽚ 
+AgentMode 
+string 
+false 
+智能体模式：Single：单Agent 模式；Multi:多
+Agent 模式 
+AgentNodeSugge
+stEnabledMap 
+map[string, bool] 
+false 
+多Agent 模式下是否启⽤问题建议，map<节点
+ID: 是否启⽤问题建议>。节点 ID 为多 agent 模式
+下每个智能体对应的节点 ID 
+VoiceConfig 
+app.VoiceConfig 
+ 
+语⾳配置 
+WorkspaceID 
+string 
+false 
+智能体所属⼯作空间 ID 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/get_app_config_preview' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，
+暂不提供 
+返回示例 
+JSON 
+{ 
+    "Name": "dd", 
+    "OpenMessage": "", 
+    "OpenQuery": [], 
+    "Icon": "MobilePhone", 
+    "Background": "background_1", 
+    "MessageTimes": 0, 
+    "SuggestEnabled": false, 
+    "Image": "", 
+    "AgentMode": "Single", 
+    "AgentNodeSuggestEnabledMap": {}, 
+    "VoiceConfig": {}, 
+    "BaseResp": null 
+} 
+ 
+普通接⼝调⽤，
+暂不提供 
+ 
+ 
+获取对话列表 
+• 
+接⼝说明：获取对话列表，由CreateConversation 接⼝⽣成的会话列表。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /get_conversation_list 
+请求 (app.GetConversationListRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (app.GetConversationListResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ConversationList 
+list[app.AppConve
+rsationBrief] 
+false 
+对话列表 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/get_conversation_list' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不
+提供 
+ 
+ 
+返回示例 
+JSON 
+{ 
+    "ConversationList": [ 
+        { 
+            "AppConversationID": 
+"ctbat448v1t2jaap2kag", 
+            "ConversationName": "新的会话", 
+            "CreateTime": "2024-12-09 16:47:12", 
+            "LastChatTime": "2024-12-09 18:47:05", 
+            "EmptyConversation": false 
+        } 
+    ], 
+    "BaseResp": null 
+} 
+ 
+普通接⼝调⽤，暂不
+提供 
+ 
+获取对话变量输⼊ 
+• 
+接⼝说明：获取对话变量输⼊，变量在平台应⽤编排界⾯设置。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}。 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /get_conversation_inputs 
+请求 (app.GetConversationInputsRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversatio
+nID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧会话ID 
+ 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+ 
+ 
+响应 (app.GetConversationInputsResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Inputs 
+map[string, string] 
+false 
+变量输⼊ 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/get_conversation_inputs' 
+\ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提
+供 
+ 
+返回示例 
+JSON 
+{ 
+    "Inputs": { 
+      "var": "val" 
+    }, 
+    "BaseResp": null 
+} 
+ 
+普通接⼝调⽤，暂不提
+供 
+ 
+更新会话 
+• 
+接⼝说明：更新会话，包括会话名称、变量。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+ConversationName：会话名称； 
+ 
+ 
+d. Inputs：变量输⼊； 
+e. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /update_conversation 
+请求 (app.UpdateConversationRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversatio
+nID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧会话ID 
+ConversationN
+ame 
+string 
+false 
+Request 
+body(json) 
+修改会话名称 
+Inputs 
+map[string, 
+string] 
+false 
+Request 
+body(json) 
+修改变量输⼊ 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/update_conversation' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppConversationID": "co6deaa1hp0kieia13bg", 
+    "ConversationName": "更新会话", 
+    "Inputs": { 
+        "var": "variable" 
+    }, 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+ 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+删除会话 
+• 
+接⼝说明：删除会话。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}。 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /delete_conversation 
+请求 (app.DeleteConversationRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request 
+header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversatio
+nID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧会话ID 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/delete_conversation' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+普通接⼝调⽤，暂不提供 
+ 
+ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppConversationID": "co6deaa1hp0kieia13bg", 
+    "UserID": "321" 
+} 
+' 
+ 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，暂不提供 
+停⽌响应 
+• 
+接⼝说明：停⽌响应，在聊天类接⼝输出过程中，强制停⽌。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. TaskID：任务ID（其实为消息 ID），对话聊天接⼝接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /stop_message 
+请求 (app.StopMessageRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+TaskID 
+string 
+true 
+Request body(json) 
+消息ID（请使⽤MessageID，1.5.0
+及之后版本将去掉TaskID 参数） 
+MessageID 
+string 
+true 
+Request body(json) 
+消息ID 
+任务 ID 和 消息 ID 必填其⼀ 
+AppKey 
+ 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/stop_message' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "MessageID": "be80e08f-bb46-46c5-a687-
+15824a7c4107", 
+    "UserID": "321" 
+} 
+' 
+ 
+普通接⼝调⽤，暂不提供 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，暂不提供 
+清除会话消息 
+• 
+接⼝说明：在聊天类智能体中，清楚指定会话下消息。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /clear_message 
+请求 (app.ClearMessageRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversatio
+nID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧会话ID 
+ 
+ 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/clear_message' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppConversationID": "ct4m7gmoc93a9ns2sngg", 
+    "UserID": "321" 
+} 
+' 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+获取会话历史消息列表 
+• 
+接⼝说明：获取会话历史消息列表，对话轮数的消息。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}。 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. AppConversationID：会话ID，由CreateConversation 接⼝⽣成； 
+c. 
+Limit：限制数量； 
+d. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /get_conversation_messages 
+请求 (app.GetConversationMessagesRequest): 
+ 
+ 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+AppConversatio
+nID 
+string 
+true 
+Request 
+body(json) 
+应⽤侧会话ID 
+Limit 
+i32 
+true 
+Request 
+body(json) 
+限制数量返回条数。1-100 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (app.GetConversationMessagesResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Messages 
+list[app.ChatMessageInfo] 
+false 
+ 
+对话消息列表 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/get_conversation_messa
+ges' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "Limit": 100, 
+    "AppConversationID": "co6deaa1hp0kieia13bg", 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提供 
+返回示例 
+JSON 
+{ 
+    "Messages": [ 
+普通接⼝调⽤，暂不提供 
+ 
+ 
+        { 
+            "ConversationID": 
+"01JENGF8YA4NWT8AHP0WD9PTT6", 
+            "QueryID": "ctbcla1pgge5cea2drig", 
+            "Query": "北京天气", 
+            "AnswerInfo": { 
+                "Answer": "您想知道最近北京的天气情况
+吗？我可以帮您查询最新的天气信息并提供给您。\n\n 根据今
+天的天气预报，北京的天气状况如下：\n- 日期：2023 年11
+月28 日\n- 温度：5℃到15℃\n- 降水概率：60%\n- 风速：
+3-4 级\n\n 请注意这些信息可能随时更新，保暖的同时出门记
+得携带雨具。您还可以通过网站、手机应用或者智能助手来查看
+更详细的天气信息。需要更具体的天气信息吗？比如特定时间的
+天气或者是未来几天的天气预报？", 
+                "MessageID": 
+"01JENGF8YABMJBFG5YV1RB1J27", 
+                "CreatedTime": 1733741225, 
+                "TaskID": 
+"01JENGF8YABMJBFG5YV1RB1J27", 
+                "Like": 0, 
+                "TotalTokens": 125, 
+                "Latency": 9.897, 
+                "TracingJsonStr": "", 
+                "RetrieverResource": false 
+            }, 
+            "OtherAnswers": [], 
+            "Inputs": {} 
+        } 
+    ], 
+    "BaseResp": null 
+} 
+ 
+获取消息详情 
+• 
+接⼝说明：获取消息详情，包括消息的返回内容，消耗的token 等。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MessageID：消息ID，由聊天接⼝返回； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+ 
+ 
+Post /get_message_info 
+请求 (app.GetMessageInfoRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MessageID 
+string 
+true 
+Request body(json) 
+消息ID 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设
+置 Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (app.GetMessageInfoResponse): 
+参数 
+类型 
+是否必填 
+说明 
+MessageInfo 
+app.ChatMessageInfo 
+false 
+消息详情 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求
+示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/get_messag
+e_info' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' 
+\ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "MessageID": 
+"01HTH35SQHX8WGS006NTWVBSN7", 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提供 
+返回
+示例 
+JSON 
+{ 
+    "MessageInfo": { 
+        "ConversationID": 
+这⾥作为提取『引⽤归属』的代码示例：（特别鸣
+谢@⻩冬） 
+python 
+ 
+ 
+"01JENGF8YA4NWT8AHP0WD9PTT6", 
+        "QueryID": 
+"ctbcla1pgge5cea2drig", 
+        "Query": "北京天气", 
+        "AnswerInfo": { 
+            "Answer": "您想知道最近北京的
+天气情况吗？我可以帮您查询最新的天气信息并提
+供给您。\n\n 根据今天的天气预报，北京的天气
+状况如下：\n- 日期：2023 年11 月28 日\n- 温
+度：5℃到15℃\n- 降水概率：60%\n- 风速：3-
+4 级\n\n 请注意这些信息可能随时更新，保暖的
+同时出门记得携带雨具。您还可以通过网站、手机
+应用或者智能助手来查看更详细的天气信息。需要
+更具体的天气信息吗？比如特定时间的天气或者是
+未来几天的天气预报？", 
+            "MessageID": 
+"01JENGF8YABMJBFG5YV1RB1J27", 
+            "CreatedTime": 1733741225, 
+            "TaskID": 
+"01JENGF8YABMJBFG5YV1RB1J27", 
+            "Like": 0, 
+            "TotalTokens": 125, 
+            "Latency": 9.897, 
+            "TracingJsonStr": "", 
+            "RetrieverResource": false 
+        }, 
+        "OtherAnswers": [], 
+        "Inputs": null 
+    }, 
+    "BaseResp": null 
+} 
+ 
+def get_message_info(self, 
+message_id): 
+        """ 
+        根据消息 ID 获取消息的详细信息，
+特别是文档相关信息。 
+        参数: 
+        - message_id (str): 消息的 
+ID。 
+        返回: 
+        dict: 包含消息详细信息的字典，如
+果出现错误则返回 None。 
+        """ 
+        url = 
+base_url+"/api/proxy/api/v1/get_messag
+e_info" 
+        headers = {"Apikey": 
+self.api_key, "Content-Type": 
+"application/json"} 
+        data = {"MessageID": 
+message_id, "UserID": self.user_id} 
+        try: 
+            response = 
+requests.get(url, headers=headers, 
+json=data) 
+            
+response.raise_for_status() 
+            
+            result = 
+response.json()['MessageInfo']['Answer
+Info']['TracingJsonStr'] 
+            
+            result = 
+json.loads(result) 
+            # 遍历解析后的结果列表 
+            for item in result: 
+                # 找到知识检索结束的事件 
+                if item["event"] == 
+"knowledge_retrieve_end": 
+                    # 遍历该事件中文档
+输出列表 
+                    for doc in 
+item["docs"]["outputList"]: 
+                        # 提取文档的名
+称 
+ 
+ 
+                        document_name 
+= doc["metadata"]["document_name"] 
+                        # 提取文档的 
+OBS 链接地址 
+                        
+document_obs_url = 
+doc["metadata"]["document_obs_url"] 
+                        # 打印文档名称 
+                        print(f"文档名
+称: {document_name}") 
+                        s3_url = 
+f"https://{self.host}/api/proxy/down?A
+ction=Download&Version=2022-01-
+01&Path={document_obs_url}&IsAnonymous
+=true" 
+                        # 打印文档的 
+OBS 链接地址 
+                        print(f"OBS 链
+接地址: {s3_url}") 
+                        # 打印分隔线，
+用于区分不同文档信息 
+                        print("-" * 
+50) 
+            # 返回解析后的结果 
+            return result 
+        except 
+requests.RequestException as e: 
+            # 处理请求过程中出现的异常，
+打印错误信息 
+            print(f"Request error: 
+{e}") 
+        except (KeyError, 
+json.JSONDecodeError) as e: 
+            # 处理 JSON 解析或键值提取
+过程中出现的异常，打印错误信息 
+            print(f"Error parsing 
+response: {e}") 
+        # 如果出现异常，返回 None 
+        return None 
+ 
+删除消息 
+• 
+接⼝说明：删除消息，⽤户只能删除⾃⼰对话的消息，删除后，消息不会出现在对话上下⽂ 
+ 
+ 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MessageID：消息ID，由聊天接⼝返回； 
+c. 
+QueryID：询问ID，由get_message_info 返回（重新⽣成时，通过query_id 来归纳⼀个消息组）； 
+d. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /delete_message 
+请求 (app.DeleteMessageRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MessageID 
+string 
+false 
+Request body(json) 
+消息ID,传消息ID 不能同时传询问
+ID 
+QueryID 
+string 
+false 
+Request body(json) 
+询问ID,传询问ID 不能同时传消息
+ID 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/delete_message' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "MessageID": "01HTH35SQHX8WGS006NTWVBSN7", 
+    "QueryID": "ed6d9dje447dhtf4a74hds", 
+普通接⼝调⽤，暂不提供 
+ 
+ 
+ 
+    "UserID": "321" 
+}' 
+ 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，没有提供
+的价值，如不会写可复制
+postman 请求让⼤模型写 
+ 
+回答反馈评价（赞或踩） 
+• 
+接⼝说明： 
+a. 聊天返回结果反馈评价（赞或踩）。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MessageID：消息ID，由聊天接⼝返回； 
+c. 
+LikeType：反馈类型； 
+d. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /feedback 
+请求 (app.FeedbackRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MessageID 
+string 
+true 
+Request body(json) 
+消息ID 
+LikeType 
+common.LikeTy
+pe 
+true 
+Request body(json) 
+反馈类型 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设
+置 Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/feedback' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "MessageID": "01HTH35SQHX8WGS006NTWVBSN7", 
+    "LikeType": 1, 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提供 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+多组回答时，设置某个回答为默认使⽤的回答 
+• 
+接⼝说明： 多组回答时，设置某个回答为默认使⽤的回答。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MessageID：消息ID，由聊天接⼝返回； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /set_message_answer_used 
+请求 (app.SetMessageAnswerUsedRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MessageID 
+string 
+true 
+Request body(json) 
+消息ID 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+ 
+ 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/set_message_answer_us
+ed' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "MessageID": "01HTH35SQHX8WGS006NTWVBSN7", 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+返回示例 
+JSON 
+{} 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+获取提问建议 
+• 
+接⼝说明：聊天类接⼝专⽤，⽤于获取提问建议。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MessageID：消息ID，由聊天接⼝返回； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /get_suggested_questions 
+请求 (app.GetSuggestedQuestionsRequest): 
+ 
+ 
+ 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MessageID 
+string 
+true 
+Request body(json) 
+消息ID 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (app.GetSuggestedQuestionsResponse): 
+参数 
+类型 
+是否必填 
+说明 
+SuggestedQuestio
+ns 
+list[string] 
+false 
+推荐列表 
+BaseResp 
+base.BaseResp 
+false 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/get_suggested_questions
+' \ 
+--header 'Apikey: co6dd4i1hp0kieia137g' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "AppKey": "co6dd4i1hp0kieia137g", 
+    "MessageID": "01HTH35SQHX8WGS006NTWVBSN7", 
+    "UserID": "321" 
+}' 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+返回示例 
+json 
+{ 
+    "SuggestedQuestions": [ 
+        "明天天气如何？", 
+        "未来一周天气？", 
+        "现在温度多少？" 
+    ], 
+    "BaseResp": null 
+} 
+ 
+普通接⼝调⽤，暂不提供 
+ 
+ 
+测试运⾏⼯作流(异步) 
+• 
+接⼝说明：应⽤类型为流程编排型时，测试运⾏⼯作流(异步)。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. InputData：输⼊json 参数； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /run_app_workflow 
+请求 (app.RunAppWorkflowRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request header 
+ 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+InputData 
+string 
+true 
+Request body(json) 
+输⼊json 参数，⼯作流开始节点指
+定参数⼊参， json 类型字符串 
+NoDebug 
+bool 
+false 
+Request body(json) 
+是否⾮debug 模式，建议传true
+（⾮debug 模式下只会返回失败的
+节点信息，速度更快）；如果传
+false，会返回全量的节点信息 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (workflow.SubmitWorkflowDebugResponse): 
+参数 
+类型 
+是否必填 
+说明 
+runId 
+string 
+false 
+异步运⾏任务 ID，⽤于 
+query_run_app_process 接⼝进⾏状态轮寻 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+python 
+ 
+ 
+curl --location 
+'{{apiurl}}/api/proxy/api/v
+1/run_app_workflow' \ 
+--header 'Apikey: 
+cnndp5ubmcq0s7g3s8og' \ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "InputData": 
+"{\"content\":\"我想上天
+\"}", 
+    "UserID": "321" 
+}' 
+ 
+def run_workflow(text: str, max_retries: 
+int = 3) -> Any | None: 
+    """ 
+    执行工作流并返回 runId 
+ 
+    参数: 
+        text (str): 输入文本内容 
+        max_retries (int): 最大重试次数，
+默认3 次 
+ 
+    返回: 
+        str: 成功返回 runId，失败返回 None 
+    """ 
+    # 验证输入数据 
+    if not text.strip(): 
+        raise ValueError("输入文本不能为空
+") 
+ 
+    API_URL = base_url+"run_app_workflow" 
+    HEADERS = { 
+        "Content-Type": 
+"application/json", 
+        "Apikey": API_KEY 
+    } 
+    BASE_DATA = { 
+        "UserID": USER_ID, 
+        "InputData": json.dumps({"input": 
+text}) 
+    } 
+ 
+    result = make_request(API_URL, 
+HEADERS, BASE_DATA, max_retries) 
+ 
+    if result and 'runId' in result: 
+        return result['runId'] 
+    return None 
+ 
+返回示例 
+json 
+{ 
+    "runId": 
+"c4213b25cd614424ade0009ceb4
+45f36" 
+} 
+ 
+ 
+ 
+ 
+测试运⾏⼯作流(同步) 
+• 
+接⼝说明：应⽤类型为流程编排型时，测试运⾏⼯作流(同步)。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. InputData：输⼊json 参数； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /sync_run_app_workflow 
+请求 (app.SyncRunAppWorkflowRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+AppKey 
+string 
+false 
+Request 
+header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+InputData 
+string 
+true 
+Request 
+body(json) 
+输⼊json 参数，⼯作流开始节点
+指定参数⼊参， json 类型字符串 
+NoDebug 
+bool 
+false 
+Request 
+body(json) 
+是否⾮debug 模式，建议传true
+（⾮debug 模式下只会返回失败
+的节点信息，速度更快）；如果
+传false，会返回全量的节点信息 
+UserID 
+string 
+true 
+Request 
+body(json) 
+⽤户ID 
+响应 (workflow.RuntimeFlowRunResp): 
+参数 
+类型 
+是否必填 
+说明 
+runId 
+string 
+false 
+⼯作流运⾏任务ID 
+status 
+string 
+false 
+运⾏状态 
+nodes 
+map[string, 
+workflow.Node] 
+false 
+节点信息 
+ 
+ 
+steps 
+list[string] 
+false 
+已运⾏的节点 
+code 
+i32 
+false 
+code 
+message 
+string 
+false 
+运⾏信息 
+costMs 
+i64 
+false 
+运⾏花费时间, ms 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v
+1/sync_run_app_workflow' \ 
+--header 'Apikey: 
+cnndp5ubmcq0s7g3s8og' \ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "InputData": 
+"{\"content\":\"我想上天
+\"}", 
+    "UserID": "321" 
+}' 
+ 
+python 
+def run_workflow(text: str, max_retries: 
+int = 3) -> Any | None: 
+    """ 
+    执行工作流并返回 runId 
+ 
+    参数: 
+        text (str): 输入文本内容 
+        max_retries (int): 最大重试次数，默
+认3 次 
+ 
+    返回: 
+        str: 成功返回 runId，失败返回 None 
+    """ 
+    # 验证输入数据 
+    if not text.strip(): 
+        raise ValueError("输入文本不能为空
+") 
+ 
+    API_URL = 
+base_url+"sync_run_app_workflow" 
+    HEADERS = { 
+        "Content-Type": 
+"application/json", 
+        "Apikey": API_KEY 
+    } 
+    BASE_DATA = { 
+        "UserID": USER_ID, 
+        "InputData": json.dumps({"input": 
+text}) 
+    } 
+ 
+ 
+ 
+    result = make_request(API_URL, 
+HEADERS, BASE_DATA, max_retries) 
+ 
+    if result and 'runId' in result: 
+        return result['runId'] 
+    return None 
+ 
+返回示例 
+json 
+{ 
+    "status": "success", 
+    "nodes": { 
+        
+"ctbe233ml3fgfs3u2skg": { 
+            "input": 
+"{\"dd\":\"你好\"}", 
+            "output": 
+"{\"dd\":\"你好\"}", 
+            "status": 
+"success", 
+            "message": "", 
+            "costMs": 3, 
+            "costToken": 0, 
+            "nodeType": 
+"start" 
+        }, 
+        
+"ctbe233ml3fgfs3u2sl0": { 
+            "input": 
+"{\"output\":\"你好\"}", 
+            "output": 
+"{\"output\":\"你好\"}", 
+            "status": 
+"success", 
+            "message": "", 
+            "costMs": 8, 
+            "costToken": 0, 
+            "nodeType": 
+"end" 
+        } 
+    }, 
+    "steps": null, 
+    "costMs": 16 
+} 
+ 
+ 
+ 
+ 
+ 
+查询测试运⾏⼯作流运⾏进展(异步) 
+• 
+接⼝说明：应⽤类型为流程编排型时，查询测试运⾏⼯作流运⾏进展(异步)。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. RunID：运⾏ID； 
+Post /query_run_app_process 
+请求 (app.QueryRunAppProcessRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+RunID 
+string 
+true 
+Request body(json) 
+⼯作流运⾏任务ID 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (workflow.RuntimeFlowRunResp): 
+参数 
+类型 
+是否必填 
+说明 
+runId 
+string 
+false 
+⼯作流运⾏任务ID 
+status 
+string 
+false 
+运⾏状态 
+nodes 
+map[string, 
+workflow.Node] 
+false 
+节点信息 
+steps 
+list[string] 
+false 
+已运⾏的节点 
+code 
+i32 
+false 
+code 
+message 
+string 
+false 
+运⾏信息 
+costMs 
+i64 
+false 
+运⾏花费时间, ms 
+ 
+ 
+ 
+ 
+Postman 
+python 代码 
+请求示例 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/
+query_run_app_process' \ 
+--header 'Apikey: 
+cnndp5ubmcq0s7g3s8og' \ 
+--header 'Content-Type: 
+application/json' \ 
+--data '{ 
+    "RunID": 
+"4deecd7c453a46febfe6d84b179e
+2ed9", 
+    "UserID": "321", 
+    "AppKey": 
+"cnndp5ubmcq0s7g3s8og" 
+}' 
+ 
+轮询结果，特别鸣谢@⻩冬 
+python 
+def get_process(run_id, max_retries=10): 
+    query_y_run_app_process_url = 
+base_url+"query_run_app_process" 
+    data = { 
+        "UserID": USER_ID, 
+        "RunID": run_id 
+    } 
+    headers = {"Content-Type": 
+"application/json", "Apikey": API_KEY} 
+ 
+    retry_count = 0 
+    while True: 
+        result = 
+make_request(query_y_run_app_process_url, 
+headers, data, 1) 
+        if result: 
+            if result.get('status') == 
+"success": 
+                print(result) 
+                return result 
+            print(result) 
+ 
+        # 重试逻辑 
+        retry_count += 1 
+        if retry_count >= max_retries: 
+            print("Max retries exceeded") 
+            return None 
+ 
+        # 指数退避等待（2, 4, 8, 16...秒） 
+        time.sleep(min(2 ** retry_count, 
+30))  # 最大间隔30 秒 
+ 
+返回示例 
+json 
+{ 
+    "status": "success", 
+    "nodes": { 
+        
+"ctbe233ml3fgfs3u2skg": { 
+ 
+ 
+ 
+            "input": 
+"{\"dd\":\"你好\"}", 
+            "output": 
+"{\"dd\":\"你好\"}", 
+            "status": 
+"success", 
+            "message": "", 
+            "costMs": 3, 
+            "costToken": 0, 
+            "nodeType": 
+"start" 
+        }, 
+        
+"ctbe233ml3fgfs3u2sl0": { 
+            "input": 
+"{\"output\":\"你好\"}", 
+            "output": 
+"{\"output\":\"你好\"}", 
+            "status": 
+"success", 
+            "message": "", 
+            "costMs": 8, 
+            "costToken": 0, 
+            "nodeType": "end" 
+        } 
+    }, 
+    "steps": null, 
+    "costMs": 16 
+} 
+ 
+ 
+查询⽤户oauth2 登录信息的接⼝ 
+• 
+接⼝说明：查询⽤户oauth2 登录信息的接⼝。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+Post /list_oauth2_token 
+请求 (common.EmptyRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+ 
+ 
+AppKey 
+string 
+false 
+Request header 
+应⽤key。http 请求头中设置 
+Apikey={{ ApiKey }} 
+UserID 
+string 
+true 
+Request body(json) 
+⽤户ID 
+响应 (plugin.ListOauth2TokenResp): 
+参数 
+类型 
+是否必填 
+说明 
+Total 
+i64 
+true 
+列表总数 
+Items 
+list[plugin.Oauth2TokenItem] 
+true 
+Oauth2 登录信息列表 
+请求示例： 
+JSON 
+curl --location '{{apiurl}}/api/proxy/api/v1/list_oauth2_token' \ 
+--header 'Apikey: cnndp5ubmcq0s7g3s8og' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "UserID": "321" 
+}' 
+触发事件触发器 
+• 
+接⼝说明：触发发布后的智能体中事件触发器执⾏⼯作。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Authorization=Bearer {{ WebHookBearerToken }}；WebHookBearToken 为
+事件触发器中配置的 bearer token. 
+• 
+body 参数说明：⽆固定（json）。根据具体的事件触发器中设定的请求参数。 
+Post /trigger/webhook?key={{WebHookKey}} 
+• 
+query 参数说明: 
+￮ 
+WebHookKey: 智能体中配置的事件触发器分配的唯⼀标识。 
+请求 : 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+Authorization 
+string 
+是 
+Request header 
+事件触发器 webhook web token, 
+创建智能体事件触发器时获取。 
+ 
+ 
+Authorization=Bearer 
+{{ WebHookBearerToken }} 
+⽆固定 
+object 
+否 
+Request body(json) 
+**根据具体的事件触发器中设定的
+请求参数 
+响应 (plugin.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+ 
+ 
+请求示例： 
+JSON 
+curl --location 
+'{{apiurl}}/api/proxy/api/v1/trigger/webhook?key={{WebHookKey}}' \ 
+--header 'Authorization: Bearer {{WebHookBearerToken}}' \ 
+--header 'Content-Type: application/json' \ 
+--data '{ 
+    "a": "hnf" 
+}' 
+ 
+继续对话 
+• 
+接⼝说明：对话过程⽤，⻚⾯关了，再次打开⻚⾯，如该对话还没结束，可以继续⽤这个接⼝获取流式
+对话数据。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MessageID：需要继续对话的消息ID； 
+c. 
+RespDataStandard： 是否标准输出; 
+d. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /chat_continue 
+请求 (app.ChatContinueRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+ 
+ 
+MessageID 
+string 
+false 
+Request 
+body(json) 
+消息ID,传消息ID 不能同时传询问ID 
+RespDataStand
+ard 
+bool 
+false 
+Request 
+body(json) 
+是否标准输出, 兼容⾮标准 sse 输出，
+建议打开 
+ 
+响应 (app.MessageStreamResponse): 
+参数 
+类型 
+是否必填 
+说明 
+Data 
+string 
+false 
+EventStream(data: json) 
+获取⻓期记忆列表 
+• 
+接⼝说明：获取⻓期记忆列表。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. ListOpt：分⻚信息； 
+c. 
+Filter： 列表过滤条件; 
+d. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /list_long_memory 
+请求 (app.ListLongMemoryOpenRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+ListOpt 
+common.ListOption 
+false 
+Request body(json) 
+分⻚配置 
+Filter 
+ 
+app.ListLongMemory
+Filter 
+false 
+Request body(json) 
+筛选条件 
+ 
+响应 (app.ListLongMemoryResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+Items 
+list<app.Long
+MemoryItem> 
+false 
+记忆列表 
+⻓期记忆在 item 中获取 
+Total 
+int 
+false 
+总数 
+BaseResp 
+base.BaseRes
+p 
+false 
+基础相应信息 
+更新⻓期记忆 
+• 
+接⼝说明：更新⻓期记忆。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MemoryID：⻓期记忆ID； 
+c. 
+Memory： ⻓期记忆内容; 
+d. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /update_long_memory 
+请求 (app.UpdateLongMemoryOpenRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MemoryID 
+string 
+ 
+true 
+Request body(json) 
+记忆ID 
+Memory 
+ 
+string 
+true 
+Request body(json) 
+记忆内容 
+ 
+ 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+删除⻓期记忆 
+• 
+接⼝说明：删除⻓期记忆。 
+ 
+ 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. MemoryIDs：⻓期记忆ID 列表； 
+c. 
+UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /delete_long_memory 
+请求 (app.DeleteLongMemoryOpenRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+MemoryIDs 
+list<string> 
+ 
+true 
+Request body(json) 
+记忆ID 列表 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+清除⻓期记忆 
+• 
+接⼝说明：删除⻓期记忆。 
+• 
+请求header 说明： 
+a. 请求header 需要加上Apikey={{ ApiKey }}； 
+• 
+body 参数说明： 
+a. AppKey：赋值为{{ ApiKey }}（值同header 的Apikey）； 
+b. UserID：⽤户标识，⽤于定义终端⽤户的⾝份； 
+Post /clear_long_memory 
+请求 (app.ClearLongMemoryOpenRequest): 
+参数 
+类型 
+是否必填 
+参数作⽤域 
+说明 
+响应 (common.EmptyResponse): 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+ 
+结构体定义 
+app.AppConversationBrief 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+AppConversationID 
+string 
+false 
+应⽤侧会话ID 
+ConversationName 
+string 
+false 
+会话名称 
+app.ChatMessageInfo 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+ConversationID 
+string 
+false 
+会话ID 
+QueryID 
+string 
+false 
+询问ID 
+Query 
+string 
+false 
+询问内容 
+AnswerInfo 
+app.MessageAnswerInfo 
+false 
+回答信息 
+OtherAnswers 
+list[app.MessageAnswerInfo] 
+false 
+其他回答 
+QueryExtends 
+app.QueryExtendsInfo 
+false 
+询问扩展信息 
+app.MessageAnswerInfo 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+Answer 
+string 
+false 
+答复内容 
+MessageID 
+string 
+false 
+消息ID 
+CreatedTime 
+i32 
+false 
+时间戳 
+ 
+ 
+TaskID 
+string 
+false 
+任务ID 
+Like 
+common.LikeType 
+false 
+点赞 
+TotalTokens 
+i32 
+false 
+token 消耗 
+Latency 
+double 
+false 
+耗时, 单位秒 
+TracingJsonStr 
+string 
+false 
+tracing, debug 相关接⼝才返回 
+app.FileInfo 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+Path 
+string 
+false 
+路径 
+Name 
+string 
+false 
+名称 
+Size 
+i64 
+false 
+⼤⼩ 
+Url 
+string 
+false 
+链接 
+app.QueryExtendsInfo 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+Files 
+list[app.FileInfo] 
+false 
+⽂件列表 
+app.VariableConfig 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+Key 
+string 
+true 
+变量KEY 
+Name 
+string 
+true 
+字段名称 
+ 
+ 
+Description 
+string 
+false 
+描述 
+Required 
+bool 
+true 
+是否必填 
+VariableType 
+common.VariableT
+ype 
+true 
+变量类型：⽂本Text 枚举Enum 段落
+Paragraph 
+EnumValues 
+list[string] 
+false 
+枚举值, 变量类型是Enum 时必填 
+TextMaxLength 
+i32 
+false 
+⽂本最⼤⻓度限制, 变量类型是Text 时必填 
+app.VoiceConfig 
+说明： 
+参数 
+类型 
+是否必填 
+说明 
+Enable 
+bool 
+false 
+智能体内是否启⽤⾳频播放功能 
+AutoPlay 
+bool 
+false 
+⾃动播放开关 
+Speaker 
+string 
+false 
+发⾳⼈.智能体⽂字转语⾳配置中对应的⾳⾊： 
+zh_female_shuangkuaisisi_moon_bigtts：爽快思思 
+zh_male_wennuanahu_moon_bigtts：温暖阿⻁ 
+zh_female_linjianvhai_moon_bigtts：邻家⼥孩 
+zh_female_kailangjiejie_moon_bigtts：开朗姐姐 
+zh_male_linjiananhai_moon_bigtts：邻家男孩 
+zh_female_xinlingjitang_moon_bigtts：⼼灵鸡汤 
+zh_male_jingqiangkanye_moon_bigtts：京腔侃爷 
+zh_female_wanwanxiaohe_moon_bigtts：湾湾⼩何 
+zh_female_daimengchuanmei_moon_bigtts：呆萌川妹 
+zh_male_guozhoudege_moon_bigtts：⼴州德哥 
+zh_male_guangxiyuanzhou_moon_bigtts：⼴⻄远⾈ 
+zh_male_yuzhouzixuan_moon_bigtts：豫州⼦轩 
+zh_male_aojiaobazong_moon_bigtts：傲娇霸总 
+ 
+ 
+zh_male_shenyeboke_moon_bigtts：深夜播客 
+ICL_zh_female_heainainai_tob：和蔼奶奶 
+base.BaseResp 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+StatusMessage 
+string 
+false 
+ 
+StatusCode 
+i32 
+false 
+ 
+Extra 
+map[string, string] 
+false 
+ 
+common.LikeType 
+说明: 枚举类型 
+参数 
+类型 
+是否必填 
+说明 
+Dislike 
+i32 
+false 
+枚举值:-1，点踩 
+Default 
+i32 
+false 
+枚举值:0，未操作 
+Like 
+i32 
+false 
+枚举值:1，点赞 
+common.ListOption 
+说明: ListOption 
+参数 
+类型 
+是否必填 
+说明 
+Sort 
+list[common.Sorter] 
+false 
+ 
+PageNumber 
+i32 
+false 
+排序字段 
+PageSize 
+i32 
+false 
+⻚码 
+common.Sorter 
+说明: Sorter 
+ 
+ 
+参数 
+类型 
+是否必填 
+说明 
+SortField 
+string 
+true 
+排序字段，填snake_case，例如操作时间
+就填created_at，更新时间填updated_at 
+SortOrder 
+string 
+false 
+排序顺序，默认desc，可填desc, asc 
+common.VariableType 
+说明: 变量类型 
+参数 
+类型 
+是否必填 
+说明 
+VariableTypeText 
+string 
+false 
+枚举值：Text，⽂本类型 
+VariableTypeParagr
+aph 
+string 
+false 
+枚举值：Paragraph，段落类型 
+VariableTypeEnum 
+string 
+false 
+枚举值：Enum，枚举类型 
+workflow.DebugInputVariable 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+Name 
+string 
+true 
+变量名称 
+StringValue 
+string 
+false 
+string 类型的变量值，StringValue, IntValue, 
+DoubleValue, BoolValue 四个字段只能选⼀个 
+IntValue 
+i64 
+false 
+int 类型的变量值，StringValue, IntValue, 
+DoubleValue, BoolValue 四个字段只能选⼀个 
+DoubleValue 
+double 
+false 
+double 类型的变量值，StringValue, IntValue, 
+DoubleValue, BoolValue 四个字段只能选⼀个 
+BoolValue 
+bool 
+false 
+bool 类型的变量值，StringValue, IntValue, 
+DoubleValue, BoolValue 四个字段只能选⼀个 
+workflow.Node 
+ 
+ 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+input 
+string 
+false 
+节点输⼊ 
+output 
+string 
+false 
+节点输出 
+status 
+string 
+false 
+节点状态 
+message 
+string 
+false 
+节点信息 
+costMs 
+i32 
+false 
+节点运⾏花费时间，ms 
+costToken 
+i32 
+false 
+节点运⾏花费 token 
+BizCode 
+common.BizCode 
+false 
+业务码 
+nodeType 
+ 
+string 
+false 
+节点类型，⽀持 Start, End, LLM, Code, 
+Knowledge, Condition, Tool, Workflow 的节
+点类型 
+LoopBlock 
+LoopBlock 
+false 
+循环体运⾏结果 
+common.BizCode 
+说明： 
+参数 
+类型 
+是否必填 
+说明 
+Code 
+string 
+false 
+业务码 
+Message 
+string 
+false 
+描述 
+Data 
+map[string, string] 
+false 
+额外信息 
+workflow.LoopBlock 
+说明： 
+参数 
+类型 
+是否必填 
+说明 
+ 
+ 
+nodes 
+map[string, 
+workflow.Node] 
+false 
+节点信息 
+steps 
+list[string] 
+false 
+已运⾏的节点 
+status 
+string 
+false 
+循环状态 
+ 
+plugin.Oauth2TokenItem 
+说明: 
+参数 
+类型 
+是否必填 
+说明 
+PluginID 
+string 
+true 
+插件ID 
+APPID 
+string 
+true 
+应⽤ID 
+APPUserID 
+string 
+true 
+应⽤⽤户ID 
+TokenExpiresAt 
+string 
+false 
+token 过期时间 
+IsTokenValid 
+bool 
+true 
+token 是否有效, 如果 插件认证配置更新, 未
+登录, token 过期 会标记失效 
+IsRefreshTokenVa
+lid 
+bool 
+true 
+refreshToken 是否有效, 如果 插件认证配置
+更新, 未登录, ⽆refrshToken 会标记失效 
+app.ListLongMemoryFilter 
+说明：⻓期记忆过滤条件 
+参数 
+类型 
+是否必填 
+说明 
+StartTime 
+string 
+false 
+检索⽇志开始时间，时间格式遵守
+timeRFC3339 
+EndTime 
+string 
+false 
+检索⽇志结束时间，时间格式遵守
+timeRFC3339 
+Keyword 
+string 
+false 
+关键词 
+ 
+ 
+app.LongMemoryItem 
+说明：⻓期记忆列表项 
+参数 
+类型 
+是否必填 
+说明 
+MemoryID 
+string 
+false 
+记忆ID 
+Memory 
+string 
+false 
+记忆内容 
+MemoryVectorRa
+wDim 
+int 
+false 
+记忆向量原始维度 
+CreateTimestamp 
+int 
+false 
+记忆创建时间戳，单位秒 
+UpdateTimestamp 
+int 
+false 
+记忆更新时间戳，单位秒 
+ 

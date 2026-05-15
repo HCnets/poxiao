@@ -11,6 +11,7 @@ import com.poxiao.app.data.AssistantSessionStore
 import com.poxiao.app.data.AssistantToolKit
 import com.poxiao.app.notes.CourseNoteStore
 import com.poxiao.app.review.ReviewPlannerStore
+import com.poxiao.app.security.SecurePrefs
 
 import com.poxiao.app.schedule.AcademicRepository
 
@@ -19,7 +20,9 @@ internal fun rememberHomeDependencies(
     context: Context,
     repository: AcademicRepository,
 ): HomeDependencies {
-    val gateway = remember { AssistantGatewayFactory.create() }
+    val authPrefsForGateway = remember(context) { context.getSharedPreferences("schedule_auth", 0) }
+    val savedStudentId = remember { SecurePrefs.getString(authPrefsForGateway, "student_id_secure", "student_id") }
+    val gateway = remember(savedStudentId) { AssistantGatewayFactory.create(savedStudentId) }
     val prefs = remember(context) {
         HomePreferencesBundle(
             mapPrefs = context.getSharedPreferences("campus_map_prefs", 0),

@@ -48,16 +48,24 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.CloudWhite
+import com.poxiao.app.ui.theme.ForestDeep
 import com.poxiao.app.ui.theme.ForestGreen
 import com.poxiao.app.ui.theme.Ginkgo
 import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
+import com.poxiao.app.security.SecurePrefs
 import com.poxiao.app.ui.theme.TeaGreen
 import com.poxiao.app.ui.theme.WarmMist
 
@@ -156,6 +164,19 @@ internal fun SideNavigationDrawer(
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
     sectionOrder: List<PrimarySection> = emptyList(),
 ) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("schedule_auth", Context.MODE_PRIVATE) }
+    val savedStudentId = remember { SecurePrefs.getString(prefs, "student_id_secure", null) }
+    val savedRealName = remember { prefs.getString("academic_account_real_name_$savedStudentId", "") }
+    val displayName = if (!savedRealName.isNullOrBlank()) {
+        savedRealName
+    } else if (!savedStudentId.isNullOrBlank() && savedStudentId != "student_id") {
+        savedStudentId
+    } else {
+        "破晓管家"
+    }
+    val displayStatus = if (!savedStudentId.isNullOrBlank() && savedStudentId != "student_id") "教务已连接" else "系统良好"
+
     val palette = PoxiaoThemeState.palette
     val stylePreset = LocalLiquidGlassStylePreset.current
     val panelEasing = remember { CubicBezierEasing(0.2f, 0.92f, 0.22f, 1f) }
@@ -193,14 +214,9 @@ internal fun SideNavigationDrawer(
         val panelModifier = if (progress > 0.001f || expanded) {
             Modifier
                 .align(Alignment.CenterStart)
-                .padding(
-                    start = 12.dp,
-                    top = statusTop + 8.dp,
-                    bottom = navigationBottom + 8.dp,
-                )
                 .fillMaxHeight()
-                .requiredWidth(308.dp)
-                .offset(x = (-28.dp) * (1f - progress))
+                .width(280.dp)
+                .offset(x = (-280.dp) * (1f - progress))
                 .alpha((0.001f + 0.999f * progress).coerceIn(0f, 1f))
                 .scale(0.96f + 0.04f * progress)
         } else {
@@ -228,26 +244,32 @@ internal fun SideNavigationDrawer(
 
         LiquidGlassSurface(
             modifier = panelModifier,
-            cornerRadius = 34.dp,
-            shapeOverride = RoundedCornerShape(34.dp),
+            cornerRadius = 0.dp,
+            shapeOverride = RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp),
             contentPadding = PaddingValues(0.dp),
             tint = panelTint,
             borderColor = panelBorder,
             glowColor = panelGlow,
-            blurRadius = 16.dp,
-            refractionHeight = 12.dp,
-            refractionAmount = 16.dp,
+            blurRadius = 32.dp,
+            refractionHeight = 16.dp,
+            refractionAmount = 24.dp,
         ) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
-                contentPadding = PaddingValues(bottom = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(
+                        top = statusTop + 16.dp,
+                        bottom = navigationBottom + 16.dp,
+                        start = 16.dp,
+                        end = 16.dp
+                    ),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 item {
                     SideNavHeader(
                         currentLabel = currentOverlay?.label ?: sectionDisplayTitle(currentSection),
+                        userName = displayName,
+                        userStatus = displayStatus
                     )
                 }
                 item {
@@ -354,13 +376,13 @@ private fun SideNavGroupTitle(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = palette.softText,
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.ink,
         )
         Text(
             text = detail,
-            style = MaterialTheme.typography.labelSmall,
-            color = palette.softText.copy(alpha = 0.68f),
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.softText.copy(alpha = 0.8f),
         )
         Box(
             modifier = Modifier
@@ -382,72 +404,95 @@ private fun SideNavGroupTitle(
 @Composable
 private fun SideNavHeader(
     currentLabel: String,
+    userName: String = "破晓管家",
+    userStatus: String = "系统良好",
 ) {
     val palette = PoxiaoThemeState.palette
+    val accent = palette.primary
+    
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         color = palette.card.copy(alpha = 0.4f),
-        border = BorderStroke(1.dp, palette.cardBorder.copy(alpha = 0.62f)),
+        border = BorderStroke(1.dp, palette.cardBorder.copy(alpha = 0.6f)),
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(
+                    Brush.linearGradient(
                         listOf(
-                            palette.primary.copy(alpha = 0.12f),
-                            Color.White.copy(alpha = 0.06f),
+                            accent.copy(alpha = 0.15f),
                             Color.Transparent,
                         ),
                     ),
                 )
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = palette.primary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.2f)),
+                // Top Row: Avatar + Status
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    // Avatar
+                    Surface(
+                        shape = CircleShape,
+                        color = accent.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.2f)),
+                        modifier = Modifier.size(48.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Person,
+                                contentDescription = "Profile",
+                                tint = accent,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                    
+                    // Status Pill
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = Color.White.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, palette.cardBorder.copy(alpha = 0.6f)),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(TeaGreen),
+                            )
+                            Text(
+                                text = userStatus,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.softText,
+                            )
+                        }
+                    }
+                }
+                
+                // Greeting & Section
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "全局导航",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.primary,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                        text = userName,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = accent,
+                    )
+                    Text(
+                        text = currentLabel,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = palette.ink,
                     )
                 }
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .clip(CircleShape)
-                        .background(palette.primary.copy(alpha = 0.88f)),
-                )
-            }
-            Column(
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(
-                    text = currentLabel,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = palette.ink,
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SideNavHeaderChip(
-                    title = "主分区",
-                    value = "5",
-                )
-                SideNavHeaderChip(
-                    title = "快捷入口",
-                    value = "8",
-                )
             }
         }
     }
@@ -495,22 +540,13 @@ private fun SideNavEntry(
     val palette = PoxiaoThemeState.palette
     val shape = RoundedCornerShape(26.dp)
     val backgroundBrush = if (active) {
-        Brush.linearGradient(
-            listOf(
-                accent.copy(alpha = 0.16f),
-                accent.copy(alpha = 0.08f),
-                Color.White.copy(alpha = 0.1f),
-            ),
-        )
+        SolidColor(accent.copy(alpha = 0.12f))
     } else {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.1f),
-                palette.card.copy(alpha = 0.28f),
-            ),
-        )
+        SolidColor(Color.Transparent)
     }
-    val border = if (active) accent.copy(alpha = 0.3f) else palette.cardBorder.copy(alpha = 0.48f)
+    
+    val border = if (active) accent.copy(alpha = 0.18f) else Color.Transparent
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -522,39 +558,39 @@ private fun SideNavEntry(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
                 Surface(
                     shape = CircleShape,
-                    color = accent.copy(alpha = if (active) 0.24f else 0.12f),
-                    border = BorderStroke(1.dp, accent.copy(alpha = if (active) 0.24f else 0.16f)),
+                    color = accent.copy(alpha = if (active) 0.28f else 0.16f),
+                    border = BorderStroke(1.dp, accent.copy(alpha = if (active) 0.32f else 0.2f)),
                 ) {
                     Box(
-                        modifier = Modifier.size(if (active) 38.dp else 34.dp),
+                        modifier = Modifier.size(if (active) 42.dp else 38.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = if (active) accent else palette.ink.copy(alpha = 0.78f),
-                            modifier = Modifier.size(18.dp),
+                            tint = if (active) accent else palette.ink.copy(alpha = 0.88f),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
             } else {
                 Box(
                     modifier = Modifier
-                        .width(12.dp)
-                        .height(28.dp)
+                        .width(14.dp)
+                        .height(32.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    accent.copy(alpha = 0.88f),
-                                    accent.copy(alpha = 0.42f),
+                                    accent,
+                                    accent.copy(alpha = 0.52f),
                                 ),
                             ),
                         ),
@@ -562,34 +598,36 @@ private fun SideNavEntry(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleLarge,
                     color = palette.ink,
                 )
                 if (subtitle.isNotBlank()) {
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = palette.softText,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = if (active) accent.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.08f),
-                border = BorderStroke(1.dp, if (active) accent.copy(alpha = 0.18f) else palette.cardBorder.copy(alpha = 0.4f)),
-            ) {
-                Text(
-                    text = if (active) "当前" else "进入",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (active) accent else palette.softText,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                )
+            if (active) {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = accent.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, accent.copy(alpha = 0.2f)),
+                ) {
+                    Text(
+                        text = "当前",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = accent,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    )
+                }
             }
         }
     }

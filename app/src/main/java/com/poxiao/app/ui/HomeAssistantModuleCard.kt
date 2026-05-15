@@ -41,6 +41,8 @@ import com.poxiao.app.ui.components.charts.AssistantMessageContent
 import com.poxiao.app.ui.components.charts.ParsedAction
 import java.time.Instant
 import java.time.LocalDateTime
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 
 @Composable
 internal fun HomeAssistantModuleCard(
@@ -109,21 +111,22 @@ internal fun HomeAssistantModuleCard(
                 color = ForestDeep.copy(alpha = 0.72f),
             )
         } else {
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
+            LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                sortedConversations.forEach { conversation ->
-                    key(conversation.id) {
-                        SelectionChip(
-                            text = conversation.title,
-                            chosen = conversation.id == activeConversationId,
-                            onClick = { onSelectConversation(conversation.id) },
-                        )
-                    }
+                items(sortedConversations, key = { it.id }) { conversation ->
+                    SelectionChip(
+                        text = conversation.title,
+                        chosen = conversation.id == activeConversation.id,
+                        onClick = { onSelectConversation(conversation.id) },
+                    )
                 }
-                ActionPill("新建会话", WarmMist, onClick = onCreateConversation)
-                ActionPill("权限", Ginkgo, onClick = onOpenAssistantPermissions)
+                item {
+                    ActionPill("新建会话", WarmMist, onClick = onCreateConversation)
+                }
+                item {
+                    ActionPill("权限", Ginkgo, onClick = onOpenAssistantPermissions)
+                }
             }
             Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
             if (assistantTools.isNotEmpty()) {

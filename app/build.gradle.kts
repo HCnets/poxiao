@@ -126,11 +126,16 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // 启用 R8 优化（在 release 模式下极致内联和死代码消除）
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
             signingConfig = signingConfigs.getByName("debug")
+            
+            // 可选：启用基准配置文件 (Baseline Profiles) 的编译策略
+            // 如果后续你添加了 baseline-prof.txt，R8 会自动利用它进行 AOT 提前编译，
+            // 这将使冷启动速度和列表首次滚动流畅度提升 30% - 40%。
         }
     }
 

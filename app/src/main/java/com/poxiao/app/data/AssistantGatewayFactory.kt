@@ -94,10 +94,11 @@ object AssistantGatewayFactory {
      *   则自动启用多智能体路由中枢，由 [MultiAgentRouter] 根据意图智能分发。
      * - 否则按 [BuildConfig.ASSISTANT_PROVIDER] 配置返回单一网关。
      */
-    fun create(): HiagentGateway {
+    fun create(studentId: String = "poxiao_user_123"): HiagentGateway {
+        val safeStudentId = studentId.ifBlank { "poxiao_user_123" }
         // ── v1.10.0: 多智能体路由自动启用 ──
         if (isMultiAgentRoutingEnabled()) {
-            return createRouted()
+            return createRouted(studentId = safeStudentId)
         }
 
         // ── 原有单网关逻辑（向后兼容） ──
@@ -105,7 +106,7 @@ object AssistantGatewayFactory {
             AssistantProviderType.PREVIEW -> PreviewHiagentGateway()
             AssistantProviderType.DEEPSEEK -> DeepSeekAssistantGateway()
             AssistantProviderType.SPARK -> SparkAssistantGateway()
-            AssistantProviderType.VOLCENGINE -> createRouted() // 单网关模式下如果配了火山，直接走路由(因为火山没有单独的旧网关实现)
+            AssistantProviderType.VOLCENGINE -> createRouted(studentId = safeStudentId) // 单网关模式下如果配了火山，直接走路由(因为火山没有单独的旧网关实现)
         }
     }
 
@@ -118,11 +119,12 @@ object AssistantGatewayFactory {
      * @param onStreamChunk 可选的流式分片回调，用于 UI 实时逐字渲染。
      */
     fun createRouted(
+        studentId: String = "poxiao_user_123",
         onStreamChunk: ((String) -> Unit)? = null,
     ): HiagentGateway {
         val sparkClient = SparkAgentClient()
         val deepSeekClient = DeepSeekAgentClient()
-        val volcengineClient = VolcengineAgentClient()
+        val volcengineClient = VolcengineAgentClient(studentId = studentId.ifBlank { "poxiao_user_123" })
         val router = MultiAgentRouter(
             sparkClient = sparkClient,
             deepSeekClient = deepSeekClient,

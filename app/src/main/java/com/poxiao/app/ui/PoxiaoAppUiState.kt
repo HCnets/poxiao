@@ -49,6 +49,9 @@ internal fun rememberPoxiaoAppUiState(
     var customAlpha by remember { mutableStateOf(uiPrefs.getFloat("custom_alpha", 1f)) }
     var customHueOffset by remember { mutableStateOf(uiPrefs.getFloat("custom_hue_offset", 0f)) }
     var customSaturation by remember { mutableStateOf(uiPrefs.getFloat("custom_saturation", 1f)) }
+    var gyroIntensity by remember { mutableStateOf(uiPrefs.getFloat("gyro_intensity", 1f)) }
+    var gyroInvertX by remember { mutableStateOf(uiPrefs.getBoolean("gyro_invert_x", false)) }
+    var gyroInvertY by remember { mutableStateOf(uiPrefs.getBoolean("gyro_invert_y", false)) }
 
     return PoxiaoAppUiState(
         themePreset = themePreset,
@@ -60,6 +63,9 @@ internal fun rememberPoxiaoAppUiState(
         customAlpha = customAlpha,
         customHueOffset = customHueOffset,
         customSaturation = customSaturation,
+        gyroIntensity = gyroIntensity,
+        gyroInvertX = gyroInvertX,
+        gyroInvertY = gyroInvertY,
         onThemePresetChange = {
             themePreset = it
             uiPrefs.edit().putString("theme_preset", it.name).apply()
@@ -95,6 +101,18 @@ internal fun rememberPoxiaoAppUiState(
         onCustomSaturationChange = {
             customSaturation = it
             uiPrefs.edit().putFloat("custom_saturation", it).apply()
+        },
+        onGyroIntensityChange = {
+            gyroIntensity = it
+            uiPrefs.edit().putFloat("gyro_intensity", it).apply()
+        },
+        onGyroInvertXChange = {
+            gyroInvertX = it
+            uiPrefs.edit().putBoolean("gyro_invert_x", it).apply()
+        },
+        onGyroInvertYChange = {
+            gyroInvertY = it
+            uiPrefs.edit().putBoolean("gyro_invert_y", it).apply()
         },
     )
 }

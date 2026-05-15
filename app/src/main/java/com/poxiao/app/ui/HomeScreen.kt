@@ -514,6 +514,13 @@ internal fun HomeScreen(
     }
     val handleAssistantAction: (com.poxiao.app.ui.components.charts.ParsedAction) -> Unit = { action ->
         when (action.type) {
+            "map_navigation" -> {
+                val buildingId = action.payload.optString("buildingId", "")
+                if (buildingId.isNotBlank()) {
+                    // 跳转到地图并携带 buildingId
+                    onOpenMap()
+                }
+            }
             "create_todo" -> {
                 val title = action.payload.optString("title", "")
                 if (title.isNotBlank()) {

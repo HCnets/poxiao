@@ -17,16 +17,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -567,14 +571,31 @@ fun ReviewPlannerScreen(
         ) {
             item {
                 ReviewGlassCard {
-                    Text("复习计划", style = MaterialTheme.typography.headlineMedium, color = palette.ink, fontWeight = FontWeight.SemiBold)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        "课程笔记会自动拆成复习项，并按照记忆间隔安排下一轮。你只管每天推进，系统负责节奏。",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.softText,
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text("复习计划", style = MaterialTheme.typography.headlineMedium, color = palette.ink, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "课程笔记会自动拆成复习项，并按照记忆间隔安排下一轮。你只管每天推进，系统负责节奏。",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = palette.softText,
+                            )
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.End) {
+                            com.poxiao.app.ui.LiquidGlassSurface(
+                                cornerRadius = 16.dp,
+                                tint = palette.card.copy(alpha = 0.5f),
+                                borderColor = palette.cardBorder,
+                                modifier = Modifier.clickable { onBack() },
+                            ) {
+                                Icon(Icons.Rounded.ArrowBack, contentDescription = "返回", tint = palette.ink, modifier = Modifier.padding(12.dp).size(20.dp))
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(18.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -670,7 +691,6 @@ fun ReviewPlannerScreen(
                             },
                         )
                         ActionPill("导出复习", palette.secondary, onClick = onOpenExportCenter)
-                        ActionPill("返回", palette.secondary, onClick = onBack)
                     }
                 }
             }

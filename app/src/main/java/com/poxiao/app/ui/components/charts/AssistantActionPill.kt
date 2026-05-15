@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddTask
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +56,11 @@ fun AssistantActionPill(
             val taskTitle = action.payload.optString("title", "自习")
             val minutes = action.payload.optInt("minutes", 25)
             Triple(Icons.Rounded.PlayArrow, "开始专注", "$minutes 分钟 · $taskTitle")
+        }
+        "map_navigation" -> {
+            val buildingTitle = action.payload.optString("building", "校园地图")
+            val poi = action.payload.optString("poi", "未指定位置")
+            Triple(Icons.Rounded.LocationOn, "导航前往", "$buildingTitle · $poi")
         }
         "remember" -> {
             val fact = action.payload.optString("fact", "")

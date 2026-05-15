@@ -300,17 +300,22 @@ internal fun PomodoroScreen(active: Boolean) {
                         modifier = Modifier.padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        SelectionRow(options = PomodoroMode.entries.toList(), selected = mode, label = { it.title }) {
-                            mode = it
-                            val seconds = when (it) {
-                                PomodoroMode.Focus -> 25 * 60
-                                PomodoroMode.ShortBreak -> 5 * 60
-                                PomodoroMode.LongBreak -> 20 * 60
+                        SelectionRow(
+                            options = PomodoroMode.entries.toList(),
+                            selected = mode,
+                            label = { it.title },
+                            onSelect = { 
+                                mode = it
+                                val seconds = when (it) {
+                                    PomodoroMode.Focus -> 25 * 60
+                                    PomodoroMode.ShortBreak -> 5 * 60
+                                    PomodoroMode.LongBreak -> 20 * 60
+                                }
+                                preset = PomodoroPreset("${seconds / 60} 分钟", seconds)
+                                leftSeconds = seconds
+                                running = false
                             }
-                            preset = PomodoroPreset("${seconds / 60} 分钟", seconds)
-                            leftSeconds = seconds
-                            running = false
-                        }
+                        )
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
                             text = formatSeconds(leftSeconds), 

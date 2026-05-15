@@ -196,11 +196,15 @@ fun handleSendAssistantMessage(
         try {
             var fullResponse = ""
             var fullReasoning = ""
+            var lastUpdateTime = System.currentTimeMillis()
             val result = multiAgentRouter.route(
-                messages = historyMessages,
-                coreMemories = coreMemories,
-                onChunk = { chunk ->
-                    fullResponse += chunk
+            messages = historyMessages,
+            coreMemories = coreMemories,
+            onChunk = { chunk ->
+                fullResponse += chunk
+                val now = System.currentTimeMillis()
+                if (now - lastUpdateTime > 80) { // 防抖：最多每 80ms 刷新一次
+                    lastUpdateTime = now
                     // 实时更新数据库中的流式内容
                     sessionStore.updateMessageContent(
                         conversationId = activeConversationId, 
@@ -210,9 +214,13 @@ fun handleSendAssistantMessage(
                         isStreaming = true
                     )
                     onConversationUpdate()
-                },
-                onReasoningChunk = { reasoningChunk ->
-                    fullReasoning += reasoningChunk
+                }
+            },
+            onReasoningChunk = { reasoningChunk ->
+                fullReasoning += reasoningChunk
+                val now = System.currentTimeMillis()
+                if (now - lastUpdateTime > 80) { // 防抖：最多每 80ms 刷新一次
+                    lastUpdateTime = now
                     sessionStore.updateMessageContent(
                         conversationId = activeConversationId, 
                         messageId = aiMsgId, 
@@ -222,7 +230,8 @@ fun handleSendAssistantMessage(
                     )
                     onConversationUpdate()
                 }
-            )
+            }
+        )
             
             // 5. 请求结束，标记为非流式状态
             sessionStore.updateMessageContent(
