@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -361,7 +362,11 @@ fun LiquidGlassSurface(
         translationY = gyroState.y * 6.dp.toPx()
     }
 
-    val modifierWithEffect = if (backdrop != null) {
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+
+    // 如果窗口失去焦点（例如正在上划返回桌面，或者拉下了通知栏），
+    // 必须立刻降级，剥离极度消耗 GPU 的高斯模糊 (blur) 和反射效果。
+    val modifierWithEffect = if (backdrop != null && isWindowFocused) {
         parallaxModifier.drawBackdrop(
             backdrop = backdrop,
             shape = { shape },
@@ -499,6 +504,8 @@ private fun LiquidGlassBackdropLayer(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+
     val palette = PoxiaoThemeState.palette
     val stylePreset = LocalLiquidGlassStylePreset.current
 
@@ -553,8 +560,9 @@ private fun LiquidGlassBackdropLayer(
         )
 
         // 终极防卡顿优化：如果在暂停状态（例如用户正在上划返回桌面），直接跳过绘制这些高开销的巨型毛玻璃流体。
-        // 这既能阻断 GPU 渲染过载，又避免了更改 UI 节点树导致的 CPU 阻塞！
-        if (isPaused) {
+        // 对于现代全面屏手势（如 Android 12+ 预测性返回或手势上划），窗口会比 ON_PAUSE 更早失去焦点。
+        // 因此结合 isPaused 和 !isWindowFocused 共同阻断 GPU 渲染过载，确保系统动画不掉帧。
+        if (isPaused || !isWindowFocused) {
             return@Canvas
         }
 
