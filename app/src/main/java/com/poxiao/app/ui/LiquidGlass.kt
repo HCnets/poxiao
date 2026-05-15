@@ -489,11 +489,11 @@ private fun LiquidGlassBackdropLayer(
     modifier: Modifier = Modifier,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
-    var isForeground by remember { mutableStateOf(true) }
+    var isPaused by remember { mutableStateOf(false) }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) isForeground = true
-            else if (event == Lifecycle.Event.ON_PAUSE) isForeground = false
+            if (event == Lifecycle.Event.ON_RESUME) isPaused = false
+            else if (event == Lifecycle.Event.ON_PAUSE) isPaused = true
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -501,31 +501,6 @@ private fun LiquidGlassBackdropLayer(
 
     val palette = PoxiaoThemeState.palette
     val stylePreset = LocalLiquidGlassStylePreset.current
-
-    if (!isForeground) {
-        // 当应用退后台时，直接卸载掉所有的 infiniteRepeatable 动画，绘制纯净的底色，彻底斩断上划卡顿黑洞
-        Canvas(
-            modifier = modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop),
-        ) {
-            val isDarkMode = stylePreset == LiquidGlassStylePreset.Hyper
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = if (isDarkMode) {
-                        listOf(Color(0xFF0F0F12), Color(0xFF16161A), Color(0xFF09090B))
-                    } else {
-                        listOf(
-                            palette.backgroundTop.copy(alpha = 0.98f),
-                            palette.backgroundBottom.copy(alpha = 0.98f),
-                            palette.backgroundBottom.copy(alpha = 0.95f),
-                        )
-                    },
-                ),
-            )
-        }
-        return
-    }
 
     val transition = rememberInfiniteTransition(label = "liquid-glass-backdrop")
     val driftA = transition.animateFloat(
@@ -576,6 +551,12 @@ private fun LiquidGlassBackdropLayer(
                 },
             ),
         )
+
+        // 终极防卡顿优化：如果在暂停状态（例如用户正在上划返回桌面），直接跳过绘制这些高开销的巨型毛玻璃流体。
+        // 这既能阻断 GPU 渲染过载，又避免了更改 UI 节点树导致的 CPU 阻塞！
+        if (isPaused) {
+            return@Canvas
+        }
 
         val minSize = size.minDimension
         drawCircle(

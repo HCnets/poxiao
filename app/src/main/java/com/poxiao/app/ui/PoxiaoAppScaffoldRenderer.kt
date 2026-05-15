@@ -289,14 +289,14 @@ internal fun PoxiaoSectionHost(
         val transition = rememberPoxiaoSectionTransitionSnapshot(sectionSweepProgress.value)
         
         val lifecycleOwner = LocalLifecycleOwner.current
-        var isForeground by remember { mutableStateOf(true) }
+        var isStopped by remember { mutableStateOf(false) }
         
         DisposableEffect(lifecycleOwner) {
             val observer = LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) {
-                    isForeground = true
-                } else if (event == Lifecycle.Event.ON_PAUSE) {
-                    isForeground = false
+                if (event == Lifecycle.Event.ON_START) {
+                    isStopped = false
+                } else if (event == Lifecycle.Event.ON_STOP) {
+                    isStopped = true
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -370,14 +370,13 @@ internal fun PoxiaoSectionHost(
                     }
                 }
 
-                // 为了彻底解决退后台/多页面并行渲染导致的严重卡顿，我们引入了 isForeground 状态：
-                // 1. 当 App 在前台时 (isForeground = true)：我们将所有访问过的页面保留在节点树上。
-                //    此时 graphicsLayer 的 alpha=0 会跳过绘制，实现页面间“零掉帧”的神级秒切。
-                // 2. 当 App 退居后台时 (isForeground = false，如上划回桌面)：我们将非活跃页面“物理拔除”。
-                //    这瞬间干掉了所有隐藏页面的 infiniteRepeatable 和毛玻璃计算，保证桌面过渡动画满血丝滑。
+                // 终极性能黑洞阻断策略：
+                // 之前在 ON_PAUSE 时卸载页面，导致退后台上划动画瞬间触发 Compose 的巨量 onDispose 节点清理，
+                // 主线程被死死卡住，引发系统过渡动画严重掉帧！
+                // 现在改为在 ON_STOP (应用完全不可见时) 才进行物理卸载，既保住了上划的绝对丝滑，又能在后台释放内存。
                 val isPreviousSection = residentSection == previousSection
                 val isTransitioning = transition.easedTransition < 1f
-                val shouldMount = isForeground || isCurrentSection || (isPreviousSection && isTransitioning)
+                val shouldMount = !isStopped || isCurrentSection || (isPreviousSection && isTransitioning)
 
                 if (shouldMount) {
                     Box(modifier = sectionModifier) {
