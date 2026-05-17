@@ -10,6 +10,7 @@ import com.poxiao.app.ui.rememberPoxiaoAppScaffoldState
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoAppScaffold(
+    poxiaoAppUiState: PoxiaoAppUiState,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     editionCapabilities: EditionCapabilities,
@@ -41,6 +42,7 @@ internal fun PoxiaoAppScaffold(
     val scaffoldState = rememberPoxiaoAppScaffoldState(editionCapabilities)
     PoxiaoAppScaffoldEffects(scaffoldState)
     PoxiaoAppScaffoldScene(
+        poxiaoAppUiState = poxiaoAppUiState,
         sharedTransitionScope = sharedTransitionScope,
         animatedVisibilityScope = animatedVisibilityScope,
         scaffoldState = scaffoldState,

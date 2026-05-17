@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -98,7 +99,8 @@ internal fun HomeAssistantModuleCard(
     onReplayExecution: (ReviewBridgeExecutionSummary) -> Unit,
     onPromptChange: (String) -> Unit,
     onSend: () -> Unit,
-    onActionClick: ((ParsedAction) -> Unit)? = null
+    onActionClick: ((ParsedAction) -> Unit)? = null,
+    isToxicInterviewMode: Boolean = false
 ) {
     val palette = PoxiaoThemeState.palette
     GlassCard(modifier = modifier) {
@@ -302,9 +304,9 @@ internal fun HomeAssistantModuleCard(
                     // 为了向前兼容，我们可以根据 providerType 动态赋予左侧边框。由于 Message 实体目前可能没有存 provider，
                     // 我们暂且在气泡渲染时默认给予星火主题色，如果有办法获取 provider，可以做动态切换。
                     val (bubbleBg, indicatorColor) = when (message.role) {
-                        "assistant" -> palette.card.copy(alpha = 0.52f) to ForestGreen.copy(alpha = 0.8f)
-                        "system" -> TeaGreen.copy(alpha = 0.24f) to Color.Transparent
-                        else -> Color(0x2A2F7553) to Color.Transparent
+                        "assistant" -> palette.card.copy(alpha = 0.52f) to if (isToxicInterviewMode) Color(0xFFFF3333).copy(alpha = 0.8f) else ForestGreen.copy(alpha = 0.8f)
+                        "system" -> (if (isToxicInterviewMode) Color(0xFFFFE5E5).copy(alpha = 0.24f) else TeaGreen.copy(alpha = 0.24f)) to Color.Transparent
+                        else -> (if (isToxicInterviewMode) Color(0x2AFF3333) else Color(0x2A2F7553)) to Color.Transparent
                     }
 
                     // 1. 在 UI 层通过 AssistantMessageParser.parse 来分离出正文和可能的情感标签
@@ -374,22 +376,30 @@ internal fun HomeAssistantModuleCard(
             val router = remember { MultiAgentRouter(SparkAgentClient(), DeepSeekAgentClient(), VolcengineAgentClient()) }
             val predictedModel = remember(prompt) { router.classify(prompt) }
             
-            val (pillColor, pillText, pillIcon) = when (predictedModel) {
-                AssistantProviderType.DEEPSEEK -> Triple(
-                    Color(0xFF2C52F5).copy(alpha = 0.8f),
-                    "DeepSeek V4 Pro 正在思考",
+            val (pillColor, pillText, pillIcon) = if (isToxicInterviewMode) {
+                Triple(
+                    Color(0xFFFF3333).copy(alpha = 0.9f),
+                    "毒舌大厂面试官正在审视你的漏洞",
                     Icons.Rounded.Psychology
                 )
-                AssistantProviderType.VOLCENGINE -> Triple(
-                    Color(0xFFFF5722).copy(alpha = 0.8f),
-                    "火山 HiAgent 校园知识库已接入",
-                    Icons.Rounded.AccountBalance
-                )
-                else -> Triple(
-                    PoxiaoThemeState.palette.primary,
-                    "星火小助手",
-                    Icons.Rounded.AutoAwesome
-                )
+            } else {
+                when (predictedModel) {
+                    AssistantProviderType.DEEPSEEK -> Triple(
+                        Color(0xFF2C52F5).copy(alpha = 0.8f),
+                        "DeepSeek V4 Pro 正在思考",
+                        Icons.Rounded.Psychology
+                    )
+                    AssistantProviderType.VOLCENGINE -> Triple(
+                        Color(0xFFFF5722).copy(alpha = 0.8f),
+                        "火山 HiAgent 校园知识库已接入",
+                        Icons.Rounded.AccountBalance
+                    )
+                    else -> Triple(
+                        PoxiaoThemeState.palette.primary,
+                        "星火小助手",
+                        Icons.Rounded.AutoAwesome
+                    )
+                }
             }
 
             AnimatedVisibility(
@@ -432,12 +442,40 @@ internal fun HomeAssistantModuleCard(
                 Text("智能体正在整理回复...", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.68f))
             }
             Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize) + 2.dp))
-            ActionPill(
-                text = "发送",
-                onClick = onSend,
-                background = palette.primary,
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-            )
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // 视觉解题/多模态图片上传入口 (Task [4])
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = palette.card.copy(alpha = 0.5f),
+                    border = BorderStroke(0.5.dp, palette.cardBorder),
+                    modifier = Modifier
+                        .height(44.dp)
+                        .width(48.dp)
+                        .clickable {
+                            // TODO: 接入真实的图片选择器和多模态 API
+                        }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.AddPhotoAlternate,
+                            contentDescription = "多模态视觉解题",
+                            tint = palette.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                }
+                
+                ActionPill(
+                    text = "发送",
+                    onClick = onSend,
+                    background = palette.primary,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

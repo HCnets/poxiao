@@ -57,7 +57,8 @@ internal fun HomeModuleRenderer(
     onReplayExecution: (ReviewBridgeExecutionSummary) -> Unit,
     onPromptChange: (String) -> Unit,
     onSend: () -> Unit,
-    onActionClick: ((ParsedAction) -> Unit)? = null
+    onActionClick: ((ParsedAction) -> Unit)? = null,
+    isToxicInterviewMode: Boolean = false,
 ) {
     val moduleSize = moduleSizes[module] ?: defaultHomeModuleSize(module)
     val collapsed = module in collapsedModules && isHomeModuleCollapsible(module)

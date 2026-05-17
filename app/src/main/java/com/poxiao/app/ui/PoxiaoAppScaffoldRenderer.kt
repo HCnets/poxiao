@@ -46,6 +46,7 @@ import com.poxiao.app.ui.LocalEditionCapabilities
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoAppScaffoldScene(
+    poxiaoAppUiState: PoxiaoAppUiState,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     scaffoldState: PoxiaoAppScaffoldState,
@@ -79,6 +80,7 @@ internal fun PoxiaoAppScaffoldScene(
         LiquidGlassScene(modifier = Modifier.fillMaxSize()) {
             if (overlayPage != null) {
                 PoxiaoOverlayHost(
+                    poxiaoAppUiState = poxiaoAppUiState,
                     scaffoldState = scaffoldState,
                     themePreset = themePreset,
                     densityPreset = densityPreset,
@@ -107,10 +109,12 @@ internal fun PoxiaoAppScaffoldScene(
                     capabilities = capabilities,
                 )
             } else {
-                PoxiaoSectionHostWrapper(
+                PoxiaoSectionHost(
+                    poxiaoAppUiState = poxiaoAppUiState,
                     sharedTransitionScope = sharedTransitionScope,
                     animatedVisibilityScope = animatedVisibilityScope,
                     scaffoldState = scaffoldState,
+                    currentSection = section,
                 )
             }
 
@@ -140,7 +144,8 @@ private fun BoxScope.PoxiaoScaffoldIslandHint(
 }
 
 @Composable
-internal fun PoxiaoOverlayHost(
+private fun PoxiaoOverlayHost(
+    poxiaoAppUiState: PoxiaoAppUiState,
     scaffoldState: PoxiaoAppScaffoldState,
     themePreset: PoxiaoThemePreset,
     densityPreset: UiDensityPreset,
@@ -251,6 +256,7 @@ internal fun PoxiaoOverlayHost(
                 gyroIntensity = gyroIntensity,
                 gyroInvertX = gyroInvertX,
                 gyroInvertY = gyroInvertY,
+                isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
                 onSelectPreset = onThemePresetChange,
                 onSelectDensity = onDensityPresetChange,
                 onSelectGlassStrength = onGlassStrengthChange,
@@ -263,6 +269,7 @@ internal fun PoxiaoOverlayHost(
                 onGyroIntensityChange = onGyroIntensityChange,
                 onGyroInvertXChange = onGyroInvertXChange,
                 onGyroInvertYChange = onGyroInvertYChange,
+                onToxicInterviewModeChange = poxiaoAppUiState.onToxicInterviewModeChange,
                 onBack = scaffoldState::closeOverlay,
             )
             OverlayPage.AssistantPermissions -> AssistantPermissionScreen(
@@ -279,6 +286,7 @@ internal fun PoxiaoOverlayHost(
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoSectionHost(
+    poxiaoAppUiState: PoxiaoAppUiState,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     scaffoldState: PoxiaoAppScaffoldState,
@@ -326,6 +334,7 @@ internal fun PoxiaoSectionHost(
                                 animatedVisibilityScope = animatedVisibilityScope,
                                 active = active,
                                 repository = repository,
+                                poxiaoAppUiState = poxiaoAppUiState,
                                 initialAssistantHistoryFocusAt = assistantHistoryFocusAt,
                                 onAssistantHistoryFocusConsumed = scaffoldState::consumeAssistantHistoryFocus,
                                 onOpenMap = scaffoldState::openCampusMap,

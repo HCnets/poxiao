@@ -224,7 +224,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun HomeScreen(
+internal fun HomeScreen(
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     active: Boolean,
@@ -660,7 +660,8 @@ fun HomeScreen(
                 onReplayExecution = moduleActions.onReplayExecution,
                 onPromptChange = moduleActions.onPromptChange,
                 onSend = moduleActions.onSend,
-                onActionClick = handleAssistantAction
+                onActionClick = handleAssistantAction,
+                isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode
             )
         }
     }
@@ -691,24 +692,25 @@ fun HomeScreen(
         dragSwapThreshold = dragSwapThreshold,
         moduleRows = moduleRows,
         renderHomeModule = renderHomeModule,
-        onToggleEditMode = contentActionPack.onToggleEditMode,
+        onToggleEditMode = homeContentActions.onToggleEditMode,
         onOpenScheduleDay = onOpenScheduleDay,
         onOpenTodoPending = onOpenTodoPending,
         onOpenReviewPlanner = onOpenReviewPlanner,
         onOpenPomodoro = onOpenPomodoro,
         onOpenScheduleExamWeek = onOpenScheduleExamWeek,
-        onSearchQueryChange = contentActionPack.onSearchQueryChange,
-        onSelectHistory = contentActionPack.onSelectHistory,
-        onClearHistory = contentActionPack.onClearHistory,
-        onSelectKeyword = contentActionPack.onSelectKeyword,
-        onSearchResultClick = contentActionPack.onSearchResultClick,
-        onToggleModuleVisibility = contentActionPack.onToggleModuleVisibility,
-        onDragStart = contentActionPack.onDragStart,
-        onDragCancel = contentActionPack.onDragCancel,
-        onDragEnd = contentActionPack.onDragEnd,
-        onDragMove = contentActionPack.onDragMove,
-        onSelectModuleSize = contentActionPack.onSelectModuleSize,
+        onSearchQueryChange = homeContentActions.onSearchQueryChange,
+        onSelectHistory = homeContentActions.onSelectHistory,
+        onClearHistory = homeContentActions.onClearHistory,
+        onSelectKeyword = homeContentActions.onSelectKeyword,
+        onSearchResultClick = homeContentActions.onSearchResultClick,
+        onToggleModuleVisibility = homeContentActions.onToggleModuleVisibility,
+        onDragStart = homeContentActions.onDragStart,
+        onDragCancel = homeContentActions.onDragCancel,
+        onDragEnd = homeContentActions.onDragEnd,
+        onDragMove = homeContentActions.onDragMove,
+        onSelectModuleSize = homeContentActions.onSelectModuleSize,
         capabilities = capabilities,
+        isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
     )
 }
 

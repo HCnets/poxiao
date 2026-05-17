@@ -170,6 +170,24 @@ private val NightPalette = PoxiaoPalette(
     islandEnd = Color(0xCC1D355A),
 )
 
+private val ToxicPalette = PoxiaoPalette(
+    backgroundTop = Color(0xFF2C0B0B),
+    backgroundBottom = Color(0xFF1F0000),
+    ambientGlow = Color(0x33FF0000),
+    card = Color(0xFF381212),
+    cardBorder = Color(0x33FF4D4D),
+    cardGlow = Color(0x1AFF0000),
+    dock = Color(0xD8400000),
+    dockBorder = Color(0x40FF4D4D),
+    primary = Color(0xFFFF4D4D),
+    secondary = Color(0xFFFF9933),
+    ink = Color(0xFFFFE5E5),
+    softText = Color(0x99FFCCCC),
+    pillOn = Color(0xFF200000),
+    islandStart = Color(0xCC4D0000),
+    islandEnd = Color(0xCC800000),
+)
+
 private fun paletteFor(preset: PoxiaoThemePreset): PoxiaoPalette {
     return when (preset) {
         PoxiaoThemePreset.Forest -> ForestPalette
@@ -201,10 +219,11 @@ fun PoxiaoTheme(
     preset: PoxiaoThemePreset = PoxiaoThemePreset.Forest,
     customHueOffset: Float = 0f,
     customSaturation: Float = 1f,
-    darkTheme: Boolean = isSystemInDarkTheme() && preset == PoxiaoThemePreset.Night,
+    isToxicInterviewMode: Boolean = false,
+    darkTheme: Boolean = isSystemInDarkTheme() && preset == PoxiaoThemePreset.Night || isToxicInterviewMode,
     content: @Composable () -> Unit,
 ) {
-    val basePalette = paletteFor(preset)
+    val basePalette = if (isToxicInterviewMode) ToxicPalette else paletteFor(preset)
     val palette = basePalette.shifted(customHueOffset, customSaturation)
     val colorAnimSpec = tween<Color>(durationMillis = 600, easing = FastOutSlowInEasing)
     val animatedPrimary by animateColorAsState(palette.primary, colorAnimSpec, label = "primary")

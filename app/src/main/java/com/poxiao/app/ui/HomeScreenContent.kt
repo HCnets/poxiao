@@ -58,6 +58,7 @@ internal fun HomeScreenContent(
     onDragMove: (HomeModule, Float) -> Unit,
     onSelectModuleSize: (HomeModule, HomeModuleSize) -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
+    isToxicInterviewMode: Boolean = false,
 ) {
     ScreenColumn {
         item {

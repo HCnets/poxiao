@@ -15,6 +15,7 @@ internal data class PoxiaoAppUiState(
     val gyroIntensity: Float = 1f,
     val gyroInvertX: Boolean = false,
     val gyroInvertY: Boolean = false,
+    val isToxicInterviewMode: Boolean = false,
     val onThemePresetChange: (PoxiaoThemePreset) -> Unit,
     val onDensityPresetChange: (UiDensityPreset) -> Unit,
     val onGlassStrengthChange: (GlassStrengthPreset) -> Unit,
@@ -27,4 +28,5 @@ internal data class PoxiaoAppUiState(
     val onGyroIntensityChange: (Float) -> Unit = {},
     val onGyroInvertXChange: (Boolean) -> Unit = {},
     val onGyroInvertYChange: (Boolean) -> Unit = {},
+    val onToxicInterviewModeChange: (Boolean) -> Unit = {},
 )

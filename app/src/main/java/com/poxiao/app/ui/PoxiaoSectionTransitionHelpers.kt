@@ -23,6 +23,7 @@ import kotlin.math.sin
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun PoxiaoSectionHostWrapper(
+    poxiaoAppUiState: PoxiaoAppUiState,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     scaffoldState: PoxiaoAppScaffoldState,
@@ -33,6 +34,7 @@ internal fun PoxiaoSectionHostWrapper(
         val transition = rememberPoxiaoSectionTransitionSnapshot(sectionSweepProgress.value)
         
         PoxiaoSectionHost(
+            poxiaoAppUiState = poxiaoAppUiState,
             sharedTransitionScope = sharedTransitionScope,
             animatedVisibilityScope = animatedVisibilityScope,
             scaffoldState = scaffoldState,

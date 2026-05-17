@@ -46,6 +46,7 @@ fun PoxiaoApp() {
         preset = uiState.themePreset,
         customHueOffset = uiState.customHueOffset,
         customSaturation = uiState.customSaturation,
+        isToxicInterviewMode = uiState.isToxicInterviewMode,
     ) {
         GyroScopeProvider(
             intensity = uiState.gyroIntensity,
@@ -77,6 +78,7 @@ fun PoxiaoApp() {
                                 .blur(radius = blurRadius, edgeTreatment = androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
                         ) {
                             PoxiaoAppScaffold(
+                                poxiaoAppUiState = uiState,
                                 sharedTransitionScope = this@SharedTransitionLayout,
                                 animatedVisibilityScope = this@AnimatedVisibility,
                                 editionCapabilities = editionCapabilities,

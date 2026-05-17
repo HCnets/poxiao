@@ -53,6 +53,7 @@ internal fun PreferencesScreen(
     gyroIntensity: Float,
     gyroInvertX: Boolean,
     gyroInvertY: Boolean,
+    isToxicInterviewMode: Boolean,
     onSelectPreset: (PoxiaoThemePreset) -> Unit,
     onSelectDensity: (UiDensityPreset) -> Unit,
     onSelectGlassStrength: (GlassStrengthPreset) -> Unit,
@@ -65,6 +66,7 @@ internal fun PreferencesScreen(
     onGyroIntensityChange: (Float) -> Unit,
     onGyroInvertXChange: (Boolean) -> Unit,
     onGyroInvertYChange: (Boolean) -> Unit,
+    onToxicInterviewModeChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     val palette = PoxiaoThemeState.palette
@@ -344,7 +346,7 @@ internal fun PreferencesScreen(
                                 Text(
                                     text = "秋招面试毒舌模拟器",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = if (uiState.isToxicInterviewMode) Color(0xFFD32F2F) else palette.ink
+                                    color = if (isToxicInterviewMode) Color(0xFFD32F2F) else palette.ink
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
@@ -354,8 +356,8 @@ internal fun PreferencesScreen(
                                 )
                             }
                             Switch(
-                                checked = uiState.isToxicInterviewMode,
-                                onCheckedChange = { uiState.onToxicInterviewModeChange(it) },
+                                checked = isToxicInterviewMode,
+                                onCheckedChange = { onToxicInterviewModeChange(it) },
                                 colors = SwitchDefaults.colors(
                                     checkedThumbColor = Color.White,
                                     checkedTrackColor = Color(0xFFD32F2F)
