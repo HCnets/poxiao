@@ -62,7 +62,7 @@ fun AssistantMessageContent(
     modifier: Modifier = Modifier,
     onActionClick: ((ParsedAction) -> Unit)? = null
 ) {
-    val segments = AssistantMessageParser.parse(content)
+    val segments = remember(content) { AssistantMessageParser.parse(content) }
     var isReasoningExpanded by remember { mutableStateOf(false) }
 
     Column(modifier = modifier) {

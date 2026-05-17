@@ -308,9 +308,9 @@ internal fun HomeAssistantModuleCard(
                     }
 
                     // 1. 在 UI 层通过 AssistantMessageParser.parse 来分离出正文和可能的情感标签
-                    val parsedSegments = AssistantMessageParser.parse(message.content)
+                    val parsedSegments = remember(message.content) { AssistantMessageParser.parse(message.content) }
                     // 获取正文中的情感标签（如果有）
-                    val messageEmotion = parsedSegments.firstNotNullOfOrNull { (it as? MessageSegment.Text)?.emotion }
+                    val messageEmotion = remember(parsedSegments) { parsedSegments.firstNotNullOfOrNull { (it as? MessageSegment.Text)?.emotion } }
 
                     // 2. 如果最新一条 AI 消息带有了特定情感，我们可以触发全局背景变化（通过在 PoxiaoAppScaffoldRenderer 层处理，或者这里用 LaunchedEffect 改变全局状态）
                     // TODO: 未来可对接全局状态以改变 LiquidGlass 底色
