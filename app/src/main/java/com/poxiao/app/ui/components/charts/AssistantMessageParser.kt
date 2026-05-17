@@ -15,7 +15,7 @@ data class ParsedAction(
 )
 
 sealed interface MessageSegment {
-    data class Text(val content: String) : MessageSegment
+    data class Text(val content: String, val emotion: String? = null) : MessageSegment
     data class Chart(val chart: ParsedChart) : MessageSegment
     data class Action(val action: ParsedAction) : MessageSegment
 }
@@ -27,23 +27,37 @@ object AssistantMessageParser {
         setOf(RegexOption.DOT_MATCHES_ALL),
     )
 
+    private val EMOTION_REGEX = Regex("""\[emotion:\s*([a-zA-Z_]+)\s*]""")
+
     fun parse(content: String): List<MessageSegment> {
         val segments = mutableListOf<MessageSegment>()
-        val matches = BLOCK_REGEX.findAll(content).toList()
+        
+        // 1. 提取可能的情感标签，并将其从文本中移除以避免展示给用户
+        var cleanContent = content
+        var currentEmotion: String? = null
+        val emotionMatch = EMOTION_REGEX.find(cleanContent)
+        if (emotionMatch != null) {
+            currentEmotion = emotionMatch.groupValues[1]
+            cleanContent = cleanContent.replace(EMOTION_REGEX, "").trim()
+        }
+
+        val matches = BLOCK_REGEX.findAll(cleanContent).toList()
 
         if (matches.isEmpty()) {
-            if (content.isNotBlank()) {
-                segments.add(MessageSegment.Text(content))
+            if (cleanContent.isNotBlank()) {
+                segments.add(MessageSegment.Text(cleanContent, currentEmotion))
             }
             return segments
         }
 
         var lastEnd = 0
+        var isFirstText = true
         for (match in matches) {
             if (match.range.first > lastEnd) {
-                val textBefore = content.substring(lastEnd, match.range.first).trim()
+                val textBefore = cleanContent.substring(lastEnd, match.range.first).trim()
                 if (textBefore.isNotBlank()) {
-                    segments.add(MessageSegment.Text(textBefore))
+                    segments.add(MessageSegment.Text(textBefore, if (isFirstText) currentEmotion else null))
+                    isFirstText = false
                 }
             }
 
@@ -72,10 +86,10 @@ object AssistantMessageParser {
             lastEnd = match.range.last + 1
         }
 
-        if (lastEnd < content.length) {
-            val textAfter = content.substring(lastEnd).trim()
+        if (lastEnd < cleanContent.length) {
+            val textAfter = cleanContent.substring(lastEnd).trim()
             if (textAfter.isNotBlank()) {
-                segments.add(MessageSegment.Text(textAfter))
+                segments.add(MessageSegment.Text(textAfter, if (isFirstText) currentEmotion else null))
             }
         }
 
