@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.10.2_Agent_Network_Core-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.10.2" />
+  <img src="https://img.shields.io/badge/Version-1.11.3_Knowledge_Base_Refactoring-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.11.3" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,8 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.11.3 (Knowledge Base Refactoring)** 现已发布。本次更新彻底重构了云端知识库架构，设计了“12维垂直物理分离”规范，并为解决云端并发与Token溢出限制，开发了专用的 Python 脚本，将 12 维颗粒度文件自动注入 Markdown 锚点与 TOC 目录，合并为 3 大核心基座文件（政策、大纲、经验），实现了零语义串烧的精准召回与端云性能平衡。
 
 **v1.10.2 (Agent Network Core & Swipe Stutter Fix)** 现已发布。本次更新完成了底层渲染生命周期的终极优化：彻底解决了全面屏手势（如上划返回桌面）时由 GPU 渲染过载导致的系统级过渡动画卡顿（抽搐）问题，通过注入 `LocalWindowInfo.current.isWindowFocused` 实现了毫秒级 GPU 降级。此外，端侧智能体中枢网络 (`MultiAgentRouter`) 与火山引擎 (HiAgent) 的网络层已成功闭环，实现了抗 TCP 断连 (EOFException) 的防御性 SSE 流式解析，并在端侧支持 `ActionPill` 的原生渲染转换。
 
@@ -105,7 +107,8 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前 | **v1.11.2** | **意图路由重构与强指令接管 (Fuzzy Routing & God Mode)** | 废弃死板的关键词列表，重构 `MultiAgentRouter.classify` 为基于同音错别字的模糊正则引擎（Fuzzy Regex），解决语音识别或手误导致的路由失效。新增显式强路由（God Mode Override），允许用户在输入框通过 `@火山`、`/v`、`@ds` 等指令强制唤醒指定智能体，完全掌控多智能体分发权。 |
+| 当前 | **v1.11.3** | **知识库合规提纯与解析隔离引擎 (Knowledge Base Refactoring)** | 彻底重构云端知识库架构，设计了“12维垂直物理分离”规范。为解决云端并发与Token溢出限制，开发了 `merge_knowledge_base.py` 脚本，将 12 维颗粒度文件自动注入 Markdown 锚点与 TOC 目录，合并为 3 大核心基座文件（政策、大纲、经验），实现零语义串烧的精准召回。 |
+| 历史版本 | **v1.11.2** | **意图路由重构与强指令接管 (Fuzzy Routing & God Mode)** | 废弃死板的关键词列表，重构 `MultiAgentRouter.classify` 为基于同音错别字的模糊正则引擎（Fuzzy Regex），解决语音识别或手误导致的路由失效。新增显式强路由（God Mode Override），允许用户在输入框通过 `@火山`、`/v`、`@ds` 等指令强制唤醒指定智能体，完全掌控多智能体分发权。 |
 | 历史版本 | **v1.11.1** | **多智能体模型感知胶囊 (Multi-Agent Liquid Pill)** | 在对话框引入基于 `MultiAgentRouter.classify` 实时拦截的预测状态胶囊，动态变换 DeepSeek/HiAgent 专属配色与 Logo。修复大模型 `chart` 和 `action` 输出解析的严格防幻觉正则约束。实现千人千面的 UserID 教务身份链路闭环。 |
 | `历史版本` | **v1.8.3** | **UI重叠与陀螺仪性能修复 (UI & Gyroscope Fixes)** | 移除实验性 `SharedTransitionLayout` 以修复计算器与更多界面的重叠问题；将 LiquidGlass 陀螺仪动效由 `animateTo` 切换为 `snapTo`，消除计算延迟与卡顿，恢复极速响应；恢复稳定纯净的视觉参数。 |
 | `历史版本` | **v1.8.2** | **手势冲突修复与体验闭环 (Gesture & UX Finalization)** | 彻底解决拖拽手势与 LazyColumn 滚动的冲突问题，构建基于 `awaitPointerEventScope` 的状态机；清理白皮书相关的破坏性 UI 实验。 |
