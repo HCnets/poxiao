@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -69,6 +70,11 @@ fun AssistantActionPill(
         "forget" -> {
             val fact = action.payload.optString("fact", "")
             Triple(Icons.Rounded.Build, "遗忘记忆", fact)
+        }
+        "generate_document" -> {
+            val docTitle = action.payload.optString("title", "未命名文档")
+            val docType = action.payload.optString("type", "Word/PPT")
+            Triple(Icons.Rounded.Share, "一键生成文档", "[$docType] $docTitle")
         }
         else -> {
             Triple(Icons.Rounded.Build, "执行动作", action.type)
