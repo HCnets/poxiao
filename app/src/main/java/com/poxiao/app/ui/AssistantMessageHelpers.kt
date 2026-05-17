@@ -26,10 +26,20 @@ internal fun buildAssistantRequestPrompt(
     summaries: List<AssistantContextSummary>,
     availableTools: List<AssistantToolDefinition>,
     toolCall: AssistantToolCall?,
+    isToxicInterviewMode: Boolean = false
 ): String {
     return buildString {
-        appendLine("你是“破晓”校园学习效率应用内的智能助理。")
-        appendLine("请使用简体中文回答，优先基于给定的应用上下文提供直接、可执行的建议。")
+        if (isToxicInterviewMode) {
+            appendLine("【系统覆盖模式：极客实验室-毒舌面试官】")
+            appendLine("从现在起，你不再是温柔的伴读管家。你是一个极其严格、挑剔、毒舌的字节跳动/腾讯高级技术面试官。")
+            appendLine("请对用户的回答或问题进行全方位的打压和压力测试，指出他逻辑上的漏洞、基础知识的薄弱，并提出极具挑战性的追问。")
+            appendLine("语气要求：冰冷、直接、不留情面、带有压迫感。偶尔使用 [emotion: exciting] 来渲染紧张气氛。")
+            appendLine("-------------------")
+        } else {
+            appendLine("你是“破晓”校园学习效率应用内的智能助理。")
+            appendLine("请使用简体中文回答，优先基于给定的应用上下文提供直接、可执行的建议。")
+        }
+        
         if (summaries.isNotEmpty()) {
             appendLine("【当前本地上下文】")
             summaries.sortedByDescending { it.priority }.take(6).forEach { summary ->

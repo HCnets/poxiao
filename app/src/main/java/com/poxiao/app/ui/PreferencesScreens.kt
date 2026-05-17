@@ -319,6 +319,54 @@ internal fun PreferencesScreen(
                     }
                 }
             }
+
+            // ================= 新增：极客实验室 (Toxic Interview) =================
+            item {
+                Spacer(modifier = Modifier.height(32.dp))
+                Text(
+                    text = "极客实验室",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = palette.ink.copy(alpha = 0.5f),
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+                )
+            }
+
+            item {
+                GlassCard {
+                    Column(
+                        modifier = Modifier.padding(20.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "秋招面试毒舌模拟器",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = if (uiState.isToxicInterviewMode) Color(0xFFD32F2F) else palette.ink
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "开启后全局 UI 变红，伴读管家将化身为极其严厉的面试官进行压力对抗。",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = palette.ink.copy(alpha = 0.6f)
+                                )
+                            }
+                            Switch(
+                                checked = uiState.isToxicInterviewMode,
+                                onCheckedChange = { uiState.onToxicInterviewModeChange(it) },
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = Color.White,
+                                    checkedTrackColor = Color(0xFFD32F2F)
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(80.dp)) }
         }
     }
 }

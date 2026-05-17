@@ -224,11 +224,12 @@ import kotlinx.coroutines.withContext
 import java.io.File
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-internal fun HomeScreen(
+fun HomeScreen(
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     active: Boolean,
     repository: AcademicRepository,
+    poxiaoAppUiState: PoxiaoAppUiState,
     initialAssistantHistoryFocusAt: Long?,
     onAssistantHistoryFocusConsumed: () -> Unit,
     onOpenMap: () -> Unit,
@@ -510,6 +511,7 @@ internal fun HomeScreen(
             assistantSummaries = assistantSummaries,
             assistantTools = assistantTools,
             capabilities = capabilities,
+            isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
         )
     }
     val handleAssistantAction: (com.poxiao.app.ui.components.charts.ParsedAction) -> Unit = { action ->
@@ -689,23 +691,23 @@ internal fun HomeScreen(
         dragSwapThreshold = dragSwapThreshold,
         moduleRows = moduleRows,
         renderHomeModule = renderHomeModule,
-        onToggleEditMode = homeContentActions.onToggleEditMode,
+        onToggleEditMode = contentActionPack.onToggleEditMode,
         onOpenScheduleDay = onOpenScheduleDay,
         onOpenTodoPending = onOpenTodoPending,
         onOpenReviewPlanner = onOpenReviewPlanner,
         onOpenPomodoro = onOpenPomodoro,
         onOpenScheduleExamWeek = onOpenScheduleExamWeek,
-        onSearchQueryChange = homeContentActions.onSearchQueryChange,
-        onSelectHistory = homeContentActions.onSelectHistory,
-        onClearHistory = homeContentActions.onClearHistory,
-        onSelectKeyword = homeContentActions.onSelectKeyword,
-        onSearchResultClick = homeContentActions.onSearchResultClick,
-        onToggleModuleVisibility = homeContentActions.onToggleModuleVisibility,
-        onDragStart = homeContentActions.onDragStart,
-        onDragCancel = homeContentActions.onDragCancel,
-        onDragEnd = homeContentActions.onDragEnd,
-        onDragMove = homeContentActions.onDragMove,
-        onSelectModuleSize = homeContentActions.onSelectModuleSize,
+        onSearchQueryChange = contentActionPack.onSearchQueryChange,
+        onSelectHistory = contentActionPack.onSelectHistory,
+        onClearHistory = contentActionPack.onClearHistory,
+        onSelectKeyword = contentActionPack.onSelectKeyword,
+        onSearchResultClick = contentActionPack.onSearchResultClick,
+        onToggleModuleVisibility = contentActionPack.onToggleModuleVisibility,
+        onDragStart = contentActionPack.onDragStart,
+        onDragCancel = contentActionPack.onDragCancel,
+        onDragEnd = contentActionPack.onDragEnd,
+        onDragMove = contentActionPack.onDragMove,
+        onSelectModuleSize = contentActionPack.onSelectModuleSize,
         capabilities = capabilities,
     )
 }

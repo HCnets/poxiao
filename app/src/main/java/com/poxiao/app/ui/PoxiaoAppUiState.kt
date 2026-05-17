@@ -52,6 +52,7 @@ internal fun rememberPoxiaoAppUiState(
     var gyroIntensity by remember { mutableStateOf(uiPrefs.getFloat("gyro_intensity", 1f)) }
     var gyroInvertX by remember { mutableStateOf(uiPrefs.getBoolean("gyro_invert_x", false)) }
     var gyroInvertY by remember { mutableStateOf(uiPrefs.getBoolean("gyro_invert_y", false)) }
+    var isToxicInterviewMode by remember { mutableStateOf(uiPrefs.getBoolean("isToxicInterviewMode", false)) }
 
     return PoxiaoAppUiState(
         themePreset = themePreset,
@@ -113,6 +114,11 @@ internal fun rememberPoxiaoAppUiState(
         onGyroInvertYChange = {
             gyroInvertY = it
             uiPrefs.edit().putBoolean("gyro_invert_y", it).apply()
+        },
+        isToxicInterviewMode = isToxicInterviewMode,
+        onToxicInterviewModeChange = {
+            isToxicInterviewMode = it
+            uiPrefs.edit().putBoolean("isToxicInterviewMode", it).apply()
         },
     )
 }

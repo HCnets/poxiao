@@ -59,6 +59,7 @@ internal fun buildAssistantSendPreparation(
     assistantSummaries: List<AssistantContextSummary>,
     assistantTools: List<AssistantToolDefinition>,
     localExecution: AssistantMockExecution,
+    isToxicInterviewMode: Boolean = false,
     now: Long = System.currentTimeMillis(),
 ): AssistantSendPreparation? {
     val currentConversation = conversations.firstOrNull { it.id == activeConversationId } ?: return null
@@ -72,7 +73,7 @@ internal fun buildAssistantSendPreparation(
     val pendingMessage = ChatMessage(
         id = pendingId,
         role = "assistant",
-        content = "正在整理你的问题...",
+        content = if (isToxicInterviewMode) "正在审视你的漏洞..." else "正在整理你的问题...",
         timestamp = now,
     )
     val updatedMessages = currentConversation.messages + userMessage + pendingMessage
@@ -88,6 +89,7 @@ internal fun buildAssistantSendPreparation(
             summaries = assistantSummaries,
             availableTools = assistantTools,
             toolCall = localExecution.toolCall,
+            isToxicInterviewMode = isToxicInterviewMode,
         ),
         requestHistory = currentConversation.messages.takeLast(6),
         seededConversations = conversations.map { conversation ->
@@ -308,6 +310,7 @@ internal fun applyHomeAssistantSend(
     assistantSummaries: List<AssistantContextSummary>,
     assistantTools: List<AssistantToolDefinition>,
     capabilities: EditionCapabilities,
+    isToxicInterviewMode: Boolean = false,
 ) {
     val input = assistantUiState.prompt.value
     if (input.isBlank() || assistantUiState.assistantBusy.value) return
@@ -334,6 +337,7 @@ internal fun applyHomeAssistantSend(
             assistantSummaries = assistantSummaries,
             assistantTools = assistantTools,
             localExecution = localExecutionResult.localExecution,
+            isToxicInterviewMode = isToxicInterviewMode,
         )
         if (preparation == null) {
             assistantUiState.assistantBusy.value = false
