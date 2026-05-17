@@ -42,6 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.poxiao.app.ui.components.charts.AssistantMessageParser
+import com.poxiao.app.ui.components.charts.MessageSegment
 import com.poxiao.app.data.agent.MultiAgentRouter
 import com.poxiao.app.data.agent.SparkAgentClient
 import com.poxiao.app.data.agent.DeepSeekAgentClient
