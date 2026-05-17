@@ -218,6 +218,10 @@ class SparkAgentClient(
                     JSONObject().apply {
                         put("role", msg.role)
                         put("content", msg.content)
+                        if (msg.imageUri != null) {
+                            // TODO: Add Spark image upload support here if needed
+                            // Note: Spark multi-modal APIs usually require base64 inline or a separate endpoint
+                        }
                     }
                 )
             }

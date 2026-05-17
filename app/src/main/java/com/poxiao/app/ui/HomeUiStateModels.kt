@@ -9,6 +9,7 @@ internal data class HomeAssistantUiState(
     val conversations: MutableList<AssistantConversation>,
     val activeConversationId: MutableState<String>,
     val prompt: MutableState<String>,
+    val imageUri: MutableState<android.net.Uri?>,
     val assistantBusy: MutableState<Boolean>,
     val assistantPermissionState: MutableState<AssistantPermissionState>,
     val reviewExecutionSummary: MutableState<ReviewBridgeExecutionSummary?>,

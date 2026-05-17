@@ -26,7 +26,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.AddPhotoAlternate
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -84,6 +89,7 @@ internal fun HomeAssistantModuleCard(
     reviewExecutionHistory: List<ReviewBridgeExecutionSummary>,
     expandedReviewExecutionAt: Long?,
     prompt: String,
+    imageUri: android.net.Uri?,
     assistantBusy: Boolean,
     onToggleCollapsed: () -> Unit,
     onSelectConversation: (String) -> Unit,
@@ -98,6 +104,7 @@ internal fun HomeAssistantModuleCard(
     onUndoExecution: (ReviewBridgeExecutionSummary) -> Unit,
     onReplayExecution: (ReviewBridgeExecutionSummary) -> Unit,
     onPromptChange: (String) -> Unit,
+    onImageUriChange: (android.net.Uri?) -> Unit,
     onSend: () -> Unit,
     onActionClick: ((ParsedAction) -> Unit)? = null,
     isToxicInterviewMode: Boolean = false
@@ -447,6 +454,13 @@ internal fun HomeAssistantModuleCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // 图片选择器
+                val imagePickerLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.GetContent()
+                ) { uri: android.net.Uri? ->
+                    onImageUriChange(uri)
+                }
+
                 // 视觉解题/多模态图片上传入口 (Task [4])
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -456,16 +470,43 @@ internal fun HomeAssistantModuleCard(
                         .height(44.dp)
                         .width(48.dp)
                         .clickable {
-                            // TODO: 接入真实的图片选择器和多模态 API
+                            if (imageUri == null) {
+                                imagePickerLauncher.launch("image/*")
+                            } else {
+                                onImageUriChange(null) // 点击取消已选图片
+                            }
                         }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.AddPhotoAlternate,
-                            contentDescription = "多模态视觉解题",
-                            tint = palette.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        if (imageUri != null) {
+                            AsyncImage(
+                                model = imageUri,
+                                contentDescription = "已选择的图片",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            // 叠加半透明遮罩和叉号表示可取消
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = 0.3f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "取消图片",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.AddPhotoAlternate,
+                                contentDescription = "多模态视觉解题",
+                                tint = palette.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
                 }
                 

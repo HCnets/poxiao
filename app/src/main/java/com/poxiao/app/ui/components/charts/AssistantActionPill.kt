@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,20 +101,23 @@ fun AssistantActionPill(
         animationSpec = spring(stiffness = 500f)
     )
 
-    Box(
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = backgroundColor,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(backgroundColor)
-            .clickable(enabled = !isExecuted) {
-                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                isExecuted = true
-                onClick()
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable {
+                if (!isExecuted) {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    isExecuted = true
+                    onClick()
+                }
             }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier

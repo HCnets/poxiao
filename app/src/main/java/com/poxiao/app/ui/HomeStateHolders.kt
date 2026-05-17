@@ -28,6 +28,7 @@ internal fun rememberHomeAssistantUiState(
     val prompt = remember(assistantSessionBootstrap) {
         mutableStateOf(assistantSessionBootstrap.initialPrompt)
     }
+    val imageUri = remember(activeConversationId.value) { mutableStateOf<android.net.Uri?>(null) }
     val assistantBusy = remember { mutableStateOf(false) }
     val assistantPermissionState = remember(initialPermissionState) { mutableStateOf(initialPermissionState) }
     val reviewExecutionSummary = remember(initialReviewExecutionSummary) { mutableStateOf(initialReviewExecutionSummary) }
@@ -37,6 +38,7 @@ internal fun rememberHomeAssistantUiState(
         conversations,
         activeConversationId,
         prompt,
+        imageUri,
         assistantBusy,
         assistantPermissionState,
         reviewExecutionSummary,
@@ -47,6 +49,7 @@ internal fun rememberHomeAssistantUiState(
             conversations = conversations,
             activeConversationId = activeConversationId,
             prompt = prompt,
+            imageUri = imageUri,
             assistantBusy = assistantBusy,
             assistantPermissionState = assistantPermissionState,
             reviewExecutionSummary = reviewExecutionSummary,

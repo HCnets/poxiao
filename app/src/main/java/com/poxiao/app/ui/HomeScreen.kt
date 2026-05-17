@@ -276,6 +276,7 @@ internal fun HomeScreen(
     val conversations = assistantUiState.conversations
     var activeConversationId by assistantUiState.activeConversationId
     var prompt by assistantUiState.prompt
+    var imageUri by assistantUiState.imageUri
     var assistantBusy by assistantUiState.assistantBusy
     var assistantPermissionState by assistantUiState.assistantPermissionState
     val searchUiState = rememberHomeSearchUiState(
@@ -579,6 +580,7 @@ internal fun HomeScreen(
         onUndoExecution = undoExecutionAction,
         onReplayExecution = replayExecutionAction,
         onPromptChange = { prompt = it },
+        onImageUriChange = { imageUri = it },
         onSend = sendAssistantPrompt,
     )
     val homeContentActions = buildHomeContentActionPack(
@@ -659,6 +661,7 @@ internal fun HomeScreen(
                 onUndoExecution = moduleActions.onUndoExecution,
                 onReplayExecution = moduleActions.onReplayExecution,
                 onPromptChange = moduleActions.onPromptChange,
+                onImageUriChange = moduleActions.onImageUriChange,
                 onSend = moduleActions.onSend,
                 onActionClick = handleAssistantAction,
                 isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode

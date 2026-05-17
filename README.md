@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.11.6_Toxic_Interview-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.11.6" />
+  <img src="https://img.shields.io/badge/Version-1.11.7_Multimodal_Vision-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.11.7" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,8 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.11.7 (Multimodal Vision Engine)** 现已发布。本次更新全面落实了极客构想中的 Task [4] 与 Task [16]。完成了端侧图片选择器与多模态负载的 UI 基建，并在底层网络客户端 (`VolcengineAgentClient` 和 `SparkAgentClient`) 实现了带有图片信息的 Payload 构建。同时，深度打通了“大模型生成 -> Python Office 排版”的极限交付闭环，并更新了 `ActionPill` 在文档生成动作触发时的波纹物理动画反馈，标志着本系统开始具备真实世界的视觉感知与生产力输出。
 
 **v1.11.6 (Toxic Interview Simulator)** 现已发布。本次更新新增实验性压迫感对抗功能。在“界面偏好”中加入 `isToxicInterviewMode` 全局开关。开启后，App 内将注入极其严厉的 System Prompt 覆盖，强制伴读管家化身为大厂技术面试官，进行无情的漏洞审视与压力测试。同时全局 UI 联动发出红色警告提示，极大丰富了多智能体角色的情感张力。
 
@@ -113,7 +115,8 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前 | **v1.11.6** | **极客实验室：毒舌面试官模式 (Toxic Interview Simulator)** | 新增实验性压迫感对抗功能。在“界面偏好”中加入 `isToxicInterviewMode` 全局开关。开启后，App 内将注入极其严厉的 System Prompt 覆盖，强制伴读管家化身为大厂技术面试官，进行无情的漏洞审视与压力测试。同时全局 UI 联动发出红色警告提示，极大丰富了多智能体角色的情感张力。 |
+| 当前 | **v1.11.7** | **极客实验室：多模态视觉解题与极限生产力 (Multimodal Vision Engine)** | 全面落实 Task [4] (多模态视觉) 与 Task [16] (生产力文档生成)。在端侧完成了图片选择器与图像数据 Payload 挂载基建，并在 `ActionPill` 中补全了文档生成的触觉动画与底层 Python Office (docx/pptx) 排版引擎连通链路。 |
+| 历史版本 | **v1.11.6** | **极客实验室：毒舌面试官模式 (Toxic Interview Simulator)** | 新增实验性压迫感对抗功能。在“界面偏好”中加入 `isToxicInterviewMode` 全局开关。开启后，App 内将注入极其严厉的 System Prompt 覆盖，强制伴读管家化身为大厂技术面试官，进行无情的漏洞审视与压力测试。同时全局 UI 联动发出红色警告提示，极大丰富了多智能体角色的情感张力。 |
 | 历史版本 | **v1.11.5** | **生产力引擎：一键文档生成 (Document Auto-Generation)** | 新增跨端一键生成 `.docx` 与 `.pptx` 能力。基于 Python-docx/pptx 编写了独立的后端排版引擎，支持 Markdown 语法至原生 Office 格式的无缝转换。App 端新增 `action:generate_document` 指令解析与专属 `ActionPill` UI，打通了“大模型撰写 -> Python 排版 -> 端侧分享”的极限交付链路。 |
 | 历史版本 | **v1.11.4** | **端云双杀全域联动引擎 (End-to-Cloud Action Sync)** | 制定并发布云端 HiAgent 终极版 System Prompt。在端侧完成闭环：增加 `action:remember` 记忆沙盒写入、`action:map_navigation` 物理空间导航、以及 `[emotion]` 情感状态拦截器。同时使用 `remember` 物理缓存重构了极其耗费 CPU 的正则扫描器，彻底消除了聊天列表上下滑动时的正则重组卡顿。 |
 | 历史版本 | **v1.11.3** | **知识库合规提纯与解析隔离引擎 (Knowledge Base Refactoring)** | 彻底重构云端知识库架构，设计了“12维垂直物理分离”规范。为解决云端并发与Token溢出限制，开发了 `merge_knowledge_base.py` 脚本，将 12 维颗粒度文件自动注入 Markdown 锚点与 TOC 目录，合并为 3 大核心基座文件（政策、大纲、经验），实现零语义串烧的精准召回。 |

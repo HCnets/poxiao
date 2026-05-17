@@ -56,6 +56,7 @@ internal fun buildAssistantSendPreparation(
     conversations: List<AssistantConversation>,
     activeConversationId: String,
     input: String,
+    imageUri: android.net.Uri?,
     assistantSummaries: List<AssistantContextSummary>,
     assistantTools: List<AssistantToolDefinition>,
     localExecution: AssistantMockExecution,
@@ -67,6 +68,7 @@ internal fun buildAssistantSendPreparation(
         id = "user-$now",
         role = "user",
         content = input,
+        imageUri = imageUri?.toString(),
         timestamp = now,
     )
     val pendingId = "assistant-pending-$now"
@@ -313,7 +315,8 @@ internal fun applyHomeAssistantSend(
     isToxicInterviewMode: Boolean = false,
 ) {
     val input = assistantUiState.prompt.value
-    if (input.isBlank() || assistantUiState.assistantBusy.value) return
+    val imageUri = assistantUiState.imageUri.value
+    if (input.isBlank() && imageUri == null || assistantUiState.assistantBusy.value) return
 
     scope.launch {
         assistantUiState.assistantBusy.value = true
@@ -331,10 +334,11 @@ internal fun applyHomeAssistantSend(
         assistantUiState.reviewExecutionSummary.value = localExecutionResult.reviewExecutionSummary
         assistantUiState.reviewExecutionHistory.value = localExecutionResult.reviewExecutionHistory
         val preparation = buildAssistantSendPreparation(
-            conversations = assistantUiState.conversations,
-            activeConversationId = assistantUiState.activeConversationId.value,
-            input = input,
-            assistantSummaries = assistantSummaries,
+        conversations = assistantUiState.conversations,
+        activeConversationId = assistantUiState.activeConversationId.value,
+        input = input,
+        imageUri = imageUri,
+        assistantSummaries = assistantSummaries,
             assistantTools = assistantTools,
             localExecution = localExecutionResult.localExecution,
             isToxicInterviewMode = isToxicInterviewMode,
@@ -346,6 +350,7 @@ internal fun applyHomeAssistantSend(
         assistantUiState.conversations.clear()
         assistantUiState.conversations.addAll(preparation.seededConversations)
         assistantUiState.prompt.value = ""
+        assistantUiState.imageUri.value = null
 
         try {
             val remoteReply = requestAssistantReply(

@@ -192,11 +192,22 @@ class VolcengineAgentClient(
 
     private fun buildRequestBody(messages: List<Message>, botId: String, conversationId: String): JSONObject {
         // 学校 HiAgent 网关规范：POST /chat_query_v2
-        val lastUserMessage = messages.lastOrNull { it.role == "user" }?.content ?: ""
+        val lastUserMessage = messages.lastOrNull { it.role == "user" }
+        val textContent = lastUserMessage?.content ?: ""
+        val imageUri = lastUserMessage?.imageUri
 
         return JSONObject().apply {
             put("BotId", botId)
-            put("Query", lastUserMessage)
+            
+            // 如果有多模态图片，暂时降级为告诉大模型图片路径（如果是本地绝对路径的话），
+            // 真实的多模态需要火山平台开启视觉识别并在 payload 中传入 base64
+            val finalQuery = if (imageUri != null) {
+                "[附加图片附件: $imageUri]\n\n$textContent"
+            } else {
+                textContent
+            }
+            
+            put("Query", finalQuery)
             put("AppConversationID", conversationId) // 传入由 create_conversation 接口真实生成的会话 ID
             put("ResponseMode", "streaming")
             put("UserID", studentId) // 使用传入的真实学号
