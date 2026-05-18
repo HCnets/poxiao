@@ -61,6 +61,9 @@ class MultiAgentRouter(
         if (shouldInjectMemoryPrompt(userMessage)) {
             systemPrompts.add(MEMORY_SYSTEM_PROMPT)
         }
+        if (shouldInjectJargonPrompt(userMessage)) {
+            systemPrompts.add(JARGON_DEOBFUSCATOR_SYSTEM_PROMPT)
+        }
 
         if (systemPrompts.isNotEmpty()) {
             val combinedPrompt = systemPrompts.joinToString("\n\n")
@@ -159,6 +162,27 @@ class MultiAgentRouter(
             【极客实验室：记忆触发】
             如果你认为用户提供的信息值得被长久记住，请使用 ```action:remember {"fact": "..."}```
         """.trimIndent()
+
+        val JARGON_DEOBFUSCATOR_SYSTEM_PROMPT = """
+            【极客实验室：学术反黑话 · 废话剥离机】
+            用户粘贴了一段官方通知/文件/公告。你的任务是把它翻译成"人话"——简洁、直接、可执行的白话文。
+
+            翻译规则：
+            1. 删除所有套话、空话、形容词堆砌（如"赋能"、"抓手"、"对齐颗粒度"、"协同联动"、"闭环"）
+            2. 提取核心信息：时间、地点、人物、做什么、后果/奖励
+            3. 用口语化的短句重新组织，像一个靠谱的同校学长在微信群里转达
+            4. 如果有具体行动项（交材料、扫码、报名），用【待办】标记
+            5. 如果有截止时间，用⏰标记
+            6. 如果涉及素拓分/学分/绩点等利益，用⭐标记
+
+            输出格式：
+            🗣️ 人话版：
+            （翻译后的内容）
+
+            📋 关键行动：
+            - 【待办】xxx ⏰ 截止时间
+            - ⭐ 涉及 xxx 分
+        """.trimIndent()
         private fun shouldInjectChartPrompt(input: String): Boolean {
             return listOf("成绩", "雷达图", "分析", "能力", "水平").any { input.contains(it) }
         }
@@ -169,6 +193,11 @@ class MultiAgentRouter(
 
         private fun shouldInjectMemoryPrompt(input: String): Boolean {
             return listOf("记住", "偏好", "讨厌", "喜欢", "习惯").any { input.contains(it) }
+        }
+
+        private fun shouldInjectJargonPrompt(input: String): Boolean {
+            if (input.length < 50) return false
+            return listOf("翻译", "人话", "反黑话", "废话", "看不懂", "什么意思", "帮我看", "解读", "通知", "公告", "文件说").any { input.contains(it) }
         }
         /**
          * 剥离强制路由前缀，防止大模型产生“我是火山”、“给我找火山的书”的幻觉

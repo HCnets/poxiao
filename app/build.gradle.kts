@@ -33,8 +33,8 @@ android {
         applicationId = "com.poxiao.app"
         minSdk = 31
         targetSdk = 36
-        versionCode = 25
-        versionName = "1.13.0"
+        versionCode = 26
+        versionName = "1.13.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
