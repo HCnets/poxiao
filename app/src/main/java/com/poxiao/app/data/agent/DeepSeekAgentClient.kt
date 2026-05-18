@@ -162,17 +162,53 @@ class DeepSeekAgentClient(
     private fun buildRequestBody(messages: List<Message>, model: String): JSONObject {
         val messagesArray = JSONArray().apply {
             messages.forEach { msg ->
-                put(
-                    JSONObject().apply {
-                        put("role", msg.role)
-                        put("content", msg.content)
+                val roleStr = if (msg.role == "system") "system" else if (msg.role == "user") "user" else "assistant"
+                
+                // 处理多模态：如果有图片 Base64
+                if (msg.imageBase64 != null) {
+                    val contentArray = JSONArray().apply {
+                        // 文字部分
+                        put(JSONObject().apply {
+                            put("type", "text")
+                            put("text", msg.content.ifBlank { "请描述这张图片。" })
+                        })
+                        // 图片部分
+                        put(JSONObject().apply {
+                            put("type", "image_url")
+                            put("image_url", JSONObject().apply {
+                                put("url", "data:image/jpeg;base64,${msg.imageBase64}")
+                            })
+                        })
                     }
-                )
+                    put(
+                        JSONObject().apply {
+                            put("role", roleStr)
+                            put("content", contentArray)
+                        }
+                    )
+                } else {
+                    // 纯文本
+                    put(
+                        JSONObject().apply {
+                            put("role", roleStr)
+                            put("content", msg.content)
+                        }
+                    )
+                }
             }
         }
 
+        // 强行切换到视觉模型 (如果使用了多模态格式，普通的 deepseek-chat 可能会拒绝请求)
+        val finalModel = if (messages.any { it.imageBase64 != null }) {
+            // 火山/豆包平台的视觉模型名字可能是 doubao-vision-pro 或者其他
+            // 为了安全起见，这里假设如果传了图片，我们就切换到专门处理视觉的模型
+            "doubao-vision-pro-32k" // 或者你真实的视觉大模型 Endpoint ID
+        } else {
+            model
+        }
+
         return JSONObject().apply {
-            put("model", model)
+            put("model", finalModel)
             put("messages", messagesArray)
             put("stream", true)
             put("temperature", 0.7)

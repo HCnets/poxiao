@@ -37,13 +37,7 @@ import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
 internal fun HomeWelcomeCard(
@@ -59,6 +53,7 @@ internal fun HomeWelcomeCard(
     onOpenReviewPlanner: () -> Unit,
     onOpenPomodoro: () -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
+    isToxicInterviewMode: Boolean = false,
 ) {
     GlassCard {
         Row(
@@ -70,16 +65,16 @@ internal fun HomeWelcomeCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text("破晓", style = MaterialTheme.typography.headlineLarge, color = PineInk)
+                Text("破晓", style = MaterialTheme.typography.headlineLarge, color = PoxiaoThemeState.palette.ink)
                 Text(
                     "$todayLabel · 校园学习工作台",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = ForestDeep.copy(alpha = 0.68f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
                 )
             }
             ActionPill(
                 text = if (homeEditMode) "完成编辑" else "编辑工作台",
-                background = if (homeEditMode) ForestGreen else WarmMist,
+                background = if (homeEditMode) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.backgroundTop,
                 onClick = onToggleEditMode,
             )
         }
@@ -88,7 +83,7 @@ internal fun HomeWelcomeCard(
             Text(
                 "当前处于编辑模式，可调整模块显隐、顺序和尺寸。",
                 style = MaterialTheme.typography.bodyMedium,
-                color = ForestDeep.copy(alpha = 0.68f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
             )
             Spacer(modifier = Modifier.height(16.dp))
         } else {
@@ -102,7 +97,7 @@ internal fun HomeWelcomeCard(
                 HomeQuickEntry(
                     title = "今日课表",
                     subtitle = nextCourseSubtitle,
-                    accent = ForestGreen,
+                    accent = PoxiaoThemeState.palette.primary,
                     icon = PrimarySection.Schedule.icon,
                     onClick = onOpenScheduleDay,
                 )
@@ -110,21 +105,21 @@ internal fun HomeWelcomeCard(
             HomeQuickEntry(
                 title = "待办清单",
                 subtitle = priorityTodoTitle,
-                accent = Ginkgo,
+                accent = PoxiaoThemeState.palette.islandEnd,
                 icon = PrimarySection.Todo.icon,
                 onClick = { onOpenTodoPending(TodoFilter.All) },
             )
             HomeQuickEntry(
                 title = "复习计划",
                 subtitle = urgentReviewTitle,
-                accent = TeaGreen,
+                accent = PoxiaoThemeState.palette.ambientGlow,
                 icon = Icons.Rounded.AutoAwesome,
                 onClick = onOpenReviewPlanner,
             )
             HomeQuickEntry(
                 title = "番茄钟",
                 subtitle = pomodoroSubtitle,
-                accent = MossGreen,
+                accent = PoxiaoThemeState.palette.secondary,
                 icon = PrimarySection.Pomodoro.icon,
                 onClick = onOpenPomodoro,
             )
@@ -189,33 +184,33 @@ internal fun HomeHeroOverviewCard(
                     Text(
                         if (homeEditMode) "首页编排中" else "今日总览",
                         style = MaterialTheme.typography.labelLarge,
-                        color = ForestDeep.copy(alpha = 0.64f),
+                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.64f),
                     )
                 }
                 Text(
                     heroState.headline,
                     style = MaterialTheme.typography.headlineMedium,
-                    color = PineInk,
+                    color = PoxiaoThemeState.palette.ink,
                 )
                 Text(
                     heroState.detail,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = ForestDeep.copy(alpha = 0.78f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.78f),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        HomeHeroStat("今日课表", "${todayClassCount} 课次", ForestGreen, modifier = Modifier.weight(1f))
-                        HomeHeroStat("待办待推", "${pendingTodoCount} 项", Ginkgo, modifier = Modifier.weight(1f))
+                        HomeHeroStat("今日课表", "${todayClassCount} 课次", PoxiaoThemeState.palette.primary, modifier = Modifier.weight(1f))
+                        HomeHeroStat("待办待推", "${pendingTodoCount} 项", PoxiaoThemeState.palette.islandEnd, modifier = Modifier.weight(1f))
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        HomeHeroStat("专注累计", "${focusedMinutes} 分钟", MossGreen, modifier = Modifier.weight(1f))
-                        HomeHeroStat("复习待办", "${pendingReviewCount} 项", TeaGreen, modifier = Modifier.weight(1f))
+                        HomeHeroStat("专注累计", "${focusedMinutes} 分钟", PoxiaoThemeState.palette.secondary, modifier = Modifier.weight(1f))
+                        HomeHeroStat("复习待办", "${pendingReviewCount} 项", PoxiaoThemeState.palette.ambientGlow, modifier = Modifier.weight(1f))
                     }
                 }
                 if (todayTimeline.isNotEmpty()) {
@@ -236,8 +231,8 @@ internal fun HomeHeroOverviewCard(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text("接下来先做什么", style = MaterialTheme.typography.titleMedium, color = PineInk)
-                                    Text("把今天最值得先处理的事项压到前三条。", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.64f))
+                                    Text("接下来先做什么", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                                    Text("把今天最值得先处理的事项压到前三条。", style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.64f))
                                 }
                                 Text(
                                     "${todayTimeline.size} 条",
@@ -302,11 +297,11 @@ internal fun HomeSearchPanel(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text("快速检索", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                Text("快速检索", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                 Text(
                     if (capabilities.canShowAcademic) "课程、待办、成绩和教学楼统一搜索，不用再来回翻页面。" else "待办、笔记和楼栋统一搜索，高效定位任务。",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = ForestDeep.copy(alpha = 0.68f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
                 )
             }
             Surface(
@@ -333,7 +328,7 @@ internal fun HomeSearchPanel(
         Spacer(modifier = Modifier.height(10.dp))
         if (searchQuery.isBlank()) {
             if (searchHistory.isNotEmpty()) {
-                Text("最近搜索", style = MaterialTheme.typography.titleMedium, color = PineInk)
+                Text("最近搜索", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -341,14 +336,14 @@ internal fun HomeSearchPanel(
                 ) {
                     searchHistory.take(8).forEach { history ->
                         key(history) {
-                            ActionPill(history, WarmMist) { onSelectHistory(history) }
+                            ActionPill(history, PoxiaoThemeState.palette.backgroundTop) { onSelectHistory(history) }
                         }
                     }
                     ActionPill("清空", CloudWhite, onClick = onClearHistory)
                 }
                 Spacer(modifier = Modifier.height(10.dp))
             }
-            Text("快捷词", style = MaterialTheme.typography.titleMedium, color = PineInk)
+            Text("快捷词", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
@@ -372,7 +367,7 @@ internal fun HomeSearchPanel(
                 Text(
                     text = if (capabilities.canShowAcademic && gradeSearchLoading) "正在整理搜索结果..." else gradeSearchStatus.ifBlank { "当前没有匹配结果。" },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = ForestDeep.copy(alpha = 0.72f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                 )
             } else {
                 mergedResults.take(8).forEachIndexed { index, result ->
@@ -388,7 +383,7 @@ internal fun HomeSearchPanel(
                 }
                 if (capabilities.canShowAcademic && gradeSearchStatus.isNotBlank() && gradeSearchResults.isEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(gradeSearchStatus, style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.68f))
+                    Text(gradeSearchStatus, style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
             }
         }
@@ -409,7 +404,7 @@ internal fun HomeWorkbenchHeader(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("工作台模块", style = MaterialTheme.typography.titleLarge, color = PineInk)
+            Text("工作台模块", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
             Text(
                 if (homeEditMode) {
                     "当前可直接调整模块显隐、顺序和尺寸。"
@@ -417,7 +412,7 @@ internal fun HomeWorkbenchHeader(
                     "下面开始是首页的可编排模块，按你的学习节奏自由组合。"
                 },
                 style = MaterialTheme.typography.bodyMedium,
-                color = ForestDeep.copy(alpha = 0.68f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
             )
         }
         Surface(
@@ -429,7 +424,7 @@ internal fun HomeWorkbenchHeader(
                 text = "$visibleModulesCount 个模块",
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
-                color = PineInk,
+                color = PoxiaoThemeState.palette.ink,
             )
         }
     }

@@ -199,8 +199,8 @@ class VolcengineAgentClient(
         return JSONObject().apply {
             put("BotId", botId)
             
-            // 如果有多模态图片，暂时降级为告诉大模型图片路径（如果是本地绝对路径的话），
-            // 真实的多模态需要火山平台开启视觉识别并在 payload 中传入 base64
+            // 方案 C: 如果是端侧直连，不再尝试在学校网关里上传 base64。学校网关这里恢复纯文本降级处理
+            val imageBase64 = lastUserMessage?.imageBase64
             val finalQuery = if (imageUri != null) {
                 "[附加图片附件: $imageUri]\n\n$textContent"
             } else {

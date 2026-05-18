@@ -27,26 +27,28 @@ class RoutedHiagentGateway(
     override suspend fun sendText(
         message: String,
         history: List<ChatMessage>,
+        imageUri: String?,
+        imageBase64: String?,
     ): ChatMessage {
         val now = System.currentTimeMillis()
         val trimmed = message.trim()
 
-        if (trimmed.isBlank()) {
+        if (trimmed.isBlank() && imageUri == null) {
             return ChatMessage(
                 id = "assistant-empty-$now",
                 role = "assistant",
-                content = "请输入你想咨询的问题。",
+                content = "请输入你想咨询的问题或上传图片。",
                 timestamp = now,
             )
         }
 
         // 转换 ChatMessage -> Message
         val messages = history.map {
-            Message(role = it.role, content = it.content)
-        } + Message(role = "user", content = trimmed)
+            Message(role = it.role, content = it.content, imageUri = it.imageUri, imageBase64 = it.imageBase64)
+        } + Message(role = "user", content = trimmed, imageUri = imageUri, imageBase64 = imageBase64)
 
         // 预判路由目标，给出系统提示
-        val targetProvider = router.classify(trimmed)
+        val targetProvider = MultiAgentRouter.classify(trimmed)
         val systemPrompt = if (targetProvider == AssistantProviderType.DEEPSEEK) {
             "【DeepSeek 推理引擎已接管】\n"
         } else if (targetProvider == AssistantProviderType.VOLCENGINE) {

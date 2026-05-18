@@ -65,7 +65,7 @@ class SparkAssistantGateway(
     private val config: SparkAssistantConfig = SparkAssistantConfig.fromBuildConfig(),
     private val client: OkHttpClient = GlobalOkHttpClient.sparkClient,
 ) : HiagentGateway {
-    override suspend fun sendText(message: String, history: List<ChatMessage>): ChatMessage {
+    override suspend fun sendText(message: String, history: List<ChatMessage>, imageUri: String?, imageBase64: String?): ChatMessage {
         val now = System.currentTimeMillis()
         val trimmed = message.trim()
         if (trimmed.isBlank()) {

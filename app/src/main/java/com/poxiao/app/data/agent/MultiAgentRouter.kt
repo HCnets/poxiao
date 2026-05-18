@@ -44,25 +44,37 @@ class MultiAgentRouter(
         // ── v1.10.0: 场景感知自动注入 System Prompt (图表/动作) ──
         var augmentedMessages = messages
 
+        val systemPrompts = mutableListOf<String>()
+
         // 注入长时记忆 (Core Memory)
         if (coreMemories.isNotEmpty()) {
             val memoryPrompt = "【核心记忆区】请记住以下关于用户的关键信息，并在对话中体现：\n" + coreMemories.joinToString("") { "- $it\n" }
-            augmentedMessages = injectSystemPrompt(augmentedMessages, memoryPrompt)
+            systemPrompts.add(memoryPrompt)
         }
 
         if (shouldInjectChartPrompt(userMessage)) {
-            augmentedMessages = injectSystemPrompt(augmentedMessages, CHART_SYSTEM_PROMPT)
-        } else if (shouldInjectActionPrompt(userMessage)) {
-            augmentedMessages = injectSystemPrompt(augmentedMessages, ACTION_SYSTEM_PROMPT)
-        } else if (shouldInjectMemoryPrompt(userMessage)) {
-            augmentedMessages = injectSystemPrompt(augmentedMessages, MEMORY_SYSTEM_PROMPT)
+            systemPrompts.add(CHART_SYSTEM_PROMPT)
+        }
+        if (shouldInjectActionPrompt(userMessage)) {
+            systemPrompts.add(ACTION_SYSTEM_PROMPT)
+        }
+        if (shouldInjectMemoryPrompt(userMessage)) {
+            systemPrompts.add(MEMORY_SYSTEM_PROMPT)
+        }
+
+        if (systemPrompts.isNotEmpty()) {
+            val combinedPrompt = systemPrompts.joinToString("\n\n")
+            augmentedMessages = injectSystemPrompt(augmentedMessages, combinedPrompt)
         }
 
         val result = try {
-            when (target) {
+            // 如果请求中包含图片，强制走 DeepSeek (多模态) 直连绕过学校网关
+            val isMultimodalRequest = messages.any { it.imageUri != null || it.imageBase64 != null }
+            val finalTarget = if (isMultimodalRequest) AssistantProviderType.DEEPSEEK else target
+            
+            when (finalTarget) {
                 AssistantProviderType.DEEPSEEK -> {
                     // 如果底层的客户端支持 onReasoningChunk，需要做向下兼容或者类型判断
-                    // 但由于 AgentClient 接口目前只有 onChunk，我们修改 AgentClient
                     if (deepSeekClient is DeepSeekAgentClient) {
                         deepSeekClient.chatWithReasoning(augmentedMessages, onChunk, onReasoningChunk)
                     } else {
@@ -80,67 +92,10 @@ class MultiAgentRouter(
         }
 
         return RouteResult(
-            provider = target,
+            provider = if (messages.any { it.imageBase64 != null }) AssistantProviderType.DEEPSEEK else target,
             content = result.getOrNull().orEmpty(),
             error = result.exceptionOrNull()?.let { "${it.javaClass.simpleName}: ${it.message}" },
         )
-    }
-
-    /**
-     * 基于规则与正则模糊匹配的意图分类器。
-     *
-     * @param prompt 用户输入的原始文本
-     * @return 应该处理该请求的模型提供商类型
-     */
-    fun classify(prompt: String): AssistantProviderType {
-        val normalized = prompt.lowercase().trim()
-        if (normalized.isBlank()) return AssistantProviderType.SPARK
-
-        // ── 1. 显式指令强路由 (Explicit Override) ──
-        // 允许用户通过特殊前缀直接强制唤起指定的智能体
-        if (normalized.startsWith("/v") || normalized.startsWith("@火山") || normalized.startsWith("@教务")) {
-            return AssistantProviderType.VOLCENGINE
-        }
-        if (normalized.startsWith("/d") || normalized.startsWith("@ds") || normalized.startsWith("@深度")) {
-            return AssistantProviderType.DEEPSEEK
-        }
-        if (normalized.startsWith("/s") || normalized.startsWith("@星火") || normalized.startsWith("@闲聊")) {
-            return AssistantProviderType.SPARK
-        }
-
-        // ── 2. 模糊正则匹配 (Fuzzy Regex Matching) ──
-        // 包含常见的错别字、同音词以及核心语义簇，解决模糊输入无法匹配的问题
-        val volcengineRegex = Regex("保研|报验|保延|包严|综测|总测|综合测评|加分|加芬|选课|选客|排雷|避坑|大纲|学分|政策|手册|教务|怎么选|给分|老师评价|请假|学工|指南|经验")
-        val deepSeekRegex = Regex("高数|高等数学|微积分|线代|代数|概率论|推导|证明|求解|方程|定理|极限|导数|积分|矩阵|特征值|微分|代码|编程|算法|debug|调试|数据结构|leetcode|编译|报错|python|java|kotlin|c\\+\\+|函数|分析|推理|原理|深度|逻辑|归纳")
-        val sparkRegex = Regex("课表|课程|上课|教室|闲聊|聊天|你好|天气|吃饭|食堂|待办|任务|番茄|专注|复习|考试|成绩|图书馆|地图|导航")
-
-        // 优先匹配 火山 关键词（教务伴读优先级最高）
-        if (volcengineRegex.containsMatchIn(normalized)) {
-            return AssistantProviderType.VOLCENGINE
-        }
-
-        // 其次匹配 DeepSeek 关键词（复杂推理优先级较高）
-        if (deepSeekRegex.containsMatchIn(normalized)) {
-            return AssistantProviderType.DEEPSEEK
-        }
-
-        // 其次匹配星火关键词
-        if (sparkRegex.containsMatchIn(normalized)) {
-            return AssistantProviderType.SPARK
-        }
-
-        // ── 3. 兜底策略 ──
-        // 短问题（≤6 字）通常为闲聊，路由至星火
-        if (normalized.length <= 6) {
-            return AssistantProviderType.SPARK
-        }
-
-        // 长问题（>30 字）倾向于 DeepSeek（需要深度理解）
-        return if (normalized.length > 30) {
-            AssistantProviderType.DEEPSEEK
-        } else {
-            AssistantProviderType.SPARK
-        }
     }
 
     /**
@@ -154,84 +109,154 @@ class MultiAgentRouter(
 
     // ──── v1.10.0: 图表与动作 System Prompt 注入逻辑 ────
 
-    /**
-     * 图表输出引导 System Prompt。
-     *
-     * 引导大模型在学情诊断、能力分布等场景下输出可视化雷达图数据。
-     * 格式：```chart:radar\n{"维度1": 值, "维度2": 值}\n```
-     */
+    // 在类外部或伴生对象内统一定义 System Prompts，确保所有模型（包括星火、DeepSeek）
+    // 在路由时都能被正确注入相同的 Action 和 Chart 规约，解决端侧渲染失效的问题。
     companion object {
+
+
         val CHART_SYSTEM_PROMPT = """
-【严重警告：格式控制】
-你是一个学习诊断助手。当用户询问学习状态、能力分布、成绩分析、掌握程度等问题时，你可以输出一个雷达图（Radar Chart）来可视化数据。
-
-雷达图输出格式必须**严格遵循**以下结构，绝对不允许有任何偏差，绝对不允许在内部再嵌套 ```json 标签：
-```chart:radar
-{"维度1": 0.8, "维度2": 0.5, "维度3": 0.9}
-```
-
-要求：
-1. 第一行必须完全是 ````chart:radar````，不能有空格或换行。
-2. 第二行必须是一个纯净的 JSON 对象，键为维度名称（如"数学"），值为 0.0 到 1.0 之间的浮点数。
-3. 结尾必须是 ````。
-4. 绝对不允许输出 null 或空 JSON！如果缺乏数据，请给出一个合理的默认推测值（如 0.6）。
-
-正确示例：
-```chart:radar
-{"高等数学": 0.85, "程序设计": 0.91, "大学物理": 0.58}
-```
+            【极客实验室：图表渲染指令】
+            当用户要求你分析成绩、或者学情能力分布时，
+            你除了正常文字分析外，必须在回复最末尾输出以下雷达图 JSON 指令：
+            ```chart:radar
+            {"代码能力": 0.8, "数学": 0.5, "活跃度": 0.9}
+            ```
+            (数值必须在 0.0 到 1.0 之间)
         """.trimIndent()
 
         val ACTION_SYSTEM_PROMPT = """
-【严重警告：动作格式控制】
-你是一个高效的个人管家。当用户要求你创建任务、安排番茄钟、导航等时，你必须输出操作指令 (Action)，前端会自动渲染为可交互的 UI。
+            【极客实验室：端侧动作触发指令】
+            为了与手机端原生 UI 产生联动，你在特定情境下必须在回答的最末尾输出特定的动作指令。
+            【极其重要的格式警告】：所有的 action 代码块必须以 ````action:动作名` 开头，以 ````` 结尾。内部必须是合法的 JSON。绝对不允许在 action 外面再嵌套一层 ```json 标签！
 
-你必须**严格使用**以下格式，绝对不允许在内部嵌套 ```json 标签：
+            1. 时空记忆沙盒 (Long-term Memory)
+            触发条件：当用户提到需要长期记住的重要事实。
+            ```action:remember
+            {"fact": "提取的重要记忆内容"}
+            ```
 
-1. 新建待办：
-```action:create_todo
-{"title": "任务名称", "priority": "High"}
-```
+            2. 动态日程与番茄钟干预
+            触发条件：当用户决定去复习，或者需要专注时。
+            ```action:create_todo
+            {"title": "你要创建的任务名", "priority": "High"}
+            ```
+            或
+            ```action:start_focus
+            {"duration": 25, "task": "专注任务名"}
+            ```
 
-2. 开始专注 (番茄钟)：
-```action:start_focus
-{"title": "专注任务名称", "minutes": 25}
-```
-
-3. 导航：
-```action:map_navigation
-{"building": "教学楼名称", "poi": "教室号"}
-```
-
-要求：
-1. 首行必须是 ````action:xxx```` (如 ````action:create_todo````)。
-2. 第二行必须是合法的纯净 JSON。
-3. 末行必须是 ````。
+            3. 一键生成生产力交付
+            触发条件：用户没时间，要求写报告/PPT。
+            ```action:generate_document
+            {"title": "文档标题", "type": "Word/PPT"}
+            ```
         """.trimIndent()
 
         val MEMORY_SYSTEM_PROMPT = """
-你现在具备了【长期记忆】的能力。如果用户在对话中提到了个人的关键信息（例如他的身份、专业、习惯、目标、偏好等），你可以使用以下 Action 将其永久记录下来。下次对话时，这些记忆会自动注入。
-
-如果需要记住某个事实，请严格输出以下格式：
-```action:remember
-{"fact": "用户的专业是计算机科学"}
-```
-如果是让遗忘某个事实：
-```action:forget
-{"fact": "用户的专业是计算机科学"}
-```
-
-注意：只有当用户明确告诉你或者你认为这个信息对未来的对话非常有价值时，才使用这个 Action。
+            【极客实验室：记忆触发】
+            如果你认为用户提供的信息值得被长久记住，请使用 ```action:remember {"fact": "..."}```
         """.trimIndent()
+        private fun shouldInjectChartPrompt(input: String): Boolean {
+            return listOf("成绩", "雷达图", "分析", "能力", "水平").any { input.contains(it) }
+        }
+
+        private fun shouldInjectActionPrompt(input: String): Boolean {
+            return listOf("任务", "待办", "番茄", "专注", "复习", "ppt", "报告", "写", "安排").any { input.contains(it) }
+        }
+
+        private fun shouldInjectMemoryPrompt(input: String): Boolean {
+            return listOf("记住", "偏好", "讨厌", "喜欢", "习惯").any { input.contains(it) }
+        }
+        /**
+         * 剥离强制路由前缀，防止大模型产生“我是火山”、“给我找火山的书”的幻觉
+         */
+        fun stripRoutingPrefix(prompt: String): String {
+            val normalized = prompt.trim()
+            val lower = normalized.lowercase()
+            
+            // 匹配已知的所有前缀，找到最长匹配的一个并剔除
+            val prefixes = listOf(
+                "/v", "@火山", "@教务",
+                "/d", "@ds", "@深度",
+                "/s", "@星火", "@闲聊"
+            )
+            
+            for (prefix in prefixes) {
+                if (lower.startsWith(prefix)) {
+                    // 剔除前缀，并去除紧跟的空格
+                    return normalized.substring(prefix.length).trimStart()
+                }
+            }
+            
+            return normalized
+        }
+
+        /**
+         * 基于规则与正则模糊匹配的意图分类器。
+         *
+         * @param prompt 用户输入的原始文本
+         * @return 应该处理该请求的模型提供商类型
+         */
+        fun classify(prompt: String): AssistantProviderType {
+            val normalized = prompt.lowercase().trim()
+            if (normalized.isBlank()) return AssistantProviderType.SPARK
+
+            // ── 1. 显式指令强路由 (Explicit Override) ──
+            // 允许用户通过特殊前缀直接强制唤起指定的智能体
+            if (normalized.startsWith("/v") || normalized.startsWith("@火山") || normalized.startsWith("@教务")) {
+                return AssistantProviderType.VOLCENGINE
+            }
+            if (normalized.startsWith("/d") || normalized.startsWith("@ds") || normalized.startsWith("@深度")) {
+                return AssistantProviderType.DEEPSEEK
+            }
+            if (normalized.startsWith("/s") || normalized.startsWith("@星火") || normalized.startsWith("@闲聊")) {
+                return AssistantProviderType.SPARK
+            }
+
+            // ── 2. 模糊正则匹配 (Fuzzy Regex Matching) ──
+            // 包含常见的错别字、同音词以及核心语义簇，解决模糊输入无法匹配的问题
+            val volcengineRegex = Regex("保研|报验|保延|包严|综测|总测|综合测评|加分|加芬|选课|选客|排雷|避坑|大纲|学分|政策|手册|教务|怎么选|给分|老师评价|请假|学工|指南|经验")
+            val deepSeekRegex = Regex("高数|高等数学|微积分|线代|代数|概率论|推导|证明|求解|方程|定理|极限|导数|积分|矩阵|特征值|微分|代码|编程|算法|debug|调试|数据结构|leetcode|编译|报错|python|java|kotlin|c\\+\\+|函数|分析|推理|原理|深度|逻辑|归纳")
+            val sparkRegex = Regex("课表|课程|上课|教室|闲聊|聊天|你好|天气|吃饭|食堂|待办|任务|番茄|专注|复习|考试|成绩|图书馆|地图|导航")
+
+            // 优先匹配 火山 关键词（教务伴读优先级最高）
+            if (volcengineRegex.containsMatchIn(normalized)) {
+                return AssistantProviderType.VOLCENGINE
+            }
+
+            // 其次匹配 DeepSeek 关键词（复杂推理优先级较高）
+            if (deepSeekRegex.containsMatchIn(normalized)) {
+                return AssistantProviderType.DEEPSEEK
+            }
+
+            // 其次匹配星火关键词
+            if (sparkRegex.containsMatchIn(normalized)) {
+                return AssistantProviderType.SPARK
+            }
+
+            // ── 3. 兜底策略 ──
+            // 短问题（≤6 字）通常为闲聊，路由至星火
+            if (normalized.length <= 6) {
+                return AssistantProviderType.SPARK
+            }
+
+            // 长问题（>30 字）倾向于 DeepSeek（需要深度理解）
+            return if (normalized.length > 30) {
+                AssistantProviderType.DEEPSEEK
+            } else {
+                AssistantProviderType.SPARK
+            }
+        }
+
 
         /** 触发长时记忆注入的关键词集合 */
-        private val MEMORY_TRIGGER_KEYWORDS = listOf(
+        val MEMORY_TRIGGER_KEYWORDS = listOf(
             "记住", "我是", "我喜欢", "我的", "以后",
             "偏好", "习惯", "别忘了", "我是谁", "记录"
         )
 
         /** 触发图表注入的关键词集合 */
-        private val CHART_TRIGGER_KEYWORDS = listOf(
+        val CHART_TRIGGER_KEYWORDS = listOf(
             "学情", "能力", "分布", "掌握", "雷达",
             "成绩分布", "各科", "学科分析", "学习报告",
             "强项", "弱项", "短板", "擅长", "不擅长",
@@ -239,7 +264,7 @@ class MultiAgentRouter(
         )
 
         /** 触发动作指令的关键词集合 */
-        private val ACTION_TRIGGER_KEYWORDS = listOf(
+        val ACTION_TRIGGER_KEYWORDS = listOf(
             "新建", "添加", "创建", "安排", "计划",
             "待办", "任务", "番茄", "专注", "自习",
             "提醒", "记一下"

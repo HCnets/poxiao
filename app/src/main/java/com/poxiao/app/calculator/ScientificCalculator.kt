@@ -133,7 +133,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextRange
@@ -144,8 +143,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnitType
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
@@ -153,7 +150,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.activity.compose.BackHandler
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.poxiao.app.ui.LiquidGlassCard
 import com.poxiao.app.ui.LiquidGlassSurface
@@ -162,11 +158,7 @@ import com.poxiao.app.ui.LiquidGlassStylePreset
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DecimalFormat
@@ -472,7 +464,7 @@ fun ScientificCalculatorScreen(
             routeState is CalculatorRoute.App && routeState.app == CalculatorApp.Statistics -> Color(0xFF9B59B6) // 统计-紫色
             computeExpression.contains("diff(") || computeExpression.contains("int(") || computeExpression.contains("solve(") -> Color(0xFFE74C3C) // CAS-红色
             computeExpression.contains("m") || computeExpression.contains("kg") || computeExpression.contains("s") -> Color(0xFF2ECC71) // 单位-绿色
-            else -> if (isDarkMode) Color(0xFF66FFB2) else ForestGreen // 常规
+            else -> if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen // 常规
         },
         animationSpec = tween(600),
         label = "ModeColor"
@@ -506,7 +498,7 @@ fun ScientificCalculatorScreen(
                                 subtitle = routeSubtitle,
                                 icon = routeIcon,
                                 actionText = if (showDirectory || currentRoute != CalculatorRoute.App(CalculatorApp.Compute)) "计算器" else "返回",
-                                actionColor = if (showDirectory) Color(0xFF5C8FB8) else ForestGreen,
+                                actionColor = if (showDirectory) Color(0xFF5C8FB8) else com.poxiao.app.ui.theme.ForestGreen,
                                 onAction = {
                                     if (showDirectory || currentRoute != CalculatorRoute.App(CalculatorApp.Compute)) {
                                         backToCalculator()
@@ -1163,7 +1155,7 @@ private fun CalculatorWorkspaceHeader(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (isDarkMode) CloudWhite else PineInk,
+                        color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                     )
                     // 动态获取准确的副标题描述，防止文字显示不全或解释不全面
                     val detailedSubtitle = when (title) {
@@ -1185,7 +1177,7 @@ private fun CalculatorWorkspaceHeader(
                     Text(
                         text = detailedSubtitle,
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else ForestDeep.copy(alpha = 0.74f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.74f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -1210,7 +1202,7 @@ private fun CalculatorWorkspaceHeader(
                         Icon(
                             imageVector = if (isDarkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                             contentDescription = "切换主题",
-                            tint = if (isDarkMode) CloudWhite else PineInk,
+                            tint = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                             modifier = Modifier.width(20.dp).height(20.dp),
                         )
                     }
@@ -1230,7 +1222,7 @@ private fun CalculatorWorkspaceHeader(
                         Icon(
                             imageVector = Icons.Outlined.MoreHoriz,
                             contentDescription = "更多",
-                            tint = if (directoryOpen) palette.primary else PineInk,
+                            tint = if (directoryOpen) palette.primary else com.poxiao.app.ui.theme.PineInk,
                             modifier = Modifier.width(20.dp).height(20.dp),
                         )
                     }
@@ -1317,7 +1309,7 @@ private fun CalculatorDirectorySection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = if (isDarkMode) CloudWhite else PineInk)
+                Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                 Surface(
                     shape = CircleShape, 
                     color = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.18f)
@@ -1326,7 +1318,7 @@ private fun CalculatorDirectorySection(
                         text = "${items.size} 项",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else ForestDeep.copy(alpha = 0.72f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.72f),
                     )
                 }
             }
@@ -1387,8 +1379,8 @@ private fun CalculatorDirectoryRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(item.title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
-            Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = if (isDarkMode) CloudWhite.copy(alpha = 0.5f) else ForestDeep.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(item.title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
+            Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = if (isDarkMode) CloudWhite.copy(alpha = 0.5f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.5f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -1410,7 +1402,7 @@ private fun CalculatorDirectoryRow(
 
                 }
             }
-            Text("›", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.54f) else ForestDeep.copy(alpha = 0.54f))
+            Text("›", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.54f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.54f))
         }
     }
 }
@@ -1543,7 +1535,7 @@ private fun RenderMathNode(
                     Text(
                         "√", 
                         fontSize = fontSize * 1.2f, 
-                        color = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
+                        color = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
                         fontWeight = FontWeight.Light
                     )
                 }
@@ -1553,7 +1545,7 @@ private fun RenderMathNode(
                         .drawBehind {
                             val strokeWidth = 1.5.dp.toPx()
                             drawLine(
-                                color = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
+                                color = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
                                 start = androidx.compose.ui.geometry.Offset(0f, 0f),
                                 end = androidx.compose.ui.geometry.Offset(size.width, 0f),
                                 strokeWidth = strokeWidth
@@ -1601,7 +1593,7 @@ private fun CursorBar(fontSize: androidx.compose.ui.unit.TextUnit, alpha: Float,
         modifier = Modifier
             .width(2.5.dp)
             .height(with(LocalDensity.current) { fontSize.toDp() * 1.2f })
-            .background((if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = alpha), RoundedCornerShape(1.dp))
+            .background((if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = alpha), RoundedCornerShape(1.dp))
     )
 }
 
@@ -1612,19 +1604,19 @@ private val CAS_KEYWORDS = setOf("diff", "int", "solve", "simplify")
 // getMathCharColor has been replaced by getSyntaxColor
 
 private fun getSyntaxColor(token: String, isDarkMode: Boolean): Color {
-    if (token.isEmpty()) return if (isDarkMode) CloudWhite else PineInk
+    if (token.isEmpty()) return if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk
     val char = token[0]
-    if (char in listOf('+', '-', '*', '/', '×', '÷', '=', '%', '!', '√', '^')) return if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+    if (char in listOf('+', '-', '*', '/', '×', '÷', '=', '%', '!', '√', '^')) return if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
     if (token == "x" || token == "y") return if (isDarkMode) Color(0xFFFFB266) else Color(0xFFD35400)
-    if (char == '(' || char == ')') return (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.7f)
-    if (char == ',') return (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.5f)
+    if (char == '(' || char == ')') return (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.7f)
+    if (char == ',') return (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.5f)
     
     return when {
         token in CAS_KEYWORDS -> if (isDarkMode) Color(0xFFE74C3C) else Color(0xFFC0392B) // CAS keywords - 红色
         token in PHYSICAL_UNITS -> if (isDarkMode) Color(0xFF2ECC71) else Color(0xFF27AE60) // Units - 绿色
         token in MATH_FUNCTIONS -> if (isDarkMode) Color(0xFF9B59B6) else Color(0xFF8E44AD) // Functions - 紫色
         token.firstOrNull()?.isUpperCase() == true -> if (isDarkMode) Color(0xFF3498DB) else Color(0xFF2980B9) // Constants (e, pi, NA) - 蓝色
-        else -> if (isDarkMode) CloudWhite else PineInk
+        else -> if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk
     }
 }
 
@@ -1901,11 +1893,11 @@ private fun CalculatorDetailHeader(
                             text = tileSection(title),
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isDarkMode) CloudWhite.copy(alpha = 0.76f) else ForestDeep.copy(alpha = 0.76f),
+                            color = if (isDarkMode) CloudWhite.copy(alpha = 0.76f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.76f),
                         )
                     }
-                    Text(title, style = MaterialTheme.typography.headlineSmall, color = if (isDarkMode) CloudWhite else PineInk)
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else ForestDeep.copy(alpha = 0.72f))
+                    Text(title, style = MaterialTheme.typography.headlineSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.72f))
                 }
             }
             Button(
@@ -1982,10 +1974,10 @@ private fun CalculatorCard(
                         text = tileSection(title),
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else ForestDeep.copy(alpha = 0.74f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.74f),
                     )
                 }
-                Text(title, style = MaterialTheme.typography.headlineSmall, color = if (isDarkMode) CloudWhite else PineInk)
+                Text(title, style = MaterialTheme.typography.headlineSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -2013,13 +2005,13 @@ private fun ResultBlock(text: String) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("结果", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.62f) else ForestDeep.copy(alpha = 0.62f))
+                Text("结果", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.62f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.62f))
                 Surface(shape = CalculatorChipShape, color = Color.White.copy(alpha = 0.14f)) {
                     Text(
                         text = if (lines.size > 1) "${lines.size} 行" else "输出",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else ForestDeep.copy(alpha = 0.72f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.72f),
                     )
                 }
             }
@@ -2038,7 +2030,7 @@ private fun ResultBlock(text: String) {
                 Text(
                     text = animatedText,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (isDarkMode) CloudWhite else PineInk,
+                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                 )
             }
         }
@@ -2063,7 +2055,7 @@ private fun StatusTag(text: String, subtle: Boolean = false) {
             text = text,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelLarge,
-            color = if (subtle) PineInk else CloudWhite,
+            color = if (subtle) com.poxiao.app.ui.theme.PineInk else CloudWhite,
         )
     }
 }
@@ -2082,11 +2074,11 @@ private fun SectionLead(
         borderColor = Color.White.copy(alpha = 0.32f),
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text("提示", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text("提示", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Spacer(modifier = Modifier.height(4.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
             Spacer(modifier = Modifier.height(6.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else ForestDeep.copy(alpha = 0.74f))
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.74f))
         }
     }
 }
@@ -2337,7 +2329,7 @@ private fun HistoryItem(expr: String, res: String, onClick: () -> Unit, onCopy: 
                 horizontalAlignment = Alignment.End
             ) {
                 Text(
-                    text = formatMathExpression(expr, if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f)), 
+                    text = formatMathExpression(expr, if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f)), 
                     style = MaterialTheme.typography.bodyMedium
                 )
                 
@@ -2351,14 +2343,14 @@ private fun HistoryItem(expr: String, res: String, onClick: () -> Unit, onCopy: 
                     } else res
                 }.getOrElse { res }
                 
-                Text(formattedRes, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.8f) else PineInk, fontWeight = FontWeight.Bold)
+                Text(formattedRes, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.8f) else com.poxiao.app.ui.theme.PineInk, fontWeight = FontWeight.Bold)
                 
                 if (fraction != null && fraction != formattedRes) {
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "= $fraction",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.5f) else ForestDeep.copy(alpha = 0.5f)
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.5f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -2379,11 +2371,11 @@ private fun MatrixSectionHeader(
         borderColor = Color.White.copy(alpha = 0.32f),
     ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text("矩阵结构", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text("矩阵结构", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Spacer(modifier = Modifier.height(4.dp))
-            Text(section, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+            Text(section, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else ForestDeep.copy(alpha = 0.74f))
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.74f))
         }
     }
 }
@@ -2420,7 +2412,7 @@ private fun CalculatorGlassPanel(
 @Composable
 private fun CalculatorSectionTitle(title: String) {
     val isDarkMode = LocalLiquidGlassStylePreset.current == LiquidGlassStylePreset.Hyper
-    Text(title, style = MaterialTheme.typography.headlineSmall, color = if (isDarkMode) CloudWhite else PineInk)
+    Text(title, style = MaterialTheme.typography.headlineSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
 }
 
 @Composable
@@ -2430,7 +2422,7 @@ private fun CalculatorInlineSectionHeader(title: String) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = PineInk)
+        Text(title, style = MaterialTheme.typography.titleMedium, color = com.poxiao.app.ui.theme.PineInk)
         LiquidGlassSurface(
             modifier = Modifier,
             cornerRadius = 18.dp,
@@ -2441,7 +2433,7 @@ private fun CalculatorInlineSectionHeader(title: String) {
                 text = "分组",
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                 style = MaterialTheme.typography.labelMedium,
-                color = ForestDeep.copy(alpha = 0.68f),
+                color = com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.68f),
             )
         }
     }
@@ -2467,12 +2459,12 @@ private fun CalculatorInsetPanel(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             content = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                    Text(title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                     if (!subtitle.isNullOrBlank()) {
                         Text(
                             subtitle,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (isDarkMode) CloudWhite.copy(alpha = 0.7f) else ForestDeep.copy(alpha = 0.7f),
+                            color = if (isDarkMode) CloudWhite.copy(alpha = 0.7f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.7f),
                         )
                     }
                 }
@@ -2526,8 +2518,8 @@ private fun CalculatorMetricTile(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.62f) else ForestDeep.copy(alpha = 0.62f))
-            Text(value, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.62f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.62f))
+            Text(value, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
         }
     }
 }
@@ -2566,7 +2558,7 @@ private fun FormulaEditor(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(label, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                Text(label, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                 Surface(
                     shape = CalculatorChipShape, 
                     color = if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.18f)
@@ -2575,7 +2567,7 @@ private fun FormulaEditor(
                         text = "公式输入",
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                         style = MaterialTheme.typography.labelMedium,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else ForestDeep.copy(alpha = 0.74f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.74f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.74f),
                     )
                 }
             }
@@ -2590,10 +2582,10 @@ private fun FormulaEditor(
                 modifier = Modifier.fillMaxWidth(),
                 shape = CalculatorInnerShape,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                    focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                    unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-                    cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+                    focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                    focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                    unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+                    cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
                 )
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -2618,7 +2610,7 @@ private fun FormulaEditor(
                     Text(
                         text = if (editorValue.text.isBlank()) "原式：等待输入" else "原式：${editorValue.text}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.68f) else ForestDeep.copy(alpha = 0.68f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.68f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.68f),
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     StructuredFormulaPreview(
@@ -2677,7 +2669,7 @@ private fun FormulaEditor(
                     Text(
                         text = "结构 ${activeIndex + 1}/${structures.size}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else ForestDeep.copy(alpha = 0.72f),
+                        color = if (isDarkMode) CloudWhite.copy(alpha = 0.72f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.72f),
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -2761,7 +2753,7 @@ private fun FormulaEditor(
                             text = token,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (isDarkMode) CloudWhite else PineInk,
+                            color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                         )
                     }
                 }
@@ -2785,7 +2777,7 @@ private fun InlineStructureEditor(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 20.dp,
         tint = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.08f) else Color(0x2234976B),
-        borderColor = (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.38f),
+        borderColor = (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.38f),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
@@ -2795,7 +2787,7 @@ private fun InlineStructureEditor(
                     else -> "当前结构：根式"
                 },
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isDarkMode) Color(0xFF66FFB2) else (if (isDarkMode) CloudWhite else PineInk),
+                color = if (isDarkMode) Color(0xFF66FFB2) else (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk),
             )
             Spacer(modifier = Modifier.height(8.dp))
             when (structure.mode) {
@@ -2815,7 +2807,7 @@ private fun InlineStructureEditor(
             Text(
                 text = "即时预览：${prettyFormatExpression(buildStructuredFormula(structure.mode, slotA, slotB))}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isDarkMode) CloudWhite.copy(alpha = 0.76f) else ForestDeep.copy(alpha = 0.76f),
+                color = if (isDarkMode) CloudWhite.copy(alpha = 0.76f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.76f),
             )
             Spacer(modifier = Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2844,10 +2836,10 @@ private fun SlotFormulaInput(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-            focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-            unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-            cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+            focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+            focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+            unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+            cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
         )
     )
     Spacer(modifier = Modifier.height(6.dp))
@@ -2873,7 +2865,7 @@ private fun SlotFormulaInput(
                 text = tree,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (isDarkMode) CloudWhite.copy(alpha = 0.78f) else ForestDeep.copy(alpha = 0.78f),
+                color = if (isDarkMode) CloudWhite.copy(alpha = 0.78f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.78f),
             )
         }
     }
@@ -2917,7 +2909,7 @@ private fun StructuredInsertPanel(
                     else -> "结构输入：根式"
                 },
                 style = MaterialTheme.typography.titleMedium,
-                color = if (isDarkMode) Color(0xFF66FFB2) else (if (isDarkMode) CloudWhite else PineInk),
+                color = if (isDarkMode) Color(0xFF66FFB2) else (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk),
             )
             Spacer(modifier = Modifier.height(8.dp))
             when (mode) {
@@ -2937,7 +2929,7 @@ private fun StructuredInsertPanel(
             Text(
                 text = "预览：${prettyFormatExpression(buildStructuredFormula(mode, slotA, slotB))}",
                 style = MaterialTheme.typography.bodyMedium,
-                color = if (isDarkMode) CloudWhite.copy(alpha = 0.76f) else ForestDeep.copy(alpha = 0.76f),
+                color = if (isDarkMode) CloudWhite.copy(alpha = 0.76f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.76f),
             )
             Spacer(modifier = Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2958,7 +2950,7 @@ private fun NaturalMatrixGrid(
     onFocusChange: (FocusTarget) -> Unit
 ) {
     val isDarkMode = LocalLiquidGlassStylePreset.current == LiquidGlassStylePreset.Hyper
-    val bracketColor = if (isDarkMode) CloudWhite.copy(alpha = 0.3f) else PineInk.copy(alpha = 0.2f)
+    val bracketColor = if (isDarkMode) CloudWhite.copy(alpha = 0.3f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.2f)
     val totalRows = if (gridRows == -1) gridCols else gridRows
     val totalCols = gridCols
     
@@ -2995,7 +2987,7 @@ private fun NaturalMatrixGrid(
                             modifier = Modifier
                                 .size(if (totalRows == 3 && totalCols == 3) 70.dp else 90.dp)
                                 .background(
-                                    if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.15f) else ForestGreen.copy(alpha = 0.1f))
+                                    if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.15f) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.1f))
                                     else Color.Transparent,
                                     RoundedCornerShape(12.dp)
                                 )
@@ -3016,14 +3008,14 @@ private fun NaturalMatrixGrid(
                                 Text(
                                     "0",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.2f)
+                                    color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.2f)
                                 )
                             } else {
                                 NaturalMathRenderer(
                                     expression = value,
                                     cursorIndex = -1, // 矩阵网格内暂时不显示物理光标以保持简洁
                                     fontSize = 16.sp,
-                                    color = if (isDarkMode) CloudWhite else PineInk,
+                                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                                     isDarkMode = isDarkMode
                                 )
                             }
@@ -3060,7 +3052,7 @@ private fun StructuredFormulaPreview(
         Text(
             text = "排版预览：等待输入",
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else PineInk.copy(alpha = 0.6f),
+            color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f),
         )
         return
     }
@@ -3069,7 +3061,7 @@ private fun StructuredFormulaPreview(
     Text(
         text = "排版预览",
         style = MaterialTheme.typography.bodyMedium,
-        color = if (isDarkMode) CloudWhite else PineInk,
+        color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
     )
     Spacer(modifier = Modifier.height(4.dp))
     Surface(
@@ -3082,7 +3074,7 @@ private fun StructuredFormulaPreview(
                 Text(
                     text = line,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkMode) CloudWhite else PineInk,
+                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                 )
                 if (index != lines.lastIndex) Spacer(modifier = Modifier.height(2.dp))
             }
@@ -3148,8 +3140,8 @@ private fun FractionTemplateCard(
     val animatedOffset by androidx.compose.animation.core.animateFloatAsState(targetValue = dragX, label = "fraction-drag")
     val glowColor by animateColorAsState(
         targetValue = when {
-            dragX > 24f -> ForestGreen.copy(alpha = 0.28f)
-            dragX < -24f -> Ginkgo.copy(alpha = 0.24f)
+            dragX > 24f -> com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.28f)
+            dragX < -24f -> com.poxiao.app.ui.theme.Ginkgo.copy(alpha = 0.24f)
             active -> Color(0x332F8F63)
             else -> Color.White.copy(alpha = 0.5f)
         },
@@ -3171,22 +3163,22 @@ private fun FractionTemplateCard(
             .offset { IntOffset(animatedOffset.roundToInt(), 0) },
         cornerRadius = 18.dp,
         tint = glowColor,
-        borderColor = if (active) ForestGreen.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.2f),
+        borderColor = if (active) com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.2f),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(title, style = MaterialTheme.typography.bodySmall, color = if (isDarkMode) CloudWhite.copy(alpha = 0.68f) else ForestDeep.copy(alpha = 0.68f))
+            Text(title, style = MaterialTheme.typography.bodySmall, color = if (isDarkMode) CloudWhite.copy(alpha = 0.68f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.68f))
             Spacer(modifier = Modifier.height(6.dp))
-            Text(numerator, style = MaterialTheme.typography.bodyLarge, color = if (isDarkMode) CloudWhite else PineInk, onTextLayout = { numeratorPx = it.size.width })
+            Text(numerator, style = MaterialTheme.typography.bodyLarge, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk, onTextLayout = { numeratorPx = it.size.width })
             Box(
                 modifier = Modifier
                     .width(adaptiveWidth)
                     .height(1.dp)
-                    .background(ForestGreen.copy(alpha = 0.7f)),
+                    .background(com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.7f)),
             )
-            Text(denominator, style = MaterialTheme.typography.bodyLarge, color = if (isDarkMode) CloudWhite else PineInk, onTextLayout = { denominatorPx = it.size.width })
+            Text(denominator, style = MaterialTheme.typography.bodyLarge, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk, onTextLayout = { denominatorPx = it.size.width })
         }
     }
 }
@@ -3205,8 +3197,8 @@ private fun RadicalTemplateCard(
     val animatedOffset by androidx.compose.animation.core.animateFloatAsState(targetValue = dragX, label = "radical-drag")
     val glowColor by animateColorAsState(
         targetValue = when {
-            dragX > 24f -> ForestGreen.copy(alpha = 0.28f)
-            dragX < -24f -> Ginkgo.copy(alpha = 0.24f)
+            dragX > 24f -> com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.28f)
+            dragX < -24f -> com.poxiao.app.ui.theme.Ginkgo.copy(alpha = 0.24f)
             active -> Color(0x332F8F63)
             else -> Color.White.copy(alpha = 0.5f)
         },
@@ -3228,22 +3220,22 @@ private fun RadicalTemplateCard(
             .offset { IntOffset(animatedOffset.roundToInt(), 0) },
         cornerRadius = 18.dp,
         tint = glowColor,
-        borderColor = if (active) ForestGreen.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.2f),
+        borderColor = if (active) com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.2f),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("√", style = MaterialTheme.typography.headlineSmall, color = ForestGreen)
+            Text("√", style = MaterialTheme.typography.headlineSmall, color = com.poxiao.app.ui.theme.ForestGreen)
             Column {
                 Box(
                     modifier = Modifier
                         .width(adaptiveWidth)
                         .height(1.dp)
-                        .background(ForestGreen.copy(alpha = 0.7f)),
+                        .background(com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.7f)),
                 )
-                Text(content, style = MaterialTheme.typography.bodyLarge, color = PineInk, onTextLayout = { contentPx = it.size.width })
+                Text(content, style = MaterialTheme.typography.bodyLarge, color = com.poxiao.app.ui.theme.PineInk, onTextLayout = { contentPx = it.size.width })
             }
         }
     }
@@ -3265,8 +3257,8 @@ private fun PowerTemplateCard(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top,
         ) {
-            Text(text, style = MaterialTheme.typography.bodyLarge, color = if (isDarkMode) CloudWhite else PineInk)
-            Text(power, style = MaterialTheme.typography.bodySmall, color = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen)
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
+            Text(power, style = MaterialTheme.typography.bodySmall, color = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen)
         }
     }
 }
@@ -3298,17 +3290,17 @@ private fun ProCell(
             .height(58.dp)
             .clickable { onClick() },
         cornerRadius = 16.dp,
-        tint = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.12f * focusGlow) else ForestGreen.copy(alpha = 0.08f * focusGlow)) else (if (isDarkMode) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.28f)),
-        borderColor = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.3f + focusGlow * 0.2f) else ForestGreen.copy(alpha = 0.3f + focusGlow * 0.2f)) else (if (isDarkMode) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.2f)),
+        tint = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.12f * focusGlow) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.08f * focusGlow)) else (if (isDarkMode) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.28f)),
+        borderColor = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.3f + focusGlow * 0.2f) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.3f + focusGlow * 0.2f)) else (if (isDarkMode) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.2f)),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = if (isDarkMode) CloudWhite.copy(alpha = 0.5f) else ForestDeep.copy(alpha = 0.5f))
+            Text(label, style = MaterialTheme.typography.labelSmall, color = if (isDarkMode) CloudWhite.copy(alpha = 0.5f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.5f))
             Text(
-                text = formatMathExpression(value, if (isFocused) (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen) else (if (isDarkMode) CloudWhite else PineInk)),
+                text = formatMathExpression(value, if (isFocused) (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen) else (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isFocused) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1,
@@ -3332,23 +3324,23 @@ private fun ProInputField(
             .fillMaxWidth()
             .clickable { onClick() },
         cornerRadius = 20.dp,
-        tint = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.12f) else ForestGreen.copy(alpha = 0.08f)) else (if (isDarkMode) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.24f)),
-        borderColor = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.4f) else ForestGreen.copy(alpha = 0.4f)) else (if (isDarkMode) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.16f)),
+        tint = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.12f) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.08f)) else (if (isDarkMode) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.24f)),
+        borderColor = if (isFocused) (if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.4f) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.4f)) else (if (isDarkMode) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.16f)),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Spacer(modifier = Modifier.height(6.dp))
             if (value.isEmpty()) {
                 Text(
                     text = "点击输入数据...",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = PineInk.copy(alpha = 0.3f),
+                    color = com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             } else {
                 Text(
-                    text = formatMathExpression(value, if (isDarkMode) CloudWhite else PineInk),
+                    text = formatMathExpression(value, if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk),
                     style = MaterialTheme.typography.bodyLarge,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -3388,10 +3380,10 @@ private fun StatisticsModulePro(
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("No.", modifier = Modifier.width(32.dp), style = MaterialTheme.typography.labelSmall, color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.5f), textAlign = TextAlign.Center)
-            Text("X 数据", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.5f), textAlign = TextAlign.Center)
+            Text("No.", modifier = Modifier.width(32.dp), style = MaterialTheme.typography.labelSmall, color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.5f), textAlign = TextAlign.Center)
+            Text("X 数据", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.5f), textAlign = TextAlign.Center)
             if (mode != "单变量") {
-                Text("Y 数据", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.5f), textAlign = TextAlign.Center)
+                Text("Y 数据", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.5f), textAlign = TextAlign.Center)
             }
         }
 
@@ -3403,7 +3395,7 @@ private fun StatisticsModulePro(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("${r + 1}", modifier = Modifier.width(32.dp), style = MaterialTheme.typography.bodySmall, color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.4f), textAlign = TextAlign.Center)
+                    Text("${r + 1}", modifier = Modifier.width(32.dp), style = MaterialTheme.typography.bodySmall, color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.4f), textAlign = TextAlign.Center)
                     
                     // X 单元格
                     EquationGridCell(
@@ -3496,7 +3488,7 @@ private fun MatrixModulePro(
         Spacer(modifier = Modifier.height(16.dp))
         
         // 矩阵 A 编辑区
-        Text("矩阵 A", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else PineInk)
+        Text("矩阵 A", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
         Spacer(modifier = Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             repeat(size) { row ->
@@ -3517,7 +3509,7 @@ private fun MatrixModulePro(
         
         if (mode == "乘法") {
             Spacer(modifier = Modifier.height(20.dp))
-            Text("矩阵 B", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else PineInk)
+            Text("矩阵 B", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
             Spacer(modifier = Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 repeat(size) { row ->
@@ -3749,7 +3741,7 @@ private fun EquationModulePro(
         when (mode) {
             "线性方程" -> {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("求解 ax + b = 0", style = MaterialTheme.typography.labelMedium, color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.6f))
+                    Text("求解 ax + b = 0", style = MaterialTheme.typography.labelMedium, color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.6f))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -3761,14 +3753,14 @@ private fun EquationModulePro(
                             isFocused = focusTarget is FocusTarget.EquationGridCell && focusTarget.row == 0 && focusTarget.col == 0,
                             onClick = { onFocusChange(FocusTarget.EquationGridCell(0, 0)) }
                         )
-                        Text(" x + ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                        Text(" x + ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                         EquationGridCell(
                             value = fields.getOrDefault("eq_r0c1", "0"),
                             label = "b",
                             isFocused = focusTarget is FocusTarget.EquationGridCell && focusTarget.row == 0 && focusTarget.col == 1,
                             onClick = { onFocusChange(FocusTarget.EquationGridCell(0, 1)) }
                         )
-                        Text(" = 0", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                        Text(" = 0", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                     }
                 }
                 Spacer(modifier = Modifier.height(16.dp))
@@ -3786,7 +3778,7 @@ private fun EquationModulePro(
             }
             "二元一次" -> {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("a₁x + b₁y = c₁\na₂x + b₂y = c₂", style = MaterialTheme.typography.labelMedium, color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.6f))
+                    Text("a₁x + b₁y = c₁\na₂x + b₂y = c₂", style = MaterialTheme.typography.labelMedium, color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.6f))
                     
                     repeat(2) { r ->
                         Row(
@@ -3800,14 +3792,14 @@ private fun EquationModulePro(
                                 isFocused = focusTarget is FocusTarget.EquationGridCell && focusTarget.row == r && focusTarget.col == 0,
                                 onClick = { onFocusChange(FocusTarget.EquationGridCell(r, 0)) }
                             )
-                            Text(" x + ", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else PineInk)
+                            Text(" x + ", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                             EquationGridCell(
                                 value = fields.getOrDefault("eq_r${r}c1", if(r==0) "0" else "1"),
                                 label = if(r==0) "b1" else "b2",
                                 isFocused = focusTarget is FocusTarget.EquationGridCell && focusTarget.row == r && focusTarget.col == 1,
                                 onClick = { onFocusChange(FocusTarget.EquationGridCell(r, 1)) }
                             )
-                            Text(" y = ", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else PineInk)
+                            Text(" y = ", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                             EquationGridCell(
                                 value = fields.getOrDefault("eq_r${r}c2", "0"),
                                 label = if(r==0) "c1" else "c2",
@@ -3857,10 +3849,10 @@ private fun EquationModulePro(
                                 Text(
                                     if (power > 1) "x$power + " else "x + ",
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = if (isDarkMode) CloudWhite else PineInk
+                                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk
                                 )
                             } else {
-                                Text(" = 0", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else PineInk)
+                                Text(" = 0", style = MaterialTheme.typography.titleSmall, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                             }
                         }
                     }
@@ -3901,8 +3893,8 @@ private fun EquationGridCell(
         label = "EqFocusGlow"
     )
 
-    val focusColor = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.15f * focusGlow) else ForestGreen.copy(alpha = 0.1f * focusGlow)
-    val dotColor = if (isDarkMode) CloudWhite.copy(alpha = 0.1f) else PineInk.copy(alpha = 0.1f)
+    val focusColor = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.15f * focusGlow) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.1f * focusGlow)
+    val dotColor = if (isDarkMode) CloudWhite.copy(alpha = 0.1f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.1f)
     
     Box(
         modifier = Modifier
@@ -3914,7 +3906,7 @@ private fun EquationGridCell(
             .drawBehind {
                 if (isFocused) {
                     val borderAlpha = 0.3f + focusGlow * 0.3f
-                    val color = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = borderAlpha) else ForestGreen.copy(alpha = borderAlpha)
+                    val color = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = borderAlpha) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = borderAlpha)
                     drawRoundRect(
                         color = color,
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx()),
@@ -3931,14 +3923,14 @@ private fun EquationGridCell(
             Text(
                 label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.3f)
+                color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.3f)
             )
         } else {
             NaturalMathRenderer(
                 expression = value,
                 cursorIndex = -1,
                 fontSize = 14.sp,
-                color = if (isDarkMode) CloudWhite else PineInk,
+                color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                 isDarkMode = isDarkMode
             )
         }
@@ -3961,14 +3953,14 @@ private fun VectorModulePro(
         Spacer(modifier = Modifier.height(16.dp))
         
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("向量 A", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text("向量 A", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProCell(fields.getOrDefault("v_ax", "1"), "x", focusTarget == FocusTarget.GenericInput("v_ax"), { onFocusChange(FocusTarget.GenericInput("v_ax")) }, Modifier.weight(1f))
                 ProCell(fields.getOrDefault("v_ay", "0"), "y", focusTarget == FocusTarget.GenericInput("v_ay"), { onFocusChange(FocusTarget.GenericInput("v_ay")) }, Modifier.weight(1f))
                 ProCell(fields.getOrDefault("v_az", "0"), "z", focusTarget == FocusTarget.GenericInput("v_az"), { onFocusChange(FocusTarget.GenericInput("v_az")) }, Modifier.weight(1f))
             }
             
-            Text("向量 B", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text("向量 B", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProCell(fields.getOrDefault("v_bx", "0"), "x", focusTarget == FocusTarget.GenericInput("v_bx"), { onFocusChange(FocusTarget.GenericInput("v_bx")) }, Modifier.weight(1f))
                 ProCell(fields.getOrDefault("v_by", "1"), "y", focusTarget == FocusTarget.GenericInput("v_by"), { onFocusChange(FocusTarget.GenericInput("v_by")) }, Modifier.weight(1f))
@@ -4043,7 +4035,7 @@ private fun ComplexModulePro(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text("z${i+1} = ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                    Text("z${i+1} = ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                     
                     if (mode == "代数式") {
                         // a + bi
@@ -4056,14 +4048,14 @@ private fun ComplexModulePro(
                             isFocused = focusTarget is FocusTarget.ComplexGridCell && !focusTarget.isPolar && focusTarget.index == i*2,
                             onClick = { onFocusChange(FocusTarget.ComplexGridCell(i*2, false)) }
                         )
-                        Text(" + ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                        Text(" + ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                         EquationGridCell(
                             value = fields.getOrDefault(imKey, if(i==0) "3" else "-4"),
                             label = "虚部",
                             isFocused = focusTarget is FocusTarget.ComplexGridCell && !focusTarget.isPolar && focusTarget.index == i*2+1,
                             onClick = { onFocusChange(FocusTarget.ComplexGridCell(i*2+1, false)) }
                         )
-                        Text(" i", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                        Text(" i", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                     } else {
                         // r ∠ θ
                         val rKey = "c_p${i*2}"
@@ -4075,14 +4067,14 @@ private fun ComplexModulePro(
                             isFocused = focusTarget is FocusTarget.ComplexGridCell && focusTarget.isPolar && focusTarget.index == i*2,
                             onClick = { onFocusChange(FocusTarget.ComplexGridCell(i*2, true)) }
                         )
-                        Text(" ∠ ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                        Text(" ∠ ", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                         EquationGridCell(
                             value = fields.getOrDefault(tKey, if(i==0) "45" else "30"),
                             label = "辐角",
                             isFocused = focusTarget is FocusTarget.ComplexGridCell && focusTarget.isPolar && focusTarget.index == i*2+1,
                             onClick = { onFocusChange(FocusTarget.ComplexGridCell(i*2+1, true)) }
                         )
-                        Text(" °", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                        Text(" °", style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                     }
                 }
             }
@@ -4136,7 +4128,7 @@ private fun InequalityModulePro(
 
     CalculatorCard("不等式 Pro") {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("求解 ax² + bx + c", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text("求解 ax² + bx + c", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProCell(fields.getOrDefault("ineq_a", "1"), "a", focusTarget == FocusTarget.GenericInput("ineq_a"), { onFocusChange(FocusTarget.GenericInput("ineq_a")) }, Modifier.weight(1f))
                 ProCell(fields.getOrDefault("ineq_b", "-3"), "b", focusTarget == FocusTarget.GenericInput("ineq_b"), { onFocusChange(FocusTarget.GenericInput("ineq_b")) }, Modifier.weight(1f))
@@ -4174,7 +4166,7 @@ private fun RatioModulePro(
         Spacer(modifier = Modifier.height(16.dp))
         
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (mode == "缩放") "a : b × 倍率" else "a / b = c / x", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f))
+            Text(if (mode == "缩放") "a : b × 倍率" else "a / b = c / x", style = MaterialTheme.typography.labelMedium, color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ProCell(fields.getOrDefault("rat_a", "3"), "a", focusTarget == FocusTarget.GenericInput("rat_a"), { onFocusChange(FocusTarget.GenericInput("rat_a")) }, Modifier.weight(1f))
                 ProCell(fields.getOrDefault("rat_b", "5"), "b", focusTarget == FocusTarget.GenericInput("rat_b"), { onFocusChange(FocusTarget.GenericInput("rat_b")) }, Modifier.weight(1f))
@@ -4216,7 +4208,7 @@ private fun MatrixGridEditor(
         borderColor = if (isDarkMode) Color.White.copy(alpha = 0.1f) else Color.White.copy(alpha = 0.22f),
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else PineInk)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
             Spacer(modifier = Modifier.height(10.dp))
             repeat(size) { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -4243,7 +4235,7 @@ private fun MatrixGridEditor(
 private fun CalcButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     val isDarkMode = LocalLiquidGlassStylePreset.current == LiquidGlassStylePreset.Hyper
-    val accent = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+    val accent = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
     LiquidGlassSurface(
         modifier = modifier
             .fillMaxWidth()
@@ -4274,7 +4266,7 @@ private fun CalcButton(text: String, modifier: Modifier = Modifier, onClick: () 
 @Composable
 private fun formatMathExpression(expression: String, baseColor: Color): androidx.compose.ui.text.AnnotatedString {
     val isDarkMode = LocalLiquidGlassStylePreset.current == LiquidGlassStylePreset.Hyper
-    val operatorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+    val operatorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
     val functionColor = if (isDarkMode) Color(0xFFFFB266) else Color(0xFFD35400)
     val bracketColor = baseColor.copy(alpha = 0.4f)
 
@@ -4388,7 +4380,7 @@ private fun GraphSparkline(
         val height = size.height
         
         val colors = listOf(
-            (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.6f), // 曲线1: 绿
+            (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.6f), // 曲线1: 绿
             (if (isDarkMode) Color(0xFFFFB266) else Color(0xFFD35400)).copy(alpha = 0.6f), // 曲线2: 橙
             (if (isDarkMode) Color(0xFF3498DB) else Color(0xFF2980B9)).copy(alpha = 0.6f), // 曲线3: 蓝
             (if (isDarkMode) Color(0xFF9B59B6) else Color(0xFF8E44AD)).copy(alpha = 0.6f)  // 曲线4: 紫
@@ -4509,13 +4501,13 @@ private fun ProCalculatorDisplay(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.12f)
+                    color = (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.12f)
                 ) {
                     Text(
                         text = settings.angleMode.title,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
+                        color = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -4524,7 +4516,7 @@ private fun ProCalculatorDisplay(
                     Text(
                         text = "${value.length} 字符",
                         style = MaterialTheme.typography.labelSmall,
-                        color = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = 0.4f)
+                        color = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = 0.4f)
                     )
                 }
             }
@@ -4608,7 +4600,7 @@ private fun ProCalculatorDisplay(
                     expression = value,
                     cursorIndex = cursorIndex,
                     fontSize = expressionFontSize,
-                    color = if (isDarkMode) CloudWhite else PineInk,
+                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                     isDarkMode = isDarkMode,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -4659,7 +4651,7 @@ private fun ProCalculatorDisplay(
             Text(
                 text = formattedResult,
                 style = MaterialTheme.typography.displayMedium.copy(fontSize = if (isError) MaterialTheme.typography.titleMedium.fontSize else resultFontSize),
-                color = if (isError) Color(0xFFFF5252) else if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
+                color = if (isError) Color(0xFFFF5252) else if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
                 fontWeight = FontWeight.Bold,
                 maxLines = if (isError) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
@@ -4690,12 +4682,12 @@ private fun ProCalculatorDisplay(
                             Text(
                                 text = "HEX: ${longVal.toString(16).uppercase()}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.5f)
+                                color = (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.5f)
                             )
                             Text(
                                 text = "BIN: ${longVal.toString(2)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.5f),
+                                color = (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.5f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.widthIn(max = 120.dp)
@@ -4706,7 +4698,7 @@ private fun ProCalculatorDisplay(
                         Text(
                             text = "= $fraction",
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else ForestDeep.copy(alpha = 0.6f),
+                            color = if (isDarkMode) CloudWhite.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.6f),
                             modifier = Modifier.padding(top = 4.dp)
                         )
                     }
@@ -4779,7 +4771,7 @@ private fun ProKeypad(
                                 text = item,
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (isDarkMode) CloudWhite else PineInk,
+                                color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -4847,7 +4839,7 @@ private fun ProKeypad(
                             text = settings.angleMode.title,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (isDarkMode) CloudWhite else PineInk,
+                            color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -4868,7 +4860,7 @@ private fun ProKeypad(
                                     .clickable(enabled = canUndo) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onUndo() }
                                     .padding(8.dp)
                             ) {
-                                Icon(Icons.Outlined.Undo, null, tint = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = if (canUndo) 1f else 0.3f), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Outlined.Undo, null, tint = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = if (canUndo) 1f else 0.3f), modifier = Modifier.size(20.dp))
                             }
                             Box(modifier = Modifier.width(1.dp).height(16.dp).background(Color.White.copy(alpha = 0.1f)))
                             Box(
@@ -4876,7 +4868,7 @@ private fun ProKeypad(
                                     .clickable(enabled = canRedo) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onRedo() }
                                     .padding(8.dp)
                             ) {
-                                Icon(Icons.Outlined.Redo, null, tint = (if (isDarkMode) CloudWhite else PineInk).copy(alpha = if (canRedo) 1f else 0.3f), modifier = Modifier.size(20.dp))
+                                Icon(Icons.Outlined.Redo, null, tint = (if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk).copy(alpha = if (canRedo) 1f else 0.3f), modifier = Modifier.size(20.dp))
                             }
                         }
                     }
@@ -4896,13 +4888,13 @@ private fun ProKeypad(
                         Box(
                             modifier = Modifier.clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onMoveCursor(-1) }.padding(8.dp)
                         ) {
-                            Icon(Icons.Outlined.ChevronLeft, null, tint = if (isDarkMode) CloudWhite else PineInk, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.ChevronLeft, null, tint = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk, modifier = Modifier.size(20.dp))
                         }
                         Box(modifier = Modifier.width(1.dp).height(16.dp).background(Color.White.copy(alpha = 0.1f)))
                         Box(
                             modifier = Modifier.clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onMoveCursor(1) }.padding(8.dp)
                         ) {
-                            Icon(Icons.Outlined.ChevronRight, null, tint = if (isDarkMode) CloudWhite else PineInk, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Outlined.ChevronRight, null, tint = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk, modifier = Modifier.size(20.dp))
                         }
                     }
                 }
@@ -4954,7 +4946,7 @@ private fun ProKeypad(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     accent = true, 
                     fillHeight = true,
-                    containerColor = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.2f) else ForestGreen,
+                    containerColor = if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.2f) else com.poxiao.app.ui.theme.ForestGreen,
                     contentColor = if (isDarkMode) Color(0xFF66FFB2) else CloudWhite
                 )
             }
@@ -4973,7 +4965,7 @@ private fun KeypadIconButton(icon: ImageVector, onClick: () -> Unit) {
         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.1f))
     ) {
         Box(modifier = Modifier.padding(10.dp), contentAlignment = Alignment.Center) {
-            Icon(imageVector = icon, contentDescription = null, tint = if (isDarkMode) CloudWhite else PineInk, modifier = Modifier.width(22.dp).height(22.dp))
+            Icon(imageVector = icon, contentDescription = null, tint = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk, modifier = Modifier.width(22.dp).height(22.dp))
         }
     }
 }
@@ -5007,7 +4999,7 @@ private fun KeypadButton(
 
     val baseColor = when {
         containerColor != null -> containerColor
-        accent -> if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.22f) else ForestGreen.copy(alpha = 0.16f)
+        accent -> if (isDarkMode) Color(0xFF66FFB2).copy(alpha = 0.22f) else com.poxiao.app.ui.theme.ForestGreen.copy(alpha = 0.16f)
         else -> if (isDarkMode) Color.White.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.48f)
     }
     
@@ -5023,8 +5015,8 @@ private fun KeypadButton(
     
     val textColor = when {
         contentColor != null -> contentColor
-        accent -> if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
-        else -> if (isDarkMode) CloudWhite else PineInk
+        accent -> if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
+        else -> if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk
     }
 
     val finalModifier = if (fillHeight) modifier.fillMaxHeight() else modifier.height(if (isSmall) 42.dp else 62.dp)
@@ -5189,7 +5181,7 @@ private fun KeypadButton(
         ) {
             LiquidGlassSurface(
                 cornerRadius = 14.dp,
-                tint = (if (isDarkMode) Color(0xFF66FFB2) else ForestGreen).copy(alpha = 0.85f),
+                tint = (if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen).copy(alpha = 0.85f),
                 borderColor = Color.White.copy(alpha = 0.3f),
             ) {
                 Text(
@@ -5219,7 +5211,7 @@ private fun InlineActionChip(
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
             style = MaterialTheme.typography.labelLarge,
-            color = if (isDarkMode) CloudWhite else PineInk,
+            color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
         )
     }
 }
@@ -5241,12 +5233,12 @@ private fun ModuleSelector(options: List<String>, selected: String, onSelect: (S
             options.forEach { option ->
                 val isSelected = option == selected
                 val bgColor by animateColorAsState(
-                    targetValue = if (isSelected) (if (isDarkMode) Color(0xFF2E8B57) else ForestGreen) else Color.Transparent,
+                    targetValue = if (isSelected) (if (isDarkMode) Color(0xFF2E8B57) else com.poxiao.app.ui.theme.ForestGreen) else Color.Transparent,
                     animationSpec = tween(200),
                     label = "TabColor"
                 )
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) CloudWhite else (if (isDarkMode) CloudWhite.copy(alpha = 0.7f) else PineInk.copy(alpha = 0.7f)),
+                    targetValue = if (isSelected) CloudWhite else (if (isDarkMode) CloudWhite.copy(alpha = 0.7f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.7f)),
                     animationSpec = tween(200),
                     label = "TabTextColor"
                 )
@@ -5409,7 +5401,7 @@ private fun UnitConversionModule() {
                     tint = Color.White.copy(alpha = 0.46f),
                     borderColor = Color.White.copy(alpha = 0.16f),
                 ) {
-                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                 }
                 if (index != favorites.lastIndex) Spacer(modifier = Modifier.height(6.dp))
             }
@@ -5425,7 +5417,7 @@ private fun UnitConversionModule() {
                     tint = Color.White.copy(alpha = 0.42f),
                     borderColor = Color.White.copy(alpha = 0.16f),
                 ) {
-                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                 }
                 if (index != recent.lastIndex) Spacer(modifier = Modifier.height(6.dp))
             }
@@ -5475,7 +5467,7 @@ private fun UnitConversionModule() {
                     text = if (favorites.contains(unit)) "$unit  · 已收藏" else unit,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkMode) CloudWhite else PineInk,
+                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                 )
             }
             if (index != visible.lastIndex) Spacer(modifier = Modifier.height(6.dp))
@@ -5547,7 +5539,7 @@ private fun ConstantsModule() {
                     tint = Color.White.copy(alpha = 0.44f),
                     borderColor = Color.White.copy(alpha = 0.16f),
                 ) {
-                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                 }
                 if (index != favorites.lastIndex) Spacer(modifier = Modifier.height(8.dp))
             }
@@ -5563,7 +5555,7 @@ private fun ConstantsModule() {
                     tint = Color.White.copy(alpha = 0.40f),
                     borderColor = Color.White.copy(alpha = 0.16f),
                 ) {
-                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else PineInk)
+                    Text(item, modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium, color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk)
                 }
                 if (index != recent.lastIndex) Spacer(modifier = Modifier.height(8.dp))
             }
@@ -5592,7 +5584,7 @@ private fun ConstantsModule() {
                     text = if (favorites.contains(item)) "$item  · 已收藏" else item,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkMode) CloudWhite else PineInk,
+                    color = if (isDarkMode) CloudWhite else com.poxiao.app.ui.theme.PineInk,
                 )
             }
             if (index != visible.lastIndex) Spacer(modifier = Modifier.height(8.dp))
@@ -5651,10 +5643,10 @@ private fun HypothesisTestModule(settings: CalculatorSettings) {
             modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(22.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-                cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+                focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+                cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
             )
         )
         if (mode == "χ²检验" || mode == "双样本t检验") {
@@ -5666,10 +5658,10 @@ private fun HypothesisTestModule(settings: CalculatorSettings) {
                 modifier = Modifier.fillMaxWidth(), 
                 shape = RoundedCornerShape(22.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                    focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                    unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-                    cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+                    focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                    focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                    unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+                    cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
                 )
             )
         }
@@ -5682,10 +5674,10 @@ private fun HypothesisTestModule(settings: CalculatorSettings) {
                 modifier = Modifier.fillMaxWidth(), 
                 shape = RoundedCornerShape(22.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                    focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                    unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-                    cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+                    focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                    focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                    unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+                    cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
                 )
             )
         }
@@ -5768,10 +5760,10 @@ private fun DistributionModule(settings: CalculatorSettings) {
             ModuleSelector(listOf("正态密度", "正态分布", "区间正态", "二项分布", "二项累积", "泊松分布", "几何分布", "超几何分布"), mode) { mode = it }
             Spacer(modifier = Modifier.height(14.dp))
             val textFieldColors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-                unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-                cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+                focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+                unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+                cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
             )
             
             if (mode == "正态密度" || mode == "正态分布") {
@@ -5873,10 +5865,10 @@ private fun SpreadsheetModule() {
     var result by remember { mutableStateOf("可录入 5 行数据并快速汇总") }
     CalculatorCard("数据表格") {
         val textFieldColors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-            focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-            unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-            cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+            focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+            focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+            unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+            cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
         )
         rows.forEachIndexed { index, value ->
             OutlinedTextField(value = value, onValueChange = { rows[index] = it }, label = { Text("第 ${index + 1} 行") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = textFieldColors)
@@ -5923,10 +5915,10 @@ private fun FunctionTableModule(settings: CalculatorSettings) {
         }
         Spacer(modifier = Modifier.height(14.dp))
         val textFieldColors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-            focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen,
-            unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else PineInk.copy(alpha = 0.3f),
-            cursorColor = if (isDarkMode) Color(0xFF66FFB2) else ForestGreen
+            focusedBorderColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+            focusedLabelColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen,
+            unfocusedBorderColor = if (isDarkMode) Color.White.copy(alpha = 0.2f) else com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.3f),
+            cursorColor = if (isDarkMode) Color(0xFF66FFB2) else com.poxiao.app.ui.theme.ForestGreen
         )
         OutlinedTextField(value = start, onValueChange = { start = it }, label = { Text("起点") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = textFieldColors)
         Spacer(modifier = Modifier.height(10.dp))

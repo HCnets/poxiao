@@ -40,11 +40,6 @@ import com.poxiao.app.pomodoro.NoisePlayer
 import com.poxiao.app.security.SecurePrefs
 import com.poxiao.app.settings.loadNotificationPreferenceState
 import com.poxiao.app.ui.interactions.rememberHapticManager
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.WarmMist
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.time.LocalDateTime
 import kotlinx.coroutines.delay
@@ -281,19 +276,19 @@ internal fun PomodoroScreen(active: Boolean) {
     ScreenColumn {
         item {
             GlassCard {
-                Text("专注台", style = MaterialTheme.typography.headlineMedium, color = PineInk)
+                Text("专注台", style = MaterialTheme.typography.headlineMedium, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text("支持任务绑定、自动流转、严格模式与白噪音选择。", style = MaterialTheme.typography.bodyLarge, color = ForestDeep.copy(alpha = 0.78f))
+                Text("支持任务绑定、自动流转、严格模式与白噪音选择。", style = MaterialTheme.typography.bodyLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.78f))
                 if (sessionHint.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(sessionHint, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.68f))
+                    Text(sessionHint, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 LiquidGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = 32.dp,
-                    tint = if (running) ForestGreen.copy(alpha = 0.08f + 0.05f * glowPhase) else palette.card.copy(alpha = 0.34f),
-                    borderColor = if (running) ForestGreen.copy(alpha = 0.3f + 0.2f * glowPhase) else palette.cardBorder.copy(alpha = 0.24f),
+                    tint = if (running) PoxiaoThemeState.palette.primary.copy(alpha = 0.08f + 0.05f * glowPhase) else palette.card.copy(alpha = 0.34f),
+                    borderColor = if (running) PoxiaoThemeState.palette.primary.copy(alpha = 0.3f + 0.2f * glowPhase) else palette.cardBorder.copy(alpha = 0.24f),
                     blurRadius = if (running) (48 + 16 * glowPhase).dp else 24.dp,
                 ) {
                     Column(
@@ -323,15 +318,15 @@ internal fun PomodoroScreen(active: Boolean) {
                                 fontWeight = androidx.compose.ui.text.font.FontWeight.Light,
                                 fontSize = androidx.compose.ui.unit.TextUnit(82f, androidx.compose.ui.unit.TextUnitType.Sp)
                             ), 
-                            color = if (running) ForestGreen else PineInk
+                            color = if (running) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.ink
                         )
                         Spacer(modifier = Modifier.height(24.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            ActionPill(if (running) "暂停" else "开始", ForestGreen) { 
+                            ActionPill(if (running) "暂停" else "开始", PoxiaoThemeState.palette.primary) { 
                                 hapticManager.playHeavyClick()
                                 running = !running 
                             }
-                            ActionPill("重置", Ginkgo) {
+                            ActionPill("重置", PoxiaoThemeState.palette.islandEnd) {
                                 hapticManager.playLightClick()
                                 running = false
                                 leftSeconds = preset.seconds
@@ -342,14 +337,14 @@ internal fun PomodoroScreen(active: Boolean) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                     presets.forEach { item ->
-                        ActionPill(item.title, if (item == preset) ForestGreen else ForestDeep) {
+                        ActionPill(item.title, if (item == preset) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.ink) {
                             preset = item
                             leftSeconds = item.seconds
                             running = false
                         }
                     }
                     if (recommendedFocusSeconds > 0) {
-                        ActionPill("推荐 ${recommendedFocusSeconds / 60} 分钟", Ginkgo) {
+                        ActionPill("推荐 ${recommendedFocusSeconds / 60} 分钟", PoxiaoThemeState.palette.islandEnd) {
                             preset = PomodoroPreset("目标推荐", recommendedFocusSeconds)
                             leftSeconds = recommendedFocusSeconds
                             running = false
@@ -360,9 +355,9 @@ internal fun PomodoroScreen(active: Boolean) {
         }
         item {
             GlassCard {
-                Text("自定义时长", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                Text("自定义时长", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("滚轮选择分钟与秒数，再应用到本次专注。", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                Text("滚轮选择分钟与秒数，再应用到本次专注。", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     WheelPicker(
@@ -383,7 +378,7 @@ internal fun PomodoroScreen(active: Boolean) {
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                ActionPill("应用 ${customMinutes}分 ${"%02d".format(customSeconds)}秒", ForestGreen) {
+                ActionPill("应用 ${customMinutes}分 ${"%02d".format(customSeconds)}秒", PoxiaoThemeState.palette.primary) {
                     val totalSeconds = customMinutes * 60 + customSeconds
                     if (totalSeconds > 0) {
                         preset = PomodoroPreset("自定义", totalSeconds)
@@ -395,13 +390,13 @@ internal fun PomodoroScreen(active: Boolean) {
         }
         item {
             GlassCard {
-                Text("会话设置", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                Text("会话设置", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(value = boundTask, onValueChange = { boundTask = it }, label = { Text("绑定任务") }, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth())
                 val boundList = SecurePrefs.getString(focusPrefs, "bound_task_list_secure", "bound_task_list")
                 if (boundList.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("来自清单：$boundList", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                    Text("来自清单：$boundList", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 ToggleLine("仅看未达成目标任务", onlyPendingGoalTasks) { onlyPendingGoalTasks = it }
@@ -430,11 +425,11 @@ internal fun PomodoroScreen(active: Boolean) {
                             "当前进度：已完成 ${task.focusCount} 轮，可回到待办设置专注目标"
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ForestDeep.copy(alpha = 0.72f),
+                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("环境声", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                Text("环境声", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
@@ -446,21 +441,21 @@ internal fun PomodoroScreen(active: Boolean) {
                         text = sound,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                         style = MaterialTheme.typography.bodyLarge,
-                        color = PineInk,
+                        color = PoxiaoThemeState.palette.ink,
                     )
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     "切换音色请点下方预设。首次播放请等待 3-5 秒完成加载。",
                     style = MaterialTheme.typography.bodySmall,
-                    color = ForestDeep.copy(alpha = 0.66f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.66f),
                 )
                 if (ambientHint.isNotBlank()) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         ambientHint,
                         style = MaterialTheme.typography.bodySmall,
-                        color = ForestDeep.copy(alpha = 0.72f),
+                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -501,29 +496,29 @@ internal fun PomodoroScreen(active: Boolean) {
         }
         item {
             GlassCard {
-                Text("今日统计", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                Text("今日统计", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                    MetricCard("专注时长", "$focusMinutes 分钟", ForestGreen)
-                    MetricCard("完成轮次", cycles.toString(), Ginkgo)
+                    MetricCard("专注时长", "$focusMinutes 分钟", PoxiaoThemeState.palette.primary)
+                    MetricCard("完成轮次", cycles.toString(), PoxiaoThemeState.palette.islandEnd)
                 }
             }
         }
         item {
             GlassCard {
-                Text("专注分析", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                Text("专注分析", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(10.dp))
-                Text("按天、按任务和按模式回看最近的投入分布。", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                Text("按天、按任务和按模式回看最近的投入分布。", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                 Spacer(modifier = Modifier.height(12.dp))
                 if (focusRecords.isEmpty()) {
-                    Text("完成几轮专注后，这里会自动生成分析结果。", style = MaterialTheme.typography.bodyLarge, color = ForestDeep.copy(alpha = 0.68f))
+                    Text("完成几轮专注后，这里会自动生成分析结果。", style = MaterialTheme.typography.bodyLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                        MetricCard("目标达成率", goalAttainmentRate, ForestGreen)
-                        MetricCard("已达成目标", reachedGoalCount.toString(), Ginkgo)
+                        MetricCard("目标达成率", goalAttainmentRate, PoxiaoThemeState.palette.primary)
+                        MetricCard("已达成目标", reachedGoalCount.toString(), PoxiaoThemeState.palette.islandEnd)
                     }
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text("近 7 天", style = MaterialTheme.typography.titleMedium, color = PineInk)
+                    Text("近 7 天", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                     Spacer(modifier = Modifier.height(10.dp))
                     val maxDaily = focusDayStats.maxOfOrNull { it.minutes }?.coerceAtLeast(1) ?: 1
                     focusDayStats.forEachIndexed { index, stat ->
@@ -533,8 +528,8 @@ internal fun PomodoroScreen(active: Boolean) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text(stat.label, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.76f))
-                                Text("${stat.minutes} 分钟", style = MaterialTheme.typography.labelLarge, color = PineInk)
+                                Text(stat.label, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f))
+                                Text("${stat.minutes} 分钟", style = MaterialTheme.typography.labelLarge, color = PoxiaoThemeState.palette.ink)
                             }
                             Box(
                                 modifier = Modifier
@@ -548,14 +543,14 @@ internal fun PomodoroScreen(active: Boolean) {
                                         .fillMaxWidth((stat.minutes.toFloat() / maxDaily).coerceIn(0.08f, 1f))
                                         .height(8.dp)
                                         .clip(CircleShape)
-                                        .background(ForestGreen),
+                                        .background(PoxiaoThemeState.palette.primary),
                                 )
                             }
                         }
                         if (index != focusDayStats.lastIndex) Spacer(modifier = Modifier.height(8.dp))
                     }
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text("任务排行", style = MaterialTheme.typography.titleMedium, color = PineInk)
+                    Text("任务排行", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                     Spacer(modifier = Modifier.height(10.dp))
                     focusTaskStats.take(5).forEachIndexed { index, stat ->
                         Surface(shape = RoundedCornerShape(18.dp), color = palette.card.copy(alpha = 0.42f), border = androidx.compose.foundation.BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.18f))) {
@@ -565,8 +560,8 @@ internal fun PomodoroScreen(active: Boolean) {
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                                    Text(stat.title, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                                    Text("${stat.count} 轮 · ${stat.minutes} 分钟", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                                    Text(stat.title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                                    Text("${stat.count} 轮 · ${stat.minutes} 分钟", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                                 }
                                 SelectionChip(text = "${index + 1}", chosen = index == 0, onClick = {})
                             }
@@ -574,11 +569,11 @@ internal fun PomodoroScreen(active: Boolean) {
                         if (index != minOf(focusTaskStats.size, 5) - 1) Spacer(modifier = Modifier.height(8.dp))
                     }
                     Spacer(modifier = Modifier.height(14.dp))
-                    Text("模式占比", style = MaterialTheme.typography.titleMedium, color = PineInk)
+                    Text("模式占比", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                         focusModeStats.forEach { (modeTitle, minutes) ->
-                            MetricCard(modeTitle, "${minutes} 分钟", if (modeTitle == PomodoroMode.Focus.title) ForestGreen else Ginkgo)
+                            MetricCard(modeTitle, "${minutes} 分钟", if (modeTitle == PomodoroMode.Focus.title) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.islandEnd)
                         }
                     }
                 }
@@ -587,9 +582,9 @@ internal fun PomodoroScreen(active: Boolean) {
         item {
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Text("专注记录", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                    Text("专注记录", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                     if (focusRecords.isNotEmpty()) {
-                        ActionPill("清空", WarmMist) {
+                        ActionPill("清空", PoxiaoThemeState.palette.backgroundTop) {
                             focusRecords.clear()
                             saveFocusRecords(focusRecordPrefs, focusRecords)
                         }
@@ -597,14 +592,14 @@ internal fun PomodoroScreen(active: Boolean) {
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 if (focusRecords.isEmpty()) {
-                    Text("还没有完成的专注记录。", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.7f))
+                    Text("还没有完成的专注记录。", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f))
                 } else {
                     focusRecords.take(12).forEachIndexed { index, record ->
                         Surface(shape = RoundedCornerShape(20.dp), color = palette.card.copy(alpha = 0.48f), border = androidx.compose.foundation.BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.18f))) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(record.taskTitle, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                                Text("${record.modeTitle} · ${formatSeconds(record.seconds)}", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.74f))
-                                Text(record.finishedAt, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.66f))
+                                Text(record.taskTitle, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                                Text("${record.modeTitle} · ${formatSeconds(record.seconds)}", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.74f))
+                                Text(record.finishedAt, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.66f))
                             }
                         }
                         if (index != minOf(focusRecords.size, 12) - 1) Spacer(modifier = Modifier.height(10.dp))

@@ -34,7 +34,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -76,13 +75,7 @@ import com.poxiao.app.ui.DayAnalysisSummary
 import com.poxiao.app.ui.FreeTimeDaySummary
 import com.poxiao.app.ui.ExamWeekItem
 import com.poxiao.app.ui.theme.BambooStroke
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.launch
@@ -182,7 +175,7 @@ internal fun ScheduleScreen(
     ScreenColumn {
         item {
             GlassCard(modifier = Modifier) {
-                Text("课程中心", style = MaterialTheme.typography.headlineMedium, color = PineInk)
+                Text("课程中心", style = MaterialTheme.typography.headlineMedium, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(8.dp))
                 if (uiState.loading) {
                     Spacer(modifier = Modifier.height(10.dp))
@@ -190,10 +183,10 @@ internal fun ScheduleScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     SkeletonPlaceholder(modifier = Modifier.fillMaxWidth(0.7f).height(16.dp))
                 } else {
-                    Text(uiState.status, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.76f))
+                    Text(uiState.status, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f))
                     if (lastSyncTime.isNotBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text("上次同步：$lastSyncTime", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.64f))
+                        Text("上次同步：$lastSyncTime", style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.64f))
                     }
                 }
                 if (uiState.authExpired) {
@@ -208,7 +201,7 @@ internal fun ScheduleScreen(
                 PrimaryActionButton(
                     text = if (uiState.loading) "正在刷新..." else "立即刷新课表",
                     onClick = { scope.launch { repository.refresh() } },
-                    accent = MossGreen,
+                    accent = PoxiaoThemeState.palette.secondary,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = uiState.loggedIn && !uiState.loading,
                 )
@@ -217,14 +210,14 @@ internal fun ScheduleScreen(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    ActionPill("账号", WarmMist, onClick = onOpenAcademicAccount)
-                    ActionPill("复制摘要", MossGreen) {
+                    ActionPill("账号", PoxiaoThemeState.palette.backgroundTop, onClick = onOpenAcademicAccount)
+                    ActionPill("复制摘要", PoxiaoThemeState.palette.secondary) {
                         val text = buildScheduleShareText(uiState)
                         val clipboard = context.getSystemService(ClipboardManager::class.java)
                         clipboard?.setPrimaryClip(ClipData.newPlainText("课表摘要", text))
                         exportHint = "已复制当前周课表摘要。"
                     }
-                    ActionPill("系统分享", Ginkgo) {
+                    ActionPill("系统分享", PoxiaoThemeState.palette.islandEnd) {
                         val intent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, buildScheduleShareText(uiState))
@@ -235,13 +228,13 @@ internal fun ScheduleScreen(
                 }
                 if (exportHint.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(exportHint, style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.68f))
+                    Text(exportHint, style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
             }
         }
         item {
             GlassCard {
-                Text(uiState.currentTerm.name, style = MaterialTheme.typography.titleLarge, color = PineInk)
+                Text(uiState.currentTerm.name, style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(10.dp))
                 SelectionRow(
                     options = ScheduleWorkbench.entries.toList(),
@@ -523,7 +516,7 @@ private fun ScheduleDisabledPlaceholder(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WarmMist),
+            .background(PoxiaoThemeState.palette.backgroundTop),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -538,19 +531,19 @@ private fun ScheduleDisabledPlaceholder(
             Text(
                 text = "当前版本未启用教务功能",
                 style = MaterialTheme.typography.titleLarge,
-                color = PineInk
+                color = PoxiaoThemeState.palette.ink
             )
             Text(
                 text = "您可以切换到 Academic 或 HITSZ 版本以体验完整的课表与教务联动功能。",
                 style = MaterialTheme.typography.bodyMedium,
-                color = PineInk.copy(alpha = 0.6f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.6f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Spacer(modifier = Modifier.height(8.dp))
             PrimaryActionButton(
                 text = "返回主页",
                 onClick = onBack,
-                accent = ForestGreen,
+                accent = PoxiaoThemeState.palette.primary,
                 modifier = Modifier.fillMaxWidth(0.5f),
                 height = 44.dp,
             )
@@ -574,7 +567,7 @@ private fun WeekScheduleCard(
     val headerHeight = 60.dp
     val rowHeight = 108.dp
     GlassCard {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(12.dp))
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -589,8 +582,8 @@ private fun WeekScheduleCard(
                             .requiredHeight(rowHeight),
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.Center) {
-                            Text(slot.label, style = MaterialTheme.typography.labelLarge, color = PineInk)
-                            Text(slot.timeRange, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.68f))
+                            Text(slot.label, style = MaterialTheme.typography.labelLarge, color = PoxiaoThemeState.palette.ink)
+                            Text(slot.timeRange, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                         }
                     }
                 }
@@ -607,8 +600,8 @@ private fun WeekScheduleCard(
                         modifier = Modifier.requiredHeight(headerHeight),
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
-                            Text(day.label, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                            Text(day.date, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                            Text(day.label, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                            Text(day.date, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                         }
                     }
                     slots.forEach { slot ->
@@ -627,13 +620,13 @@ private fun WeekScheduleCard(
         }
         if (weeklyAnalysis.isNotEmpty()) {
             Spacer(modifier = Modifier.height(14.dp))
-            Text("本周课表分析", style = MaterialTheme.typography.titleMedium, color = PineInk)
+            Text("本周课表分析", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
             Spacer(modifier = Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (item in weeklyAnalysis) {
                     GlassCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(item.dayLabel, style = MaterialTheme.typography.titleSmall, color = PineInk)
+                            Text(item.dayLabel, style = MaterialTheme.typography.titleSmall, color = PoxiaoThemeState.palette.ink)
                             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 for (label in item.highlights) {
                                     SelectionChip(text = label, chosen = false, onClick = {})
@@ -645,7 +638,7 @@ private fun WeekScheduleCard(
             }
         }
         Spacer(modifier = Modifier.height(14.dp))
-        Text("本周空闲时段", style = MaterialTheme.typography.titleMedium, color = PineInk)
+        Text("本周空闲时段", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (item in freeTimeSummary) {
@@ -656,8 +649,8 @@ private fun WeekScheduleCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(item.dayLabel, style = MaterialTheme.typography.titleSmall, color = PineInk)
-                            Text("${item.freeCount} 个空闲大节", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.7f))
+                            Text(item.dayLabel, style = MaterialTheme.typography.titleSmall, color = PoxiaoThemeState.palette.ink)
+                            Text("${item.freeCount} 个空闲大节", style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f))
                         }
                         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             for (label in item.labels) {
@@ -696,7 +689,8 @@ private fun DayScheduleCard(
     var draftNote by remember(selectedDate) { mutableStateOf("") }
     var eventHint by remember(selectedDate) { mutableStateOf("") }
     var draftReady by remember(selectedDate) { mutableStateOf(false) }
-    val timelineEntries = buildDayTimelineEntries(courses, events)
+    val palette = PoxiaoThemeState.palette
+    val timelineEntries = buildDayTimelineEntries(courses, events, palette)
     val editingEvent = events.firstOrNull { it.id == selectedEventId }
     val selectedDayReviews = reviewBlocks.filter {
         val iso = java.time.LocalDate.now().plusDays(
@@ -728,13 +722,13 @@ private fun DayScheduleCard(
         draftPrefs = draftPrefs,
     )
     GlassCard {
-        Text("当天安排", style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text("当天安排", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         SelectionRow(options = dates, selected = selectedDate, label = { it.substringAfterLast("-") }, onSelect = onSelectDate)
         Spacer(modifier = Modifier.height(12.dp))
         
         if (selectedDayReviews.isNotEmpty()) {
-            Text("智能复习建议", style = MaterialTheme.typography.titleSmall, color = PineInk)
+            Text("智能复习建议", style = MaterialTheme.typography.titleSmall, color = PoxiaoThemeState.palette.ink)
             Spacer(modifier = Modifier.height(8.dp))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 selectedDayReviews.forEach { block ->
@@ -749,7 +743,7 @@ private fun DayScheduleCard(
         }
 
         if (timelineEntries.isEmpty()) {
-            Text("当天暂时没有课程。", style = MaterialTheme.typography.bodyLarge, color = ForestDeep.copy(alpha = 0.7f))
+            Text("当天暂时没有课程。", style = MaterialTheme.typography.bodyLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f))
         } else {
             timelineEntries.forEachIndexed { index, entry ->
                 val course = entry.selectableCourse
@@ -786,9 +780,9 @@ private fun DayScheduleCard(
                                     .background(entry.accent),
                             )
                             Column {
-                                Text(entry.title, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                                Text(entry.subtitle, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
-                                Text(entry.detail, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.68f))
+                                Text(entry.title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                                Text(entry.subtitle, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
+                                Text(entry.detail, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                                 if (relationTags.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -800,14 +794,14 @@ private fun DayScheduleCard(
                                 if (isEventSelected && extraEvent != null) {
                                     Spacer(modifier = Modifier.height(10.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        ActionPill("编辑", MossGreen) {
+                                        ActionPill("编辑", PoxiaoThemeState.palette.secondary) {
                                             draftTitle = extraEvent.title
                                             draftTime = extraEvent.time
                                             draftType = extraEvent.type
                                             draftNote = extraEvent.note
                                             draftReady = true
                                         }
-                                        ActionPill("删除", WarmMist) { onDeleteEvent(extraEvent.id) }
+                                        ActionPill("删除", PoxiaoThemeState.palette.backgroundTop) { onDeleteEvent(extraEvent.id) }
                                     }
                                 }
                             }
@@ -818,7 +812,7 @@ private fun DayScheduleCard(
             }
         }
         Spacer(modifier = Modifier.height(14.dp))
-        Text(if (editingEvent == null) "添加学习事件" else "编辑学习事件", style = MaterialTheme.typography.titleMedium, color = PineInk)
+        Text(if (editingEvent == null) "添加学习事件" else "编辑学习事件", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         OutlinedTextField(value = draftTitle, onValueChange = { draftTitle = it }, label = { Text("事件标题") }, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(10.dp))
@@ -851,7 +845,7 @@ private fun DayScheduleCard(
                     )
                 }
             },
-            accent = ForestGreen,
+            accent = PoxiaoThemeState.palette.primary,
             modifier = Modifier.fillMaxWidth(),
         )
         if (editingEvent != null) {
@@ -871,7 +865,7 @@ private fun DayScheduleCard(
                         onDraftNoteChange = { draftNote = it },
                     )
                 },
-                accent = PineInk,
+                accent = PoxiaoThemeState.palette.ink,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -880,7 +874,7 @@ private fun DayScheduleCard(
             Text(
                 text = eventHint,
                 style = MaterialTheme.typography.bodyMedium,
-                color = ForestDeep.copy(alpha = 0.76f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f),
             )
         }
     }
@@ -909,9 +903,9 @@ private fun GradeTrendCard(
         }
     }
     GlassCard {
-        Text("成绩趋势", style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text("成绩趋势", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(14.dp))
-        Text(status, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+        Text(status, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         if (loading) {
             Spacer(modifier = Modifier.height(14.dp))
             SkeletonPlaceholder(modifier = Modifier.fillMaxWidth().height(48.dp))
@@ -927,18 +921,18 @@ private fun GradeTrendCard(
         }
         if (points.isEmpty()) {
             Spacer(modifier = Modifier.height(14.dp))
-            Text("当前还没有可用于分析的成绩记录。", style = MaterialTheme.typography.bodyLarge, color = ForestDeep.copy(alpha = 0.7f))
+            Text("当前还没有可用于分析的成绩记录。", style = MaterialTheme.typography.bodyLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f))
             return@GlassCard
         }
         Spacer(modifier = Modifier.height(14.dp))
         SelectionRow(options = points, selected = selectedPoint ?: points.first(), label = { it.termName }, onSelect = { onSelectTerm(it.termName) })
         Spacer(modifier = Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            MetricCard("平均分", formatTrendValue(selectedPoint?.averageScore), ForestGreen)
-            MetricCard("平均绩点", formatTrendValue(selectedPoint?.averageGradePoint), Ginkgo)
-            MetricCard("学分", formatTrendValue(selectedPoint?.credits), MossGreen)
-            MetricCard("优秀率", formatPercent(selectedPoint?.excellentCount, selectedPoint?.courseCount), TeaGreen)
-            MetricCard("预警率", formatPercent(selectedPoint?.warningCount, selectedPoint?.courseCount), WarmMist)
+            MetricCard("平均分", formatTrendValue(selectedPoint?.averageScore), PoxiaoThemeState.palette.primary)
+            MetricCard("平均绩点", formatTrendValue(selectedPoint?.averageGradePoint), PoxiaoThemeState.palette.islandEnd)
+            MetricCard("学分", formatTrendValue(selectedPoint?.credits), PoxiaoThemeState.palette.secondary)
+            MetricCard("优秀率", formatPercent(selectedPoint?.excellentCount, selectedPoint?.courseCount), PoxiaoThemeState.palette.ambientGlow)
+            MetricCard("预警率", formatPercent(selectedPoint?.warningCount, selectedPoint?.courseCount), PoxiaoThemeState.palette.backgroundTop)
         }
         if (bestPoint != null || riskyPoint != null) {
             Spacer(modifier = Modifier.height(14.dp))
@@ -948,7 +942,7 @@ private fun GradeTrendCard(
                         title = "最佳学期",
                         headline = point.termName,
                         body = "平均分 ${formatTrendValue(point.averageScore)} · 绩点 ${formatTrendValue(point.averageGradePoint)}",
-                        accent = ForestGreen,
+                        accent = PoxiaoThemeState.palette.primary,
                     )
                 }
                 if (riskyPoint != null && riskyPoint.warningCount > 0) {
@@ -956,13 +950,13 @@ private fun GradeTrendCard(
                         title = "风险提醒",
                         headline = riskyPoint.termName,
                         body = "共有 ${riskyPoint.warningCount} 门预警课程，建议优先复盘。",
-                        accent = WarmMist,
+                        accent = PoxiaoThemeState.palette.backgroundTop,
                     )
                 }
             }
         }
         Spacer(modifier = Modifier.height(14.dp))
-        Text("学期对比", style = MaterialTheme.typography.titleMedium, color = PineInk)
+        Text("学期对比", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         val maxScore = points.maxOfOrNull { it.averageScore }?.takeIf { it > 0.0 } ?: 100.0
         points.forEachIndexed { index, point ->
@@ -973,8 +967,8 @@ private fun GradeTrendCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(point.termName, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.76f))
-                    Text(formatTrendValue(point.averageScore), style = MaterialTheme.typography.labelLarge, color = PineInk)
+                    Text(point.termName, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f))
+                    Text(formatTrendValue(point.averageScore), style = MaterialTheme.typography.labelLarge, color = PoxiaoThemeState.palette.ink)
                 }
                 Box(
                     modifier = Modifier
@@ -988,7 +982,7 @@ private fun GradeTrendCard(
                             .fillMaxWidth(scoreRatio)
                             .height(8.dp)
                             .clip(CircleShape)
-                            .background(if (point.termName == selectedPoint?.termName) ForestGreen else MossGreen),
+                            .background(if (point.termName == selectedPoint?.termName) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.secondary),
                     )
                 }
             }
@@ -998,11 +992,11 @@ private fun GradeTrendCard(
         Text(
             "课程 ${selectedPoint?.courseCount ?: 0} 门 · 优秀 ${selectedPoint?.excellentCount ?: 0} 门 · 预警 ${selectedPoint?.warningCount ?: 0} 门",
             style = MaterialTheme.typography.bodyLarge,
-            color = ForestDeep.copy(alpha = 0.76f),
+            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f),
         )
         Spacer(modifier = Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            ActionPill(if (detailExpanded) "收起详情" else "展开单科", if (detailExpanded) MossGreen else ForestGreen) {
+            ActionPill(if (detailExpanded) "收起详情" else "展开单科", if (detailExpanded) PoxiaoThemeState.palette.secondary else PoxiaoThemeState.palette.primary) {
                 detailExpanded = !detailExpanded
             }
         }
@@ -1017,14 +1011,14 @@ private fun GradeTrendCard(
             )
             Spacer(modifier = Modifier.height(14.dp))
             if (visibleCards.isEmpty()) {
-                Text("当前搜索条件下没有匹配课程。", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.7f))
+                Text("当前搜索条件下没有匹配课程。", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f))
             }
             visibleCards.forEachIndexed { index, card ->
                 Surface(shape = RoundedCornerShape(18.dp), color = Color.White.copy(alpha = 0.26f)) {
                     Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(card.title, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                        Text(card.source, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
-                        Text(card.description, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.66f))
+                        Text(card.title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                        Text(card.source, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
+                        Text(card.description, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.66f))
                     }
                 }
                 if (index != visibleCards.lastIndex) Spacer(modifier = Modifier.height(12.dp))
@@ -1036,7 +1030,7 @@ private fun GradeTrendCard(
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = if (point.termName == selectedPoint?.termName) Color.White.copy(alpha = 0.38f) else Color.White.copy(alpha = 0.22f),
-                border = BorderStroke(1.dp, if (point.termName == selectedPoint?.termName) ForestGreen.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f)),
+                border = BorderStroke(1.dp, if (point.termName == selectedPoint?.termName) PoxiaoThemeState.palette.primary.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f)),
                 modifier = Modifier.bouncyClick(hapticManager = hapticManager) {
                     onSelectTerm(point.termName)
                 }
@@ -1047,10 +1041,10 @@ private fun GradeTrendCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(point.termName, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                        Text("平均分 ${formatTrendValue(point.averageScore)} · 绩点 ${formatTrendValue(point.averageGradePoint)}", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+                        Text(point.termName, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                        Text("平均分 ${formatTrendValue(point.averageScore)} · 绩点 ${formatTrendValue(point.averageGradePoint)}", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                     }
-                    Text("${point.warningCount} 项预警", style = MaterialTheme.typography.labelLarge, color = if (point.warningCount > 0) Color(0xFF9A5B34) else ForestDeep.copy(alpha = 0.68f))
+                    Text("${point.warningCount} 项预警", style = MaterialTheme.typography.labelLarge, color = if (point.warningCount > 0) Color(0xFF9A5B34) else PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
             }
             if (index != points.lastIndex) Spacer(modifier = Modifier.height(10.dp))
@@ -1095,15 +1089,15 @@ private fun ExamWeekModeCard(
         .groupBy { it.date }
     val urgentPending = items.firstOrNull { !it.finished && (it.priority == 0 || it.countdownLabel == "今天" || it.countdownLabel == "明天") }
     GlassCard {
-        Text("考试周模式", style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text("考试周模式", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
-        Text("把考试、作业和本周课程压成一条冲刺视图，便于临近考试时快速排程。", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+        Text("把考试、作业和本周课程压成一条冲刺视图，便于临近考试时快速排程。", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            MetricCard("当前周", weekTitle, ForestGreen)
-            MetricCard("冲刺项", items.size.toString(), Ginkgo)
-            MetricCard("今日", selectedDate.substringAfterLast("-"), MossGreen)
-            MetricCard("已完成", items.count { it.finished }.toString(), TeaGreen)
+            MetricCard("当前周", weekTitle, PoxiaoThemeState.palette.primary)
+            MetricCard("冲刺项", items.size.toString(), PoxiaoThemeState.palette.islandEnd)
+            MetricCard("今日", selectedDate.substringAfterLast("-"), PoxiaoThemeState.palette.secondary)
+            MetricCard("已完成", items.count { it.finished }.toString(), PoxiaoThemeState.palette.ambientGlow)
         }
         urgentPending?.let { item ->
             Spacer(modifier = Modifier.height(14.dp))
@@ -1131,12 +1125,12 @@ private fun ExamWeekModeCard(
         Spacer(modifier = Modifier.height(12.dp))
         if (items.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                ActionPill("清空已完成", WarmMist, onClick = onClearFinished)
+                ActionPill("清空已完成", PoxiaoThemeState.palette.backgroundTop, onClick = onClearFinished)
             }
             Spacer(modifier = Modifier.height(12.dp))
         }
         if (filteredItems.isEmpty()) {
-            Text("当前还没有考试、作业或复习事件。可以先在日视图里加入“考试”或“作业”事件。", style = MaterialTheme.typography.bodyLarge, color = ForestDeep.copy(alpha = 0.72f))
+            Text("当前还没有考试、作业或复习事件。可以先在日视图里加入“考试”或“作业”事件。", style = MaterialTheme.typography.bodyLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         } else {
             grouped.entries.forEachIndexed { index, entry ->
                 val collapsed = entry.key in collapsedDates
@@ -1151,7 +1145,7 @@ private fun ExamWeekModeCard(
                             if (collapsed) collapsedDates.remove(entry.key) else collapsedDates.add(entry.key)
                         },
                         style = MaterialTheme.typography.titleMedium,
-                        color = PineInk,
+                        color = PoxiaoThemeState.palette.ink,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -1160,19 +1154,19 @@ private fun ExamWeekModeCard(
                                 if (collapsed) collapsedDates.remove(entry.key) else collapsedDates.add(entry.key)
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = ForestDeep.copy(alpha = 0.72f),
+                            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                         )
                         Text(
                             "整组转待办",
                             modifier = Modifier.clickable { onCreateTodoGroup(entry.key, entry.value) },
                             style = MaterialTheme.typography.labelMedium,
-                            color = PineInk,
+                            color = PoxiaoThemeState.palette.ink,
                         )
                         Text(
                             "整组绑定专注",
                             modifier = Modifier.clickable { onBindFocusGroup(entry.key, entry.value) },
                             style = MaterialTheme.typography.labelMedium,
-                            color = ForestDeep.copy(alpha = 0.82f),
+                            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.82f),
                         )
                         Text(
                             if (entry.value.all { it.finished }) "整组恢复" else "整组完成",
@@ -1180,7 +1174,7 @@ private fun ExamWeekModeCard(
                                 onToggleFinishedGroup(entry.value, !entry.value.all { it.finished })
                             },
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (entry.value.all { it.finished }) ForestDeep.copy(alpha = 0.74f) else TeaGreen.copy(alpha = 0.92f),
+                            color = if (entry.value.all { it.finished }) PoxiaoThemeState.palette.ink.copy(alpha = 0.74f) else PoxiaoThemeState.palette.ambientGlow.copy(alpha = 0.92f),
                         )
                     }
                 }
@@ -1197,7 +1191,7 @@ private fun ExamWeekModeCard(
                                     Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Box(modifier = Modifier.width(24.dp).height(4.dp).clip(CircleShape).background(item.accent))
-                                            Text(item.title, style = MaterialTheme.typography.titleMedium, color = if (item.finished) ForestDeep.copy(alpha = 0.58f) else PineInk)
+                                            Text(item.title, style = MaterialTheme.typography.titleMedium, color = if (item.finished) PoxiaoThemeState.palette.ink.copy(alpha = 0.58f) else PoxiaoThemeState.palette.ink)
                                         }
                                         SelectionChip(text = if (item.finished) "已完成" else item.countdownLabel, chosen = item.priority == 0 || item.finished, onClick = {})
                                     }
@@ -1208,14 +1202,14 @@ private fun ExamWeekModeCard(
                                             else -> "常规安排"
                                         },
                                         style = MaterialTheme.typography.labelLarge,
-                                        color = ForestDeep.copy(alpha = 0.68f),
+                                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
                                     )
-                                    Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
-                                    Text(item.detail, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.66f))
+                                    Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
+                                    Text(item.detail, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.66f))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                                        ActionPill(if (item.finished) "恢复" else "完成", if (item.finished) WarmMist else TeaGreen) { onToggleFinished(item) }
-                                        ActionPill("转待办", MossGreen) { onCreateTodo(item) }
-                                        ActionPill("绑定专注", ForestGreen) { onBindFocus(item) }
+                                        ActionPill(if (item.finished) "恢复" else "完成", if (item.finished) PoxiaoThemeState.palette.backgroundTop else PoxiaoThemeState.palette.ambientGlow) { onToggleFinished(item) }
+                                        ActionPill("转待办", PoxiaoThemeState.palette.secondary) { onCreateTodo(item) }
+                                        ActionPill("绑定专注", PoxiaoThemeState.palette.primary) { onBindFocus(item) }
                                     }
                                 }
                             }
@@ -1228,7 +1222,7 @@ private fun ExamWeekModeCard(
                             "当前分组已折叠，保留 ${entry.value.size} 项摘要。",
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                             style = MaterialTheme.typography.bodySmall,
-                            color = ForestDeep.copy(alpha = 0.7f),
+                            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f),
                         )
                     }
                 }
@@ -1264,12 +1258,12 @@ private fun MonthScheduleCard(
     val rows = remember(cells) { cells.chunked(7) }
 
     GlassCard {
-        Text("${month.year} 年 ${month.monthValue} 月", style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text("${month.year} 年 ${month.monthValue} 月", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("日", "一", "二", "三", "四", "五", "六").forEach { label ->
                 Box(modifier = Modifier.width(40.dp), contentAlignment = Alignment.Center) {
-                    Text(label, style = MaterialTheme.typography.labelLarge, color = ForestDeep.copy(alpha = 0.68f))
+                    Text(label, style = MaterialTheme.typography.labelLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
             }
         }
@@ -1298,7 +1292,7 @@ private fun MonthScheduleCard(
             if (rowIndex != rows.lastIndex) Spacer(modifier = Modifier.height(8.dp))
         }
         Spacer(modifier = Modifier.height(14.dp))
-        Text("当日详情", style = MaterialTheme.typography.titleMedium, color = PineInk)
+        Text("当日详情", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (selectedCourses.isEmpty() && selectedEvents.isEmpty() && selectedReviewBlocks.isEmpty()) {

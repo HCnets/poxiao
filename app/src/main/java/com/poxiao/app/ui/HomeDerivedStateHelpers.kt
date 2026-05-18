@@ -6,10 +6,7 @@ import com.poxiao.app.review.ReviewItem
 import com.poxiao.app.review.ReviewPlannerStore
 import com.poxiao.app.schedule.*
 import com.poxiao.app.todo.TodoTask
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.TeaGreen
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 internal fun buildHomeTodayTimeline(
     nextCourse: HitaCourseBlock?,
@@ -49,35 +46,35 @@ internal fun buildHomeHeroState(
             badge = "今日复习",
             headline = "先收住这轮记忆窗口",
             detail = "${urgentReviewItem.courseName} · ${urgentReviewItem.noteTitle} · 建议 ${urgentReviewItem.recommendedMinutes} 分钟",
-            accent = ForestGreen,
+            accent = com.poxiao.app.ui.theme.ForestGreen,
         )
 
         priorityTodo != null -> HomeHeroState(
             badge = "高优先待办",
             headline = "先推进最关键的一项",
             detail = "${priorityTodo.title} · ${priorityTodo.dueText} · ${priorityTodo.listName}",
-            accent = Ginkgo,
+            accent = com.poxiao.app.ui.theme.Ginkgo,
         )
 
         nextCourse != null -> HomeHeroState(
             badge = "下一门课",
             headline = "课程节奏已经排好",
             detail = "${nextCourse.courseName} · ${nextCourse.classroom.ifBlank { "教室待补充" }} · ${nextCourse.teacher.ifBlank { "教师待补充" }}",
-            accent = MossGreen,
+            accent = com.poxiao.app.ui.theme.MossGreen,
         )
 
         pendingGoalTodo != null -> HomeHeroState(
             badge = "专注目标",
             headline = "继续完成这组专注轮次",
             detail = "${pendingGoalTodo.title} · 还差 ${(pendingGoalTodo.focusGoal - pendingGoalTodo.focusCount).coerceAtLeast(0)} 轮",
-            accent = TeaGreen,
+            accent = com.poxiao.app.ui.theme.TeaGreen,
         )
 
         else -> HomeHeroState(
             badge = "今日总览",
             headline = "课表、待办和专注已汇成一张面板",
             detail = "当前待办 $pendingTodoCount 项，累计专注 $focusedMinutes 分钟。",
-            accent = ForestGreen,
+            accent = com.poxiao.app.ui.theme.ForestGreen,
         )
     }
 }

@@ -26,13 +26,7 @@ import com.poxiao.app.todo.TodoPriority
 import com.poxiao.app.todo.TodoQuadrant
 import com.poxiao.app.todo.TodoSubtask
 import com.poxiao.app.todo.TodoTask
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
 internal fun TodoEditorCard(
@@ -73,7 +67,7 @@ internal fun TodoEditorCard(
     todoHint: String,
 ) {
     GlassCard {
-        Text(if (editingTask == null) "新建任务" else "编辑任务", style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text(if (editingTask == null) "新建任务" else "编辑任务", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         OutlinedTextField(value = title, onValueChange = onTitleChange, label = { Text("任务标题") }, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth())
         Spacer(modifier = Modifier.height(10.dp))
@@ -114,13 +108,13 @@ internal fun TodoEditorCard(
                 shape = RoundedCornerShape(22.dp),
                 modifier = Modifier.fillMaxWidth(0.74f),
             )
-            ActionPill("加入", Ginkgo, onClick = onAddTag)
+            ActionPill("加入", PoxiaoThemeState.palette.islandEnd, onClick = onAddTag)
         }
         if (draftTags.isNotEmpty()) {
             Spacer(modifier = Modifier.height(10.dp))
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 draftTags.forEachIndexed { index, tag ->
-                    ActionPill(tag, WarmMist) { onRemoveTag(index) }
+                    ActionPill(tag, PoxiaoThemeState.palette.backgroundTop) { onRemoveTag(index) }
                 }
             }
         }
@@ -133,7 +127,7 @@ internal fun TodoEditorCard(
                 shape = RoundedCornerShape(22.dp),
                 modifier = Modifier.fillMaxWidth(0.74f),
             )
-            ActionPill(text = "加入", background = ForestGreen, onClick = onAddSubtask)
+            ActionPill(text = "加入", background = PoxiaoThemeState.palette.primary, onClick = onAddSubtask)
         }
         if (draftSubtasks.isNotEmpty()) {
             Spacer(modifier = Modifier.height(10.dp))
@@ -147,16 +141,16 @@ internal fun TodoEditorCard(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(subtask.title, style = MaterialTheme.typography.bodyMedium, color = PineInk, modifier = Modifier.fillMaxWidth(0.5f))
+                            Text(subtask.title, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink, modifier = Modifier.fillMaxWidth(0.5f))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 ActionPill(
                                     text = if (subtask.done) "已完成" else "待完成",
-                                    background = if (subtask.done) MossGreen else TeaGreen,
+                                    background = if (subtask.done) PoxiaoThemeState.palette.secondary else PoxiaoThemeState.palette.ambientGlow,
                                     onClick = { onToggleDraftSubtask(index) },
                                 )
                                 ActionPill(
                                     text = "删除",
-                                    background = WarmMist,
+                                    background = PoxiaoThemeState.palette.backgroundTop,
                                     onClick = { onRemoveDraftSubtask(index) },
                                 )
                             }
@@ -171,7 +165,7 @@ internal fun TodoEditorCard(
                 PrimaryActionButton(
                     text = if (editingTask == null) "加入待办" else "保存修改",
                     onClick = onSubmit,
-                    accent = ForestGreen,
+                    accent = PoxiaoThemeState.palette.primary,
                 )
             }
             if (editingTask != null) {
@@ -179,14 +173,14 @@ internal fun TodoEditorCard(
                     SecondaryActionButton(
                         text = "删除任务",
                         onClick = onDelete,
-                        accent = PineInk,
+                        accent = PoxiaoThemeState.palette.ink,
                     )
                 }
             }
         }
         if (todoHint.isNotBlank()) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text(todoHint, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.76f))
+            Text(todoHint, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f))
         }
     }
 }

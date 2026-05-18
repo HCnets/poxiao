@@ -2,9 +2,7 @@ package com.poxiao.app.ui
 
 import androidx.compose.ui.graphics.Color
 import com.poxiao.app.schedule.*
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.time.LocalDate
 
 internal fun weeklyFreeTimeSummary(
@@ -57,6 +55,7 @@ internal fun dayCourseTags(
 internal fun buildDayTimelineEntries(
     courses: List<HitaCourseBlock>,
     events: List<ScheduleExtraEvent>,
+    palette: com.poxiao.app.ui.theme.PoxiaoPalette? = null
 ): List<DayTimelineEntry> {
     val courseEntries = courses.map { course ->
         DayTimelineEntry(
@@ -76,9 +75,9 @@ internal fun buildDayTimelineEntries(
             subtitle = "${event.time} · ${event.type}",
             detail = event.note.ifBlank { "已加入当天学习时间线" },
             accent = when (event.type) {
-                "考试" -> Ginkgo
-                "作业" -> MossGreen
-                else -> ForestGreen
+                "考试" -> palette?.islandEnd ?: Color(0xFFC8A95D)
+                "作业" -> palette?.secondary ?: Color(0xFF8FBA75)
+                else -> palette?.primary ?: Color(0xFF2F7553)
             },
             tags = listOf(event.type),
             extraEvent = event,
@@ -91,6 +90,7 @@ internal fun buildExamWeekItems(
     schedule: HitaWeekSchedule,
     events: List<ScheduleExtraEvent>,
     completedIds: List<String>,
+    palette: com.poxiao.app.ui.theme.PoxiaoPalette? = null
 ): List<ExamWeekItem> {
     val scheduleItems = schedule.days.flatMap { day ->
         schedule.courses
@@ -125,9 +125,9 @@ internal fun buildExamWeekItems(
                 subtitle = "${event.date.substringAfterLast("-")} · ${event.time} · ${event.type}",
                 detail = event.note.ifBlank { "已加入考试周冲刺列表" },
                 accent = when (event.type) {
-                    "考试" -> Ginkgo
-                    "作业" -> MossGreen
-                    else -> ForestGreen
+                    "考试" -> palette?.islandEnd ?: Color(0xFFC8A95D)
+                    "作业" -> palette?.secondary ?: Color(0xFF8FBA75)
+                    else -> palette?.primary ?: Color(0xFF2F7553)
                 },
                 priority = countdownPriority(event.date, event.type),
                 countdownLabel = countdownLabel(event.date),

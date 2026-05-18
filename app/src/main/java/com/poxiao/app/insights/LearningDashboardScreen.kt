@@ -43,12 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.poxiao.app.notes.CourseNoteStore
 import com.poxiao.app.review.ReviewPlannerStore
 import com.poxiao.app.ui.ActionPill
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -166,7 +161,7 @@ fun LearningDashboardScreen(
                         ) {
                             Icon(Icons.Rounded.ArrowBack, contentDescription = "返回", tint = palette.ink, modifier = Modifier.padding(12.dp).size(20.dp))
                         }
-                        ActionPill("导出", ForestGreen, onClick = onOpenExportCenter)
+                        ActionPill("导出", com.poxiao.app.ui.theme.ForestGreen, onClick = onOpenExportCenter)
                     }
                 }
                 Spacer(modifier = Modifier.height(18.dp))
@@ -379,12 +374,12 @@ private fun buildLearningDashboardMetrics(
     val reviewSummary = loadReviewSummary(ReviewPlannerStore(context), scope)
     val noteSummary = loadScopedNoteSummary(noteStore, scope)
     return listOf(
-        DashboardMetric("课表", if (scope == DashboardScope.Today) "${scheduleState.todayCount}" else "${scheduleState.courseCount}", "${scope.title}口径 · 今日 ${scheduleState.todayCount} 节", ForestGreen),
-        DashboardMetric("待办", "${todoSummary.pending}", "${scope.title}命中 ${todoSummary.total} 项 · 已完成 ${todoSummary.done}", Ginkgo),
-        DashboardMetric("专注", "${focusSummary.minutes} 分钟", "记录 ${focusSummary.sessions} 轮 · ${scope.title}", MossGreen),
-        DashboardMetric("成绩", "${gradeSummary.count} 条", "优秀 ${gradeSummary.excellent} · 预警 ${gradeSummary.warning}", TeaGreen),
-        DashboardMetric("复习", "${reviewSummary.todayDue}", "逾期 ${reviewSummary.overdue} · 已形成记忆 ${reviewSummary.mastered}", MossGreen),
-        DashboardMetric("笔记", "${noteSummary.total} 篇", "覆盖 ${noteSummary.courseCount} 门课程", ForestGreen),
+        DashboardMetric("课表", if (scope == DashboardScope.Today) "${scheduleState.todayCount}" else "${scheduleState.courseCount}", "${scope.title}口径 · 今日 ${scheduleState.todayCount} 节", com.poxiao.app.ui.theme.ForestGreen),
+        DashboardMetric("待办", "${todoSummary.pending}", "${scope.title}命中 ${todoSummary.total} 项 · 已完成 ${todoSummary.done}", com.poxiao.app.ui.theme.Ginkgo),
+        DashboardMetric("专注", "${focusSummary.minutes} 分钟", "记录 ${focusSummary.sessions} 轮 · ${scope.title}", com.poxiao.app.ui.theme.MossGreen),
+        DashboardMetric("成绩", "${gradeSummary.count} 条", "优秀 ${gradeSummary.excellent} · 预警 ${gradeSummary.warning}", com.poxiao.app.ui.theme.TeaGreen),
+        DashboardMetric("复习", "${reviewSummary.todayDue}", "逾期 ${reviewSummary.overdue} · 已形成记忆 ${reviewSummary.mastered}", com.poxiao.app.ui.theme.MossGreen),
+        DashboardMetric("笔记", "${noteSummary.total} 篇", "覆盖 ${noteSummary.courseCount} 门课程", com.poxiao.app.ui.theme.ForestGreen),
     )
 }
 
@@ -446,37 +441,37 @@ private fun buildLearningDashboardTrends(
             title = "课程密度",
             value = if (scheduleState.courseCount == 0) "空" else "${scheduleState.courseCount} 节",
             detail = if (scheduleState.busiestDay.isBlank()) "本地还没有稳定的课表密度趋势。" else "${scheduleState.busiestDay} 是最高密度日，今天有 ${scheduleState.todayCount} 节。",
-            accent = ForestGreen,
+            accent = com.poxiao.app.ui.theme.ForestGreen,
         ),
         DashboardTrend(
             title = "执行节奏",
             value = "${todoSummary.done}/${todoSummary.total}",
             detail = if (todoSummary.total == 0) "${scope.title}还没有待办命中项。" else "待完成 ${todoSummary.pending} 项，其中 ${todoSummary.withGoal} 项带专注目标。",
-            accent = Ginkgo,
+            accent = com.poxiao.app.ui.theme.Ginkgo,
         ),
         DashboardTrend(
             title = "专注投入",
             value = "${focusSummary.minutes} 分钟",
             detail = if (focusSummary.topTask.isBlank()) "${scope.title}还没有足够的专注记录。" else "${scope.title}投入最多的是 ${focusSummary.topTask}，累计 ${focusSummary.topTaskMinutes} 分钟。",
-            accent = MossGreen,
+            accent = com.poxiao.app.ui.theme.MossGreen,
         ),
         DashboardTrend(
             title = "成绩状态",
             value = "${gradeSummary.excellent}/${gradeSummary.count}",
             detail = if (gradeSummary.count == 0) "还没有可分析的成绩缓存。" else "优秀 ${gradeSummary.excellent} 条，预警 ${gradeSummary.warning} 条。",
-            accent = TeaGreen,
+            accent = com.poxiao.app.ui.theme.TeaGreen,
         ),
         DashboardTrend(
             title = "复习执行",
             value = "${reviewSummary.completedRecent} 次",
             detail = if (reviewSummary.total == 0) "还没有形成复习计划。" else "当前待复习 ${reviewSummary.todayDue} 项，逾期 ${reviewSummary.overdue} 项，已形成记忆 ${reviewSummary.mastered} 项。",
-            accent = MossGreen,
+            accent = com.poxiao.app.ui.theme.MossGreen,
         ),
         DashboardTrend(
             title = "知识沉淀",
             value = "${noteSummary.total} 篇",
             detail = if (noteSummary.total == 0) "${scope.title}还没有新增笔记。" else "${scope.title}已沉淀 ${noteSummary.total} 篇笔记，覆盖 ${noteSummary.courseCount} 门课程。",
-            accent = ForestGreen,
+            accent = com.poxiao.app.ui.theme.ForestGreen,
         ),
     )
 }
@@ -557,7 +552,7 @@ private fun buildLearningDashboardRisks(
             level = "中",
             title = "课程堆叠偏高",
             body = "${scheduleState.busiestDay} 课程最满，共 ${scheduleState.busiestDayCount} 节，建议减少额外高强度任务。",
-            accent = Ginkgo,
+            accent = com.poxiao.app.ui.theme.Ginkgo,
         )
     }
     if (todoSummary.pending >= 8) {
@@ -565,7 +560,7 @@ private fun buildLearningDashboardRisks(
             level = "高",
             title = "待办堆积",
             body = "当前还有 ${todoSummary.pending} 项未完成，建议优先清理高优先和临期任务。",
-            accent = MossGreen,
+            accent = com.poxiao.app.ui.theme.MossGreen,
         )
     }
     if (gradeSummary.warning > 0) {
@@ -573,7 +568,7 @@ private fun buildLearningDashboardRisks(
             level = "高",
             title = "成绩预警",
             body = "已同步成绩中有 ${gradeSummary.warning} 条预警，建议优先回看对应课程并补充笔记。",
-            accent = TeaGreen,
+            accent = com.poxiao.app.ui.theme.TeaGreen,
         )
     }
     if (reviewSummary.overdue >= 4) {
@@ -581,7 +576,7 @@ private fun buildLearningDashboardRisks(
             level = "高",
             title = "复习积压",
             body = "当前有 ${reviewSummary.overdue} 项复习逾期，建议优先清理 ${reviewSummary.topCourse.ifBlank { "当前最重课程" }} 的短知识点。",
-            accent = MossGreen,
+            accent = com.poxiao.app.ui.theme.MossGreen,
         )
     }
     if (noteSummary.total == 0) {
@@ -593,7 +588,7 @@ private fun buildLearningDashboardRisks(
             } else {
                 "${scope.title}范围内还没有新增笔记，复盘材料可能不足。"
             },
-            accent = ForestGreen,
+            accent = com.poxiao.app.ui.theme.ForestGreen,
         )
     }
     if (risks.isEmpty()) {
@@ -601,7 +596,7 @@ private fun buildLearningDashboardRisks(
             level = "稳",
             title = "当前状态平衡",
             body = "本地数据没有明显风险项，可以继续按当前节奏推进。",
-            accent = ForestGreen,
+            accent = com.poxiao.app.ui.theme.ForestGreen,
         )
     }
     return risks

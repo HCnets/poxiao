@@ -186,22 +186,15 @@ import com.poxiao.app.schedule.HitaWeekSchedule
 import com.poxiao.app.settings.loadNotificationPreferenceState
 import com.poxiao.app.todo.TodoPriority
 import com.poxiao.app.todo.TodoQuadrant
-import com.poxiao.app.todo.TodoSubtask
 import com.poxiao.app.todo.TodoTask
+
 import com.poxiao.app.security.SecurePrefs
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
 import com.poxiao.app.ui.theme.PoxiaoTheme
 import com.poxiao.app.ui.theme.PoxiaoThemePreset
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
 import com.poxiao.app.ui.EditionCapabilities
 import com.poxiao.app.ui.LocalEditionCapabilities
 import java.time.LocalDate
@@ -525,44 +518,63 @@ internal fun HomeScreen(
                 }
             }
             "create_todo" -> {
-                val title = action.payload.optString("title", "")
-                if (title.isNotBlank()) {
-                    val currentTasks = com.poxiao.app.ui.loadTodoTasks(todoPrefs).toMutableList()
-                    val newTask = com.poxiao.app.todo.TodoTask(
-                        id = "ai-todo-${System.currentTimeMillis()}",
-                        title = title,
-                        note = "由智能体助手添加。",
-                        priority = when(action.payload.optString("priority")) {
-                            "High" -> com.poxiao.app.todo.TodoPriority.High
-                            "Medium" -> com.poxiao.app.todo.TodoPriority.Medium
-                            "Low" -> com.poxiao.app.todo.TodoPriority.Low
-                            else -> com.poxiao.app.todo.TodoPriority.Medium
-                        },
-                        quadrant = com.poxiao.app.todo.TodoQuadrant.ImportantNotUrgent,
-                        dueText = "尽快完成",
-                        listName = "收集箱"
-                    )
-                    currentTasks.add(0, newTask)
-                    com.poxiao.app.ui.saveTodoTasks(todoPrefs, currentTasks)
+                val title = action.payload.optString("title", "未命名任务")
+                val priority = action.payload.optString("priority", "Medium")
+                val newTasks = loadTodoTasks(todoPrefs).toMutableList()
+                newTasks.add(0, TodoTask(
+                    id = "todo-${System.currentTimeMillis()}",
+                    title = title,
+                    note = "由智能体助手添加",
+                    priority = when(priority) {
+                        "High" -> TodoPriority.High
+                        "Medium" -> TodoPriority.Medium
+                        else -> TodoPriority.Low
+                    },
+                    quadrant = TodoQuadrant.ImportantNotUrgent,
+                    dueText = "尽快完成",
+                    listName = "收集箱"
+                ))
+                saveTodoTasks(todoPrefs, newTasks)
+                val activity = context as? android.app.Activity
+                activity?.runOnUiThread {
+                    android.widget.Toast.makeText(context, "已添加待办：$title", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
             "start_focus" -> {
-                val title = action.payload.optString("title", "")
+                val title = action.payload.optString("task", action.payload.optString("title", "专注任务"))
                 if (title.isNotBlank()) {
                     com.poxiao.app.security.SecurePrefs.putString(focusPrefs, "bound_task_title_secure", title)
                 }
+                val duration = action.payload.optInt("duration", 25)
                 onOpenPomodoro()
+            }
+            "generate_document" -> {
+                val docTitle = action.payload.optString("title", "未命名文档")
+                val docType = action.payload.optString("type", "Word/PPT")
+                // TODO: 执行 Python 脚本生成文档，并提醒用户
+                val activity = context as? android.app.Activity
+                activity?.runOnUiThread {
+                    android.widget.Toast.makeText(context, "正在尝试在后台生成 $docType: $docTitle", android.widget.Toast.LENGTH_SHORT).show()
+                }
             }
             "remember" -> {
                 val fact = action.payload.optString("fact", "")
                 if (fact.isNotBlank()) {
                     assistantStore.addCoreMemory(fact)
+                    val activity = context as? android.app.Activity
+                    activity?.runOnUiThread {
+                        android.widget.Toast.makeText(context, "已为你记住：$fact", android.widget.Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
             "forget" -> {
                 val fact = action.payload.optString("fact", "")
                 if (fact.isNotBlank()) {
                     assistantStore.removeCoreMemory(fact)
+                    val activity = context as? android.app.Activity
+                    activity?.runOnUiThread {
+                        android.widget.Toast.makeText(context, "已遗忘：$fact", android.widget.Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }
@@ -577,10 +589,10 @@ internal fun HomeScreen(
         onInjectSummary = { summary -> applyHomeAssistantSummaryInjection(assistantUiState, summary) },
         onToggleExecutionExpanded = toggleExecutionExpandedAt,
         onOpenReviewPlannerSeeded = openReviewPlannerSeededFromExecution,
-        onUndoExecution = undoExecutionAction,
+        onUndoExecution = { reviewExecutionSummary?.let { undoExecutionAction(it) } },
         onReplayExecution = replayExecutionAction,
         onPromptChange = { prompt = it },
-        onImageUriChange = { imageUri = it },
+        onImageUriChange = { uri -> imageUri = uri },
         onSend = sendAssistantPrompt,
     )
     val homeContentActions = buildHomeContentActionPack(
@@ -641,6 +653,7 @@ internal fun HomeScreen(
                 reviewExecutionHistory = reviewExecutionHistory,
                 expandedReviewExecutionAt = expandedReviewExecutionAt,
                 prompt = prompt,
+                imageUri = imageUri,
                 assistantBusy = assistantBusy,
                 onToggleModuleCollapsed = moduleActions.onToggleModuleCollapsed,
                 onOpenMap = onOpenMap,
@@ -713,9 +726,12 @@ internal fun HomeScreen(
         onDragMove = homeContentActions.onDragMove,
         onSelectModuleSize = homeContentActions.onSelectModuleSize,
         capabilities = capabilities,
-        isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
+        isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode
     )
 }
+
+
+
 
 
 

@@ -28,10 +28,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 import kotlin.math.roundToInt
 
@@ -51,9 +47,9 @@ internal fun HomeWorkbenchEditorCard(
 ) {
     val palette = PoxiaoThemeState.palette
     GlassCard {
-        Text("工作台编排", style = MaterialTheme.typography.titleLarge, color = PineInk)
+        Text("工作台编排", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
-        Text("选择首页要保留哪些模块，按自己的使用节奏裁剪工作台。", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
+        Text("选择首页要保留哪些模块，按自己的使用节奏裁剪工作台。", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
             HomeModule.entries.forEach { module ->
@@ -65,7 +61,7 @@ internal fun HomeWorkbenchEditorCard(
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
-        Text("长按下面的模块卡可直接拖动排序。", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.62f))
+        Text("长按下面的模块卡可直接拖动排序。", style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.62f))
         Spacer(modifier = Modifier.height(12.dp))
         visibleModules.forEachIndexed { index, module ->
             key(module) {
@@ -87,8 +83,8 @@ internal fun HomeWorkbenchEditorCard(
                             )
                         },
                     cornerRadius = 18.dp,
-                    tint = if (isDragging) TeaGreen.copy(alpha = 0.28f) else palette.card.copy(alpha = 0.44f),
-                    borderColor = if (isDragging) ForestGreen.copy(alpha = 0.22f) else palette.cardBorder.copy(alpha = 0.22f),
+                    tint = if (isDragging) PoxiaoThemeState.palette.ambientGlow.copy(alpha = 0.28f) else palette.card.copy(alpha = 0.44f),
+                    borderColor = if (isDragging) PoxiaoThemeState.palette.primary.copy(alpha = 0.22f) else palette.cardBorder.copy(alpha = 0.22f),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -99,8 +95,8 @@ internal fun HomeWorkbenchEditorCard(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
-                            Text(module.title, style = MaterialTheme.typography.titleMedium, color = PineInk)
-                            Text(if (isDragging) "拖动中" else "长按后上下拖动", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.62f))
+                            Text(module.title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                            Text(if (isDragging) "拖动中" else "长按后上下拖动", style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.62f))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                                 HomeModuleSize.entries.forEach { sizePreset ->
                                     SelectionChip(
@@ -114,7 +110,7 @@ internal fun HomeWorkbenchEditorCard(
                         Text(
                             "≡",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = ForestDeep.copy(alpha = 0.7f),
+                            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f),
                             modifier = Modifier.padding(top = 4.dp, start = 12.dp),
                         )
                     }

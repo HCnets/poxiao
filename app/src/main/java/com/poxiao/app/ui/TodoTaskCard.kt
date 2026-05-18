@@ -23,14 +23,9 @@ import com.poxiao.app.ui.interactions.bouncyClick
 import com.poxiao.app.ui.interactions.rememberHapticManager
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
+import com.poxiao.app.ui.theme.ForestGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.WarmMist
 
 @Composable
 internal fun TodoTaskCard(
@@ -47,7 +42,7 @@ internal fun TodoTaskCard(
     canMoveUp: Boolean,
     canMoveDown: Boolean,
 ) {
-    val dueStatus = remember(task.dueText, task.done) { todoDueStatus(task) }
+    val dueStatus = todoDueStatus(task)
     val focusProgressLabel = if (task.focusGoal > 0) "专注 ${task.focusCount}/${task.focusGoal} 轮" else "专注 ${task.focusCount} 轮"
     val focusGoalReached = task.focusGoal > 0 && task.focusCount >= task.focusGoal
     val hapticManager = rememberHapticManager()
@@ -67,13 +62,13 @@ internal fun TodoTaskCard(
                         Text(
                             text = task.note, 
                             style = MaterialTheme.typography.bodyMedium, 
-                            color = ForestDeep.copy(alpha = if (task.done) 0.38f else 0.6f)
+                            color = com.poxiao.app.ui.theme.PineInk.copy(alpha = if (task.done) 0.38f else 0.6f)
                         )
                     }
                 }
                 ActionPill(
                     text = if (task.done) "已完成" else "完成",
-                    background = if (task.done) MossGreen.copy(alpha = 0.6f) else ForestGreen,
+                    background = if (task.done) com.poxiao.app.ui.theme.MossGreen.copy(alpha = 0.6f) else com.poxiao.app.ui.theme.ForestGreen,
                     onClick = {
                         if (!task.done) hapticManager.playSuccess() else hapticManager.playLightClick()
                         onToggle()
@@ -86,31 +81,31 @@ internal fun TodoTaskCard(
                 Text(
                     text = "${task.listName} · ${task.dueText}", 
                     style = MaterialTheme.typography.labelMedium, 
-                    color = ForestDeep.copy(alpha = 0.5f)
+                    color = com.poxiao.app.ui.theme.PineInk.copy(alpha = 0.5f)
                 )
             }
             if (task.reminderText.isNotBlank() || task.repeatText.isNotBlank()) {
                 Text(
                     text = "${task.reminderText.ifBlank { "不提醒" }} · ${task.repeatText}", 
                     style = MaterialTheme.typography.labelMedium, 
-                    color = ForestDeep.copy(alpha = 0.4f)
+                    color = PineInk.copy(alpha = 0.4f)
                 )
             }
             
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ActionPill(task.priority.title, when (task.priority) {
-                    TodoPriority.High -> Ginkgo
-                    TodoPriority.Medium -> TeaGreen
-                    TodoPriority.Low -> WarmMist
+                    TodoPriority.High -> com.poxiao.app.ui.theme.Ginkgo
+                    TodoPriority.Medium -> com.poxiao.app.ui.theme.TeaGreen
+                    TodoPriority.Low -> com.poxiao.app.ui.theme.WarmMist
                 }, onClick = {})
-                ActionPill(task.quadrant.title, TeaGreen, onClick = {})
-                ActionPill(focusProgressLabel, if (focusGoalReached) MossGreen else BambooGlass, onClick = {})
+                ActionPill(task.quadrant.title, com.poxiao.app.ui.theme.TeaGreen, onClick = {})
+                ActionPill(focusProgressLabel, if (focusGoalReached) com.poxiao.app.ui.theme.MossGreen else BambooGlass, onClick = {})
             }
             
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!task.done) ActionPill("顺延", CloudWhite.copy(alpha = 0.7f), onClick = onPostpone)
                 ActionPill("绑定专注", ForestGreen.copy(alpha = 0.8f), onClick = onBindPomodoro)
-                ActionPill("提醒", Ginkgo.copy(alpha = 0.8f), onClick = onNotify)
+                ActionPill("提醒", com.poxiao.app.ui.theme.Ginkgo.copy(alpha = 0.8f), onClick = onNotify)
                 if (canMoveUp) ActionPill("上移", CloudWhite.copy(alpha = 0.5f), onClick = onMoveUp)
                 if (canMoveDown) ActionPill("下移", CloudWhite.copy(alpha = 0.5f), onClick = onMoveDown)
             }
@@ -118,13 +113,13 @@ internal fun TodoTaskCard(
                 Text(
                     if (focusGoalReached) "本任务的专注目标已完成。" else "距离专注目标还差 ${task.focusGoal - task.focusCount} 轮。",
                     style = MaterialTheme.typography.bodySmall,
-                    color = ForestDeep.copy(alpha = 0.72f),
+                    color = PineInk.copy(alpha = 0.72f),
                 )
             }
             if (task.tags.isNotEmpty()) {
                 Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     task.tags.forEach { tag ->
-                        ActionPill(tag, Ginkgo, onClick = {})
+                        ActionPill(tag, com.poxiao.app.ui.theme.Ginkgo, onClick = {})
                     }
                 }
             }
@@ -140,12 +135,12 @@ internal fun TodoTaskCard(
                                 Text(
                                     text = subtask.title,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = ForestDeep.copy(alpha = if (subtask.done) 0.56f else 0.82f),
+                                    color = PineInk.copy(alpha = if (subtask.done) 0.56f else 0.82f),
                                     modifier = Modifier.fillMaxWidth(0.72f),
                                 )
                                 ActionPill(
                                     text = if (subtask.done) "已完成" else "完成",
-                                    background = if (subtask.done) MossGreen else ForestGreen,
+                                    background = if (subtask.done) com.poxiao.app.ui.theme.MossGreen else ForestGreen,
                                     onClick = { onToggleSubtask(index) },
                                 )
                             }

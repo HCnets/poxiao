@@ -44,10 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.schedule.AcademicRepository
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.WarmMist
 
 @Composable
 internal fun MoreScreen(
@@ -147,17 +144,17 @@ internal fun MoreScreen(
                         modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        ActionPill("复制备份", ForestGreen) {
+                        ActionPill("复制备份", PoxiaoThemeState.palette.primary) {
                             val result = copyLocalBackupPayload(context, clipboard)
                             backupText = result.text
                             backupStatus = result.status
                         }
-                        ActionPill("从剪贴板粘贴", WarmMist) {
+                        ActionPill("从剪贴板粘贴", PoxiaoThemeState.palette.backgroundTop) {
                             val result = pasteLocalBackupPayload(context, clipboard)
                             backupText = result.text
                             backupStatus = result.status
                         }
-                        ActionPill("执行恢复", Ginkgo) {
+                        ActionPill("执行恢复", PoxiaoThemeState.palette.islandEnd) {
                             backupStatus = restoreLocalBackup(context, backupText)
                         }
                     }
@@ -237,14 +234,14 @@ private fun VersionFooter(
             Spacer(modifier = Modifier.height(4.dp))
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = ForestGreen.copy(alpha = 0.1f * badgeAlpha),
-                border = BorderStroke(0.5.dp, ForestGreen.copy(alpha = 0.2f * badgeAlpha))
+                color = PoxiaoThemeState.palette.primary.copy(alpha = 0.1f * badgeAlpha),
+                border = BorderStroke(0.5.dp, PoxiaoThemeState.palette.primary.copy(alpha = 0.2f * badgeAlpha))
             ) {
                 Text(
                     text = "参赛主版本",
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = ForestGreen
+                    color = PoxiaoThemeState.palette.primary
                 )
             }
         }

@@ -37,6 +37,7 @@ internal fun HomeModuleRenderer(
     expandedReviewExecutionAt: Long?,
     prompt: String,
     assistantBusy: Boolean,
+    imageUri: android.net.Uri?,
     onToggleModuleCollapsed: (HomeModule) -> Unit,
     onOpenMap: () -> Unit,
     onOpenScheduleDay: () -> Unit,
@@ -56,6 +57,7 @@ internal fun HomeModuleRenderer(
     onUndoExecution: (ReviewBridgeExecutionSummary) -> Unit,
     onReplayExecution: (ReviewBridgeExecutionSummary) -> Unit,
     onPromptChange: (String) -> Unit,
+    onImageUriChange: (android.net.Uri?) -> Unit,
     onSend: () -> Unit,
     onActionClick: ((ParsedAction) -> Unit)? = null,
     isToxicInterviewMode: Boolean = false,
@@ -141,6 +143,7 @@ internal fun HomeModuleRenderer(
             expandedReviewExecutionAt = expandedReviewExecutionAt,
             prompt = prompt,
             assistantBusy = assistantBusy,
+            imageUri = imageUri,
             onToggleCollapsed = { onToggleModuleCollapsed(module) },
             onSelectConversation = onSelectConversation,
             onCreateConversation = onCreateConversation,
@@ -154,8 +157,10 @@ internal fun HomeModuleRenderer(
             onUndoExecution = onUndoExecution,
             onReplayExecution = onReplayExecution,
             onPromptChange = onPromptChange,
+            onImageUriChange = onImageUriChange,
             onSend = onSend,
-            onActionClick = onActionClick
+            onActionClick = onActionClick,
+            isToxicInterviewMode = isToxicInterviewMode
         )
     }
 }

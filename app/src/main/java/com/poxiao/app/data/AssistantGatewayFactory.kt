@@ -31,7 +31,7 @@ data class DeepSeekAssistantConfig(
 class DeepSeekAssistantGateway(
     private val config: DeepSeekAssistantConfig = DeepSeekAssistantConfig.fromBuildConfig(),
 ) : HiagentGateway {
-    override suspend fun sendText(message: String, history: List<ChatMessage>): ChatMessage {
+    override suspend fun sendText(message: String, history: List<ChatMessage>, imageUri: String?, imageBase64: String?): ChatMessage {
         val now = System.currentTimeMillis()
         val trimmed = message.trim()
         if (trimmed.isBlank()) {

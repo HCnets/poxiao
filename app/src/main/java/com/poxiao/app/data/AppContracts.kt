@@ -10,6 +10,7 @@ data class ChatMessage(
     val content: String,
     val reasoningContent: String? = null,
     val imageUri: String? = null,
+    val imageBase64: String? = null,
     val timestamp: Long,
 )
 
@@ -74,7 +75,7 @@ enum class AssistantProviderType {
 }
 
 interface HiagentGateway {
-    suspend fun sendText(message: String, history: List<ChatMessage> = emptyList()): ChatMessage
+    suspend fun sendText(message: String, history: List<ChatMessage> = emptyList(), imageUri: String? = null, imageBase64: String? = null): ChatMessage
     suspend fun sendVoice(audioUri: String): ChatMessage
     suspend fun sendImage(imageUri: String, prompt: String): ChatMessage
     fun capability(): AssistantCapability
@@ -171,7 +172,7 @@ interface LocalSyncRepository {
 }
 
 class PreviewHiagentGateway : HiagentGateway {
-    override suspend fun sendText(message: String, history: List<ChatMessage>): ChatMessage {
+    override suspend fun sendText(message: String, history: List<ChatMessage>, imageUri: String?, imageBase64: String?): ChatMessage {
         delay(320)
         return ChatMessage(
             id = "assistant-${System.currentTimeMillis()}",

@@ -33,5 +33,6 @@ internal data class HomeModuleActionPack(
     val onUndoExecution: (ReviewBridgeExecutionSummary) -> Unit,
     val onReplayExecution: (ReviewBridgeExecutionSummary) -> Unit,
     val onPromptChange: (String) -> Unit,
+    val onImageUriChange: (android.net.Uri?) -> Unit,
     val onSend: () -> Unit,
 )

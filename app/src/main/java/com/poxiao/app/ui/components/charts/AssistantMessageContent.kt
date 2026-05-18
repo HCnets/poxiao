@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
  * ```kotlin
  * AssistantMessageContent(
  *     content = message.content,
- *     textColor = PineInk,
+ *     textColor = PoxiaoThemeState.palette.ink,
  *     textStyle = MaterialTheme.typography.bodyLarge,
  *     modifier = Modifier.padding(14.dp),
  * )

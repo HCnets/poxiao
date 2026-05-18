@@ -37,11 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.schedule.AcademicRepository
 import com.poxiao.app.security.SecurePrefs
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.WarmMist
 import kotlinx.coroutines.launch
 
 @Composable
@@ -113,9 +109,9 @@ internal fun AcademicAccountScreen(
         else -> "未登录"
     }
     val accountStatusAccent = when {
-        uiState.loading -> Ginkgo
-        uiState.authExpired && hasBoundAccount -> WarmMist
-        uiState.loggedIn && hasBoundAccount -> ForestGreen
+        uiState.loading -> PoxiaoThemeState.palette.islandEnd
+        uiState.authExpired && hasBoundAccount -> PoxiaoThemeState.palette.backgroundTop
+        uiState.loggedIn && hasBoundAccount -> PoxiaoThemeState.palette.primary
         else -> palette.softText
     }
     val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -197,7 +193,7 @@ internal fun AcademicAccountScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text("教务账号", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
-                        ActionPill("返回", WarmMist, onClick = onBack)
+                        ActionPill("返回", PoxiaoThemeState.palette.backgroundTop, onClick = onBack)
                     }
                 }
             }
@@ -258,7 +254,7 @@ internal fun AcademicAccountScreen(
                             avatarPicker.launch("image/*")
                         }
                         if (hasBoundAccount && accountProfile.avatarUri.isNotBlank()) {
-                            ActionPill("恢复默认", WarmMist) {
+                            ActionPill("恢复默认", PoxiaoThemeState.palette.backgroundTop) {
                                 val updated = accountProfile.copy(avatarUri = "")
                                 accountProfile = updated
                                 if (isLikelyCompleteAcademicStudentId(boundStudentId)) {
@@ -346,10 +342,10 @@ internal fun AcademicAccountScreen(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            ActionPill("刷新课表", MossGreen) {
+                            ActionPill("刷新课表", PoxiaoThemeState.palette.secondary) {
                                 scope.launch { repository.refresh() }
                             }
-                            ActionPill("退出登录", WarmMist) {
+                            ActionPill("退出登录", PoxiaoThemeState.palette.backgroundTop) {
                                 logoutInProgress = true
                                 repository.logout()
                                 clearCurrentAcademicBinding(schedulePrefs)
@@ -386,7 +382,7 @@ internal fun AcademicAccountScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         ActionPill(
                             text = if (uiState.loading) "连接中" else "连接教务",
-                            background = ForestGreen,
+                            background = PoxiaoThemeState.palette.primary,
                         ) {
                             scope.launch {
                                 repository.login(loginStudentId.trim(), loginPassword)

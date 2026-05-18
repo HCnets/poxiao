@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp as lerpColor
 import com.poxiao.app.schedule.AcademicUiState
 import com.poxiao.app.security.SecurePrefs
+import com.poxiao.app.ui.theme.ForestGreen
+import com.poxiao.app.ui.theme.PineInk
 import com.poxiao.app.ui.theme.PoxiaoPalette
 
 internal data class MoreAccountSummary(
@@ -71,8 +73,8 @@ internal fun buildMoreAccountSummary(
     val accountStatusAccent = when {
         uiState.loading -> com.poxiao.app.ui.theme.Ginkgo
         uiState.authExpired && hasBoundAccount -> com.poxiao.app.ui.theme.WarmMist
-        uiState.loggedIn && hasBoundAccount -> com.poxiao.app.ui.theme.ForestGreen
-        else -> palette.softText
+        uiState.loggedIn && hasBoundAccount -> ForestGreen
+        else -> PineInk.copy(alpha = 0.6f)
     }
     return MoreAccountSummary(
         displayName = displayName,
@@ -80,7 +82,7 @@ internal fun buildMoreAccountSummary(
         accountProfile = accountProfile,
         hasBoundAccount = hasBoundAccount,
         accountStatusText = accountStatusText,
-        accountStatusAccent = accountStatusAccent,
+        accountStatusAccent = accountStatusAccent
     )
 }
 

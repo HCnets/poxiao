@@ -26,10 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
 internal fun HomeLine(
@@ -58,11 +55,11 @@ internal fun HomeLine(
             modifier = Modifier
                 .size(if (sizePreset == HomeModuleSize.Hero) 12.dp else if (sizePreset == HomeModuleSize.Compact) 8.dp else 10.dp)
                 .clip(CircleShape)
-                .background(Brush.radialGradient(listOf(TeaGreen, ForestGreen))),
+                .background(Brush.radialGradient(listOf(PoxiaoThemeState.palette.ambientGlow, PoxiaoThemeState.palette.primary))),
         )
         Column {
-            Text("$time  $title", style = titleStyle, color = PineInk)
-            Text(body, style = bodyStyle, color = ForestDeep.copy(alpha = 0.72f))
+            Text("$time  $title", style = titleStyle, color = PoxiaoThemeState.palette.ink)
+            Text(body, style = bodyStyle, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         }
     }
 }
@@ -85,7 +82,7 @@ internal fun HomeHeroStat(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(label, style = MaterialTheme.typography.labelLarge, color = accent)
-            Text(value, style = MaterialTheme.typography.titleMedium, color = PineInk)
+            Text(value, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
         }
     }
 }
@@ -129,12 +126,12 @@ internal fun HomeQuickEntry(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = PineInk,
+                    color = PoxiaoThemeState.palette.ink,
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = ForestDeep.copy(alpha = 0.68f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

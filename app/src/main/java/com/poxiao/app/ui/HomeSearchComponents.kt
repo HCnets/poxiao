@@ -22,13 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.TeaGreen
 
 @Composable
 internal fun SearchResultRow(
@@ -36,11 +30,11 @@ internal fun SearchResultRow(
     onClick: () -> Unit,
 ) {
     val accent = when (result.category) {
-        HomeSearchCategory.Course -> ForestGreen
-        HomeSearchCategory.Note -> PineInk
-        HomeSearchCategory.Todo -> Ginkgo
-        HomeSearchCategory.Grade -> MossGreen
-        HomeSearchCategory.Building -> TeaGreen
+        HomeSearchCategory.Course -> PoxiaoThemeState.palette.primary
+        HomeSearchCategory.Note -> PoxiaoThemeState.palette.ink
+        HomeSearchCategory.Todo -> PoxiaoThemeState.palette.islandEnd
+        HomeSearchCategory.Grade -> PoxiaoThemeState.palette.secondary
+        HomeSearchCategory.Building -> PoxiaoThemeState.palette.ambientGlow
     }
     val palette = PoxiaoThemeState.palette
     Surface(
@@ -71,21 +65,21 @@ internal fun SearchResultRow(
                 Text(
                     text = result.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = PineInk,
+                    color = PoxiaoThemeState.palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = "${result.category.title} · ${result.subtitle}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = ForestDeep.copy(alpha = 0.72f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = result.detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = ForestDeep.copy(alpha = 0.64f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.64f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

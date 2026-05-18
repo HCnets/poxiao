@@ -37,11 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.poxiao.app.schedule.HitaCourseBlock
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.BambooStroke
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.time.LocalDate
 
 @Composable
@@ -66,8 +62,8 @@ internal fun DaySummaryCard(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = PineInk)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.74f))
+            Text(title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.74f))
         }
     }
 }
@@ -93,14 +89,14 @@ internal fun TrendInsightCard(
             Text(
                 headline,
                 style = MaterialTheme.typography.titleMedium,
-                color = PineInk,
+                color = PoxiaoThemeState.palette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 body,
                 style = MaterialTheme.typography.bodySmall,
-                color = ForestDeep.copy(alpha = 0.74f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.74f),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -132,7 +128,7 @@ internal fun CourseCell(
             hasConflict -> Color(0xFFF6E0D2)
             isSelected -> Color.White.copy(alpha = 0.34f)
             isRelated -> Color.White.copy(alpha = 0.28f)
-            primaryReview != null -> Ginkgo.copy(alpha = 0.24f)
+            primaryReview != null -> PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.24f)
             else -> Color.White.copy(alpha = 0.22f)
         },
         border = BorderStroke(
@@ -141,7 +137,7 @@ internal fun CourseCell(
                 hasConflict -> Color(0xFFD39B74)
                 isSelected -> Color.White.copy(alpha = 0.28f)
                 isRelated -> BambooStroke.copy(alpha = 0.2f)
-                primaryReview != null -> Ginkgo.copy(alpha = 0.4f)
+                primaryReview != null -> PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.4f)
                 else -> BambooStroke.copy(alpha = 0.14f)
             },
         ),
@@ -154,7 +150,7 @@ internal fun CourseCell(
     ) {
         if (primaryCourse == null && primaryReview == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("留白", style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.35f))
+                Text("留白", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.35f))
             }
         } else if (primaryCourse != null) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -168,7 +164,7 @@ internal fun CourseCell(
                 Text(
                     if (hasConflict) "发生冲突" else primaryCourse.courseName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = PineInk,
+                    color = PoxiaoThemeState.palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -176,8 +172,8 @@ internal fun CourseCell(
                     val conflictText = if (reviewBlocks.isNotEmpty()) "课程与复习冲突" else "${courses.size} 门课程冲突"
                     Text(conflictText, style = MaterialTheme.typography.bodySmall, color = Color(0xFF9A5B34))
                 } else {
-                    Text(primaryCourse.classroom, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.72f))
-                    Text(primaryCourse.teacher.ifBlank { "教师待补充" }, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.68f))
+                    Text(primaryCourse.classroom, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
+                    Text(primaryCourse.teacher.ifBlank { "教师待补充" }, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
             }
         } else if (primaryReview != null) {
@@ -191,7 +187,7 @@ internal fun CourseCell(
                     if (primaryReview.suggestedMajorIndex != null) {
                         Surface(
                             shape = CircleShape,
-                            color = Ginkgo.copy(alpha = 0.2f),
+                            color = PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.2f),
                             modifier = Modifier.size(24.dp).clickable { onReviewClick(primaryReview) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -203,7 +199,7 @@ internal fun CourseCell(
                 Text(
                     primaryReview.title,
                     style = MaterialTheme.typography.titleSmall,
-                    color = PineInk,
+                    color = PoxiaoThemeState.palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -217,7 +213,7 @@ internal fun CourseCell(
                     Text(
                         "专注 ${primaryReview.focusCount}/${primaryReview.focusGoal}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = ForestDeep.copy(alpha = 0.7f)
+                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -265,14 +261,14 @@ internal fun MonthCell(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(Brush.radialGradient(listOf(Ginkgo, Color.Transparent))),
+                            .background(Brush.radialGradient(listOf(PoxiaoThemeState.palette.islandEnd, Color.Transparent))),
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                 }
                 Text(
                     date.dayOfMonth.toString(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (selected) PineInk else ForestDeep,
+                    color = if (selected) PoxiaoThemeState.palette.ink else PoxiaoThemeState.palette.ink,
                 )
                 if (active) {
                     Spacer(modifier = Modifier.height(3.dp))
@@ -281,7 +277,7 @@ internal fun MonthCell(
                             .width(16.dp)
                             .height(4.dp)
                             .clip(CircleShape)
-                            .background(Brush.horizontalGradient(listOf(MossGreen, TeaGreen))),
+                            .background(Brush.horizontalGradient(listOf(PoxiaoThemeState.palette.secondary, PoxiaoThemeState.palette.ambientGlow))),
                     )
                 }
             }

@@ -67,13 +67,8 @@ import com.poxiao.app.ui.ActionPill
 import com.poxiao.app.ui.EditionCapabilities
 import com.poxiao.app.ui.LiquidGlassCard
 import com.poxiao.app.ui.LocalEditionCapabilities
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PoxiaoThemePreset
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -88,12 +83,12 @@ private enum class ExportBundle(
     val subtitle: String,
     val accent: Color,
 ) {
-    Schedule("课表摘要", "导出当前课程安排与日程重点。", ForestGreen),
-    Review("复习计划摘要", "导出今日复习、错题来源与冲刺重点。", TeaGreen),
-    Grade("成绩趋势摘要", "导出成绩表现、状态与学期概览。", MossGreen),
-    Learning("学习数据摘要", "导出课表、待办、专注、成绩与笔记总览。", ForestGreen),
-    Todo("待办周报", "导出待办推进、目标任务和重点事项。", Ginkgo),
-    Focus("专注周报", "导出专注时长、任务投入与近期走势。", TeaGreen),
+    Schedule("课表摘要", "导出当前课程安排与日程重点。", com.poxiao.app.ui.theme.ForestGreen),
+    Review("复习计划摘要", "导出今日复习、错题来源与冲刺重点。", com.poxiao.app.ui.theme.TeaGreen),
+    Grade("成绩趋势摘要", "导出成绩表现、状态与学期概览。", com.poxiao.app.ui.theme.MossGreen),
+    Learning("学习数据摘要", "导出课表、待办、专注、成绩与笔记总览。", com.poxiao.app.ui.theme.ForestGreen),
+    Todo("待办周报", "导出待办推进、目标任务和重点事项。", com.poxiao.app.ui.theme.Ginkgo),
+    Focus("专注周报", "导出专注时长、任务投入与近期走势。", com.poxiao.app.ui.theme.TeaGreen),
 }
 
 private enum class ExportTemplate(val title: String) {

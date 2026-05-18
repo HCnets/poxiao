@@ -21,12 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.todo.TodoQuadrant
 import com.poxiao.app.todo.TodoTask
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
 internal fun TodoOverviewCard(
@@ -37,15 +32,15 @@ internal fun TodoOverviewCard(
     quadrantCounts: Map<TodoQuadrant, Int>,
 ) {
     GlassCard(modifier = modifier) {
-        Text("待办工作台", style = MaterialTheme.typography.headlineMedium, color = PineInk)
+        Text("待办工作台", style = MaterialTheme.typography.headlineMedium, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(8.dp))
-        Text("支持四象限、自定义任务、提醒、重复与清单归类。", style = MaterialTheme.typography.bodyLarge, color = ForestDeep.copy(alpha = 0.78f))
+        Text("支持四象限、自定义任务、提醒、重复与清单归类。", style = MaterialTheme.typography.bodyLarge, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.78f))
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            MetricCard("总任务", tasks.size.toString(), ForestGreen)
-            MetricCard("已完成", completedCount.toString(), MossGreen)
-            MetricCard("专注回写", "${focusCount} 次", Ginkgo)
-            MetricCard("目标达成", tasks.count { it.focusGoal > 0 && it.focusCount >= it.focusGoal }.toString(), TeaGreen)
+            MetricCard("总任务", tasks.size.toString(), PoxiaoThemeState.palette.primary)
+            MetricCard("已完成", completedCount.toString(), PoxiaoThemeState.palette.secondary)
+            MetricCard("专注回写", "${focusCount} 次", PoxiaoThemeState.palette.islandEnd)
+            MetricCard("目标达成", tasks.count { it.focusGoal > 0 && it.focusCount >= it.focusGoal }.toString(), PoxiaoThemeState.palette.ambientGlow)
         }
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -53,11 +48,11 @@ internal fun TodoOverviewCard(
                 Surface(shape = RoundedCornerShape(22.dp), color = Color.White.copy(alpha = 0.54f), modifier = Modifier.width(164.dp)) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text(item.title, style = MaterialTheme.typography.titleMedium, color = PineInk, modifier = Modifier.fillMaxWidth(0.72f))
-                            Text("${quadrantCounts[item] ?: 0}", style = MaterialTheme.typography.titleMedium, color = ForestGreen)
+                            Text(item.title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink, modifier = Modifier.fillMaxWidth(0.72f))
+                            Text("${quadrantCounts[item] ?: 0}", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.primary)
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.7f), maxLines = 2)
+                        Text(item.subtitle, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f), maxLines = 2)
                     }
                 }
             }

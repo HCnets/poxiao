@@ -54,15 +54,13 @@ import com.poxiao.app.data.CampusLocation
 import com.poxiao.app.data.PreviewCampusMapGateway
 import com.poxiao.app.security.SecurePrefs
 import com.poxiao.app.ui.theme.BambooStroke
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.PineInk
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import kotlinx.coroutines.launch
 
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun CampusMapScreen(
@@ -335,22 +333,22 @@ private fun MapSectionCard(
                     Text(
                         "\u5de5\u5177\u4e2d\u5fc3",
                         style = MaterialTheme.typography.labelMedium,
-                        color = ForestDeep.copy(alpha = 0.6f),
+                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.6f),
                     )
-                    Text(title, style = MaterialTheme.typography.headlineMedium, color = PineInk)
+                    Text(title, style = MaterialTheme.typography.headlineMedium, color = PoxiaoThemeState.palette.ink)
                 }
                 IconButton(onClick = onTrailingClick) {
                     Icon(
                         imageVector = Icons.Rounded.ArrowBack,
                         contentDescription = "Back",
-                        tint = PineInk.copy(alpha = 0.8f)
+                        tint = PoxiaoThemeState.palette.ink.copy(alpha = 0.8f)
                     )
                 }
             }
             Text(
                 body,
                 style = MaterialTheme.typography.bodyMedium,
-                color = ForestDeep.copy(alpha = 0.8f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.8f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -376,7 +374,7 @@ private fun MapSearchField(
                 Icon(
                     imageVector = Icons.Rounded.Search,
                     contentDescription = "Search",
-                    tint = PineInk.copy(alpha = 0.6f)
+                    tint = PoxiaoThemeState.palette.ink.copy(alpha = 0.6f)
                 )
             },
             modifier = Modifier.fillMaxWidth(),
@@ -386,9 +384,9 @@ private fun MapSearchField(
                 unfocusedContainerColor = Color.Transparent,
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
-                focusedTextColor = PineInk,
-                unfocusedTextColor = PineInk,
-                cursorColor = PineInk,
+                focusedTextColor = PoxiaoThemeState.palette.ink,
+                unfocusedTextColor = PoxiaoThemeState.palette.ink,
+                cursorColor = PoxiaoThemeState.palette.ink,
             ),
             singleLine = true,
         )
@@ -406,11 +404,11 @@ private fun MapSectionTitle(title: String, body: String) {
             modifier = Modifier.fillMaxWidth(0.85f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleLarge, color = PineInk)
+            Text(title, style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
             Text(
                 body,
                 style = MaterialTheme.typography.bodyMedium,
-                color = ForestDeep.copy(alpha = 0.7f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -477,14 +475,14 @@ private fun MapPointCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.titleLarge,
-                    color = PineInk,
+                    color = PoxiaoThemeState.palette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodySmall,
-                    color = ForestDeep.copy(alpha = 0.7f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -499,18 +497,18 @@ private fun MapPointCard(
                         Icon(
                             imageVector = if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = "Favorite",
-                            tint = if (favorite) Color(0xFFE57373) else PineInk.copy(alpha = 0.4f)
+                            tint = if (favorite) Color(0xFFE57373) else PoxiaoThemeState.palette.ink.copy(alpha = 0.4f)
                         )
                     }
                 }
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = PineInk.copy(alpha = 0.05f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.05f),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Navigation,
                         contentDescription = "Navigate",
-                        tint = PineInk.copy(alpha = 0.8f),
+                        tint = PoxiaoThemeState.palette.ink.copy(alpha = 0.8f),
                         modifier = Modifier.padding(8.dp)
                     )
                 }
@@ -530,7 +528,7 @@ private fun MapMetaPill(text: String) {
             text = text,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelMedium,
-            color = ForestDeep.copy(alpha = 0.85f),
+            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.85f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -552,7 +550,7 @@ private fun MapFavoriteChip(
             text = text,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             style = MaterialTheme.typography.labelLarge,
-            color = PineInk,
+            color = PoxiaoThemeState.palette.ink,
         )
     }
 }
@@ -564,12 +562,12 @@ private fun MapFilterChip(
     onClick: () -> Unit,
 ) {
     val animatedColor by animateColorAsState(
-        targetValue = if (selected) PineInk else Color.White.copy(alpha = 0.4f),
+        targetValue = if (selected) PoxiaoThemeState.palette.ink else Color.White.copy(alpha = 0.4f),
         animationSpec = tween(200),
         label = "chipColor"
     )
     val animatedTextColor by animateColorAsState(
-        targetValue = if (selected) Color.White else PineInk,
+        targetValue = if (selected) Color.White else PoxiaoThemeState.palette.ink,
         animationSpec = tween(200),
         label = "chipTextColor"
     )
@@ -602,11 +600,11 @@ private fun MapHintCard(title: String, body: String) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = PineInk)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
             Text(
                 body,
                 style = MaterialTheme.typography.bodyMedium,
-                color = ForestDeep.copy(alpha = 0.8f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.8f),
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -641,14 +639,14 @@ private fun MapDetailCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     MapMetaPill("\u70b9\u4f4d\u8be6\u60c5")
-                    Text(point.name, style = MaterialTheme.typography.headlineMedium, color = PineInk)
-                    Text(pointGroupTitle(point), style = MaterialTheme.typography.bodyMedium, color = ForestDeep.copy(alpha = 0.8f))
+                    Text(point.name, style = MaterialTheme.typography.headlineMedium, color = PoxiaoThemeState.palette.ink)
+                    Text(pointGroupTitle(point), style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.8f))
                 }
                 IconButton(onClick = onToggleFavorite) {
                     Icon(
                         imageVector = if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                         contentDescription = "Favorite",
-                        tint = if (favorite) Color(0xFFE57373) else PineInk.copy(alpha = 0.4f)
+                        tint = if (favorite) Color(0xFFE57373) else PoxiaoThemeState.palette.ink.copy(alpha = 0.4f)
                     )
                 }
             }
@@ -657,7 +655,7 @@ private fun MapDetailCard(
                 Text(
                     text = "\u9644\u8fd1\u670d\u52a1",
                     style = MaterialTheme.typography.titleSmall,
-                    color = PineInk.copy(alpha = 0.7f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f),
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(nearbyServiceItems(point)) { item ->
@@ -669,14 +667,14 @@ private fun MapDetailCard(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = PineInk.copy(alpha = 0.05f),
+                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.05f),
                     modifier = Modifier.clickable(onClick = onToggleHome).weight(1f),
                 ) {
                     Text(
                         text = if (inHome) "\u79fb\u51fa\u9996\u9875" else "\u52a0\u5165\u9996\u9875",
                         modifier = Modifier.padding(vertical = 12.dp),
                         style = MaterialTheme.typography.labelLarge,
-                        color = PineInk,
+                        color = PoxiaoThemeState.palette.ink,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center
                     )
                 }

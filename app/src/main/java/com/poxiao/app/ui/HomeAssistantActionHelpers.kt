@@ -1,7 +1,14 @@
 package com.poxiao.app.ui
 
+
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Base64
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import com.poxiao.app.data.AssistantContextSummary
 import com.poxiao.app.data.AssistantConversation
 import com.poxiao.app.data.AssistantMockExecution
@@ -11,6 +18,7 @@ import com.poxiao.app.data.AssistantToolDefinition
 import com.poxiao.app.data.AssistantToolKit
 import com.poxiao.app.data.ChatMessage
 import com.poxiao.app.data.HiagentGateway
+import com.poxiao.app.data.agent.MultiAgentRouter
 import com.poxiao.app.review.ReviewPlannerSeed
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -57,6 +65,7 @@ internal fun buildAssistantSendPreparation(
     activeConversationId: String,
     input: String,
     imageUri: android.net.Uri?,
+    imageBase64: String?,
     assistantSummaries: List<AssistantContextSummary>,
     assistantTools: List<AssistantToolDefinition>,
     localExecution: AssistantMockExecution,
@@ -67,8 +76,9 @@ internal fun buildAssistantSendPreparation(
     val userMessage = ChatMessage(
         id = "user-$now",
         role = "user",
-        content = input,
+        content = input, // 此处的 input 已经是上层传进来的 cleanInput
         imageUri = imageUri?.toString(),
+        imageBase64 = imageBase64,
         timestamp = now,
     )
     val pendingId = "assistant-pending-$now"
@@ -114,11 +124,15 @@ internal suspend fun requestAssistantReply(
     gateway: HiagentGateway,
     requestPayload: String,
     requestHistory: List<ChatMessage>,
+    imageUri: String? = null,
+    imageBase64: String? = null,
 ): ChatMessage {
     return runCatching {
         gateway.sendText(
             message = requestPayload,
             history = requestHistory,
+            imageUri = imageUri,
+            imageBase64 = imageBase64,
         )
     }.getOrElse {
         ChatMessage(
@@ -320,9 +334,44 @@ internal fun applyHomeAssistantSend(
 
     scope.launch {
         assistantUiState.assistantBusy.value = true
+        
+        // 1. 获取目标大模型类型
+        val targetProvider = MultiAgentRouter.Companion.classify(input)
+
+        // 2. 剥离掉强制路由前缀（消音器），避免模型产生幻觉
+        val cleanInput = MultiAgentRouter.Companion.stripRoutingPrefix(input)
+
+        // 解析图片为 Base64 并进行适当压缩 (防止 Payload Too Large)
+        val imageBase64 = imageUri?.let { uri ->
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { stream ->
+                        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeStream(stream, null, options)
+                        
+                        // 计算缩放比例，限制最大宽高为 1024
+                        var scale = 1
+                        while (options.outWidth / scale > 1024 || options.outHeight / scale > 1024) {
+                            scale *= 2
+                        }
+                        
+                        val decodeOptions = BitmapFactory.Options().apply { inSampleSize = scale }
+                        context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                            val bitmap = BitmapFactory.decodeStream(inputStream, null, decodeOptions)
+                            val outputStream = ByteArrayOutputStream()
+                            bitmap?.compress(Bitmap.CompressFormat.JPEG, 70, outputStream)
+                            val bytes = outputStream.toByteArray()
+                            bitmap?.recycle()
+                            Base64.encodeToString(bytes, Base64.NO_WRAP)
+                        }
+                    }
+                }.getOrNull()
+            }
+        }
+
         val localExecutionResult = resolveHomeAssistantLocalExecution(
             context = context,
-            input = input,
+            input = cleanInput, // 使用消音后的干净输入
             assistantSummaries = assistantSummaries,
             toolKit = toolKit,
             assistantPermissionState = assistantUiState.assistantPermissionState.value,
@@ -336,8 +385,9 @@ internal fun applyHomeAssistantSend(
         val preparation = buildAssistantSendPreparation(
         conversations = assistantUiState.conversations,
         activeConversationId = assistantUiState.activeConversationId.value,
-        input = input,
+        input = cleanInput,
         imageUri = imageUri,
+        imageBase64 = imageBase64,
         assistantSummaries = assistantSummaries,
             assistantTools = assistantTools,
             localExecution = localExecutionResult.localExecution,
@@ -357,6 +407,8 @@ internal fun applyHomeAssistantSend(
                 gateway = gateway,
                 requestPayload = preparation.requestPayload,
                 requestHistory = preparation.requestHistory,
+                imageUri = imageUri?.toString(),
+                imageBase64 = imageBase64,
             )
             val stagedContent = resolveAssistantReply(
                 remoteReply = remoteReply.content,

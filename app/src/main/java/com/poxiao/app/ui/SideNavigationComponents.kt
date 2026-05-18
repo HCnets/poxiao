@@ -58,16 +58,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
 import com.poxiao.app.security.SecurePrefs
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
 
 internal fun sectionDisplayTitle(section: PrimarySection): String =
     when (section) {
@@ -75,12 +69,13 @@ internal fun sectionDisplayTitle(section: PrimarySection): String =
         else -> section.label
     }
 
+@Composable
 internal fun sideNavAccentForSection(section: PrimarySection): Color =
     when (section) {
-        PrimarySection.Home -> ForestGreen
-        PrimarySection.Schedule -> TeaGreen
-        PrimarySection.Todo -> WarmMist
-        PrimarySection.Pomodoro -> Ginkgo
+        PrimarySection.Home -> PoxiaoThemeState.palette.primary
+        PrimarySection.Schedule -> PoxiaoThemeState.palette.ambientGlow
+        PrimarySection.Todo -> PoxiaoThemeState.palette.backgroundTop
+        PrimarySection.Pomodoro -> PoxiaoThemeState.palette.islandEnd
         PrimarySection.More -> BambooGlass
     }
 
@@ -291,7 +286,7 @@ internal fun SideNavigationDrawer(
                 item {
                     SideNavEntry(
                         title = "课程笔记",
-                        accent = MossGreen,
+                        accent = PoxiaoThemeState.palette.secondary,
                         active = currentOverlay == OverlayPage.CourseNotes,
                         onClick = { onOpenOverlay(OverlayPage.CourseNotes) },
                     )
@@ -299,7 +294,7 @@ internal fun SideNavigationDrawer(
                 item {
                     SideNavEntry(
                         title = "复习计划",
-                        accent = TeaGreen,
+                        accent = PoxiaoThemeState.palette.ambientGlow,
                         active = currentOverlay == OverlayPage.ReviewPlanner,
                         onClick = { onOpenOverlay(OverlayPage.ReviewPlanner) },
                     )
@@ -308,7 +303,7 @@ internal fun SideNavigationDrawer(
                     item {
                         SideNavEntry(
                             title = "学习数据",
-                            accent = Ginkgo,
+                            accent = PoxiaoThemeState.palette.islandEnd,
                             active = currentOverlay == OverlayPage.LearningDashboard,
                             onClick = { onOpenOverlay(OverlayPage.LearningDashboard) },
                         )
@@ -317,7 +312,7 @@ internal fun SideNavigationDrawer(
                 item {
                     SideNavEntry(
                         title = "导出中心",
-                        accent = WarmMist,
+                        accent = PoxiaoThemeState.palette.backgroundTop,
                         active = currentOverlay == OverlayPage.ExportCenter,
                         onClick = { onOpenOverlay(OverlayPage.ExportCenter) },
                     )
@@ -343,7 +338,7 @@ internal fun SideNavigationDrawer(
                 item {
                     SideNavEntry(
                         title = "通知偏好",
-                        accent = ForestGreen,
+                        accent = PoxiaoThemeState.palette.primary,
                         active = currentOverlay == OverlayPage.NotificationPreferences,
                         onClick = { onOpenOverlay(OverlayPage.NotificationPreferences) },
                     )
@@ -469,7 +464,7 @@ private fun SideNavHeader(
                                 modifier = Modifier
                                     .size(6.dp)
                                     .clip(CircleShape)
-                                    .background(TeaGreen),
+                                    .background(PoxiaoThemeState.palette.ambientGlow),
                             )
                             Text(
                                 text = userStatus,

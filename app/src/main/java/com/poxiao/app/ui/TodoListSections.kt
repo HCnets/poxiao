@@ -27,10 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.WarmMist
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -89,7 +86,7 @@ internal fun TodoListSections(
             }
         } else if (viewMode == TodoViewMode.Grouped) {
             groupedTasks.entries.forEachIndexed { groupIndex, entry ->
-                Text(entry.key, style = MaterialTheme.typography.titleMedium, color = PineInk)
+                Text(entry.key, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(8.dp))
                     entry.value.forEachIndexed { index, task ->
                         AnimatedVisibility(
@@ -124,7 +121,7 @@ internal fun TodoListSections(
         } else {
             val calendarGroups = finalVisibleTasks.groupBy { it.dueText }.toList()
             calendarGroups.forEachIndexed { groupIndex, entry ->
-                Text(entry.first, style = MaterialTheme.typography.titleMedium, color = PineInk)
+                Text(entry.first, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(8.dp))
                 entry.second.forEachIndexed { index, task ->
                     AnimatedVisibility(
@@ -160,9 +157,9 @@ internal fun TodoListSections(
         if (archivedTasks.isNotEmpty()) {
             Spacer(modifier = Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("完成归档", style = MaterialTheme.typography.titleMedium, color = PineInk)
-                ActionPill("${archivedTasks.size}", MossGreen, onClick = {})
-                ActionPill(if (archiveExpanded) "收起" else "展开", WarmMist, onClick = onToggleArchiveExpanded)
+                Text("完成归档", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                ActionPill("${archivedTasks.size}", PoxiaoThemeState.palette.secondary, onClick = {})
+                ActionPill(if (archiveExpanded) "收起" else "展开", PoxiaoThemeState.palette.backgroundTop, onClick = onToggleArchiveExpanded)
                 ActionPill("清空已完成", CloudWhite, onClick = onClearCompleted)
             }
             if (archiveExpanded) {
@@ -192,11 +189,11 @@ internal fun TodoListSections(
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
-        Text("清单统计", style = MaterialTheme.typography.titleMedium, color = PineInk)
+        Text("清单统计", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(10.dp))
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             tasks.groupBy { it.listName.ifBlank { "未分组" } }.forEach { (name, grouped) ->
-                MetricCard(name, "${grouped.count { !it.done }}/${grouped.size}", if (grouped.any { !it.done }) ForestGreen else MossGreen)
+                MetricCard(name, "${grouped.count { !it.done }}/${grouped.size}", if (grouped.any { !it.done }) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.secondary)
             }
         }
     }

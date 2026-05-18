@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.11.7_Multimodal_Vision-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.11.7" />
+  <img src="https://img.shields.io/badge/Version-1.11.8_Agent_Fixes_Local_Engine-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.11.8" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,8 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.11.8 (Agent Fixes & Local Engine)** 现已发布。本次更新修复了由于前期重构导致的大面积 Kotlin 编译报错（如 `onSend` 参数缺失、`TodoFilter` 包引入错误等）。此外，作为 Task [28] 的后端引擎延伸，在工作区根目录全新开发了 `generate_doc_engine.py` 自动化文档生成脚本，彻底实现了从 App 端侧 Action 触发到本地物理 Office 文档生成的全链路基建。
 
 **v1.11.7 (Multimodal Vision Engine)** 现已发布。本次更新全面落实了极客构想中的 Task [4] 与 Task [16]。完成了端侧图片选择器与多模态负载的 UI 基建，并在底层网络客户端 (`VolcengineAgentClient` 和 `SparkAgentClient`) 实现了带有图片信息的 Payload 构建。同时，深度打通了“大模型生成 -> Python Office 排版”的极限交付闭环，并更新了 `ActionPill` 在文档生成动作触发时的波纹物理动画反馈，标志着本系统开始具备真实世界的视觉感知与生产力输出。
 

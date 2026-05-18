@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,7 +41,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -60,19 +62,17 @@ import com.poxiao.app.ui.components.charts.AssistantMessageParser
 import com.poxiao.app.ui.components.charts.MessageSegment
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
 import com.poxiao.app.ui.components.charts.AssistantMessageContent
 import com.poxiao.app.ui.components.charts.ParsedAction
 import java.time.Instant
 import java.time.LocalDateTime
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.asPaddingValues
 
 @Composable
 internal fun HomeAssistantModuleCard(
@@ -109,26 +109,24 @@ internal fun HomeAssistantModuleCard(
     onActionClick: ((ParsedAction) -> Unit)? = null,
     isToxicInterviewMode: Boolean = false
 ) {
+
+    var explicitModelOverride by remember { androidx.compose.runtime.mutableStateOf<AssistantProviderType?>(null) }
     val palette = PoxiaoThemeState.palette
     GlassCard(modifier = modifier) {
         val activeSize = if (paired) HomeModuleSize.Compact else moduleSize
         val visibleMessages = remember(activeConversation.messages, paired, moduleSize) {
-            derivedStateOf {
-                activeConversation.messages.takeLast(
-                    when {
-                        paired -> 2
-                        moduleSize == HomeModuleSize.Compact -> 2
-                        moduleSize == HomeModuleSize.Standard -> 3
-                        else -> 4
-                    },
-                )
-            }
-        }.value
+            activeConversation.messages.takeLast(
+                when {
+                    paired -> 2
+                    moduleSize == HomeModuleSize.Compact -> 2
+                    moduleSize == HomeModuleSize.Standard -> 3
+                    else -> 4
+                },
+            )
+        }
         val sortedConversations = remember(conversations) {
-            derivedStateOf {
-                conversations.sortedByDescending { it.updatedAt }.take(6)
-            }
-        }.value
+            conversations.sortedByDescending { it.updatedAt }.take(6)
+        }
         HomeModuleHeader(
             title = "智能体",
             collapsed = collapsed,
@@ -141,7 +139,7 @@ internal fun HomeAssistantModuleCard(
             Text(
                 "已收起智能体面板。当前保留最近 ${visibleMessages.size} 条对话摘要入口。",
                 style = homeSectionBodyStyle(activeSize),
-                color = ForestDeep.copy(alpha = 0.72f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
             )
         } else {
             LazyRow(
@@ -155,10 +153,10 @@ internal fun HomeAssistantModuleCard(
                     )
                 }
                 item {
-                    ActionPill("新建会话", WarmMist, onClick = onCreateConversation)
+                    ActionPill("新建会话", palette.backgroundTop, onClick = onCreateConversation)
                 }
                 item {
-                    ActionPill("权限", Ginkgo, onClick = onOpenAssistantPermissions)
+                    ActionPill("权限", palette.islandEnd, onClick = onOpenAssistantPermissions)
                 }
             }
             Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
@@ -166,7 +164,7 @@ internal fun HomeAssistantModuleCard(
                 Text(
                     "可用工具",
                     style = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                    color = PineInk,
+                    color = palette.ink,
                 )
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 Row(
@@ -187,7 +185,7 @@ internal fun HomeAssistantModuleCard(
                 Text(
                     "可用上下文",
                     style = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                    color = PineInk,
+                    color = palette.ink,
                 )
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 assistantSummaries.take(if (activeSize == HomeModuleSize.Hero) 4 else 3).forEachIndexed { index, summary ->
@@ -203,8 +201,8 @@ internal fun HomeAssistantModuleCard(
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text("${summary.source} · ${summary.title}", style = MaterialTheme.typography.labelLarge, color = ForestGreen)
-                            Text(summary.body, style = MaterialTheme.typography.bodyMedium, color = PineInk)
+                            Text("${summary.source} · ${summary.title}", style = MaterialTheme.typography.labelLarge, color = palette.primary)
+                            Text(summary.body, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
                         }
                     }
                     if (index != minOf(assistantSummaries.size, if (activeSize == HomeModuleSize.Hero) 4 else 3) - 1) {
@@ -223,17 +221,17 @@ internal fun HomeAssistantModuleCard(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text("复习计划执行结果", style = MaterialTheme.typography.labelLarge, color = ForestGreen)
-                        Text(execution.summary, style = MaterialTheme.typography.bodyMedium, color = PineInk)
+                        Text("复习计划执行结果", style = MaterialTheme.typography.labelLarge, color = palette.primary)
+                        Text(execution.summary, style = MaterialTheme.typography.bodyMedium, color = palette.ink)
                         Text(
                             "执行于 ${formatSyncTime(LocalDateTime.ofInstant(Instant.ofEpochMilli(execution.executedAt), java.time.ZoneId.systemDefault()))}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = ForestDeep.copy(alpha = 0.68f),
+                            color = palette.ink.copy(alpha = 0.68f),
                         )
                         if (execution.createdTaskTitles.isNotEmpty() || execution.boundTaskTitle.isNotBlank()) {
                             ActionPill(
                                 if (expandedReviewExecutionAt == execution.executedAt) "收起明细" else "展开明细",
-                                TeaGreen.copy(alpha = 0.28f),
+                                PoxiaoThemeState.palette.ambientGlow.copy(alpha = 0.28f),
                             ) {
                                 onToggleExecutionExpanded(execution.executedAt)
                             }
@@ -245,11 +243,11 @@ internal fun HomeAssistantModuleCard(
                             modifier = Modifier.horizontalScroll(rememberScrollState()),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            ActionPill("回到复习页", Ginkgo.copy(alpha = 0.82f)) {
+                            ActionPill("回到复习页", PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.82f)) {
                                 onOpenReviewPlannerSeeded(execution)
                             }
-                            ActionPill("查看待办", Ginkgo) { onOpenTodoPending(TodoFilter.All) }
-                            ActionPill("查看番茄钟", WarmMist, onClick = onOpenPomodoro)
+                            ActionPill("查看待办", PoxiaoThemeState.palette.islandEnd) { onOpenTodoPending(TodoFilter.All) }
+                            ActionPill("查看番茄钟", PoxiaoThemeState.palette.backgroundTop, onClick = onOpenPomodoro)
                             ActionPill("撤销执行", CloudWhite) {
                                 onUndoExecution(execution)
                             }
@@ -259,7 +257,7 @@ internal fun HomeAssistantModuleCard(
                 Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
             }
             if (reviewExecutionHistory.isNotEmpty()) {
-                Text("最近接管历史", style = MaterialTheme.typography.titleMedium, color = PineInk)
+                Text("最近接管历史", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 reviewExecutionHistory.take(3).forEachIndexed { index, execution ->
                     Surface(
@@ -274,23 +272,23 @@ internal fun HomeAssistantModuleCard(
                             Text(
                                 "执行于 ${formatSyncTime(LocalDateTime.ofInstant(Instant.ofEpochMilli(execution.executedAt), java.time.ZoneId.systemDefault()))}",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = ForestGreen,
+                                color = PoxiaoThemeState.palette.primary,
                             )
-                            Text(execution.summary, style = MaterialTheme.typography.bodyMedium, color = PineInk)
+                            Text(execution.summary, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink)
                             Row(
                                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 ActionPill(
                                     if (expandedReviewExecutionAt == execution.executedAt) "收起明细" else "展开明细",
-                                    TeaGreen.copy(alpha = 0.24f),
+                                    PoxiaoThemeState.palette.ambientGlow.copy(alpha = 0.24f),
                                 ) {
                                     onToggleExecutionExpanded(execution.executedAt)
                                 }
-                                ActionPill("回放方案", WarmMist) {
+                                ActionPill("回放方案", PoxiaoThemeState.palette.backgroundTop) {
                                     onReplayExecution(execution)
                                 }
-                                ActionPill("回到复习页", Ginkgo.copy(alpha = 0.82f)) {
+                                ActionPill("回到复习页", PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.82f)) {
                                     onOpenReviewPlannerSeeded(execution)
                                 }
                             }
@@ -311,9 +309,9 @@ internal fun HomeAssistantModuleCard(
                     // 为了向前兼容，我们可以根据 providerType 动态赋予左侧边框。由于 Message 实体目前可能没有存 provider，
                     // 我们暂且在气泡渲染时默认给予星火主题色，如果有办法获取 provider，可以做动态切换。
                     val (bubbleBg, indicatorColor) = when (message.role) {
-                        "assistant" -> palette.card.copy(alpha = 0.52f) to if (isToxicInterviewMode) Color(0xFFFF3333).copy(alpha = 0.8f) else ForestGreen.copy(alpha = 0.8f)
-                        "system" -> (if (isToxicInterviewMode) Color(0xFFFFE5E5).copy(alpha = 0.24f) else TeaGreen.copy(alpha = 0.24f)) to Color.Transparent
-                        else -> (if (isToxicInterviewMode) Color(0x2AFF3333) else Color(0x2A2F7553)) to Color.Transparent
+                        "assistant" -> palette.card.copy(alpha = 0.52f) to if (isToxicInterviewMode) Color(0xFFFF3333).copy(alpha = 0.8f) else palette.primary.copy(alpha = 0.8f)
+                        "system" -> (if (isToxicInterviewMode) Color(0xFFFFE5E5).copy(alpha = 0.24f) else palette.ambientGlow.copy(alpha = 0.24f)) to Color.Transparent
+                        else -> (if (isToxicInterviewMode) Color(0x2AFF3333) else palette.primary.copy(alpha = 0.24f)) to Color.Transparent
                     }
 
                     // 1. 在 UI 层通过 AssistantMessageParser.parse 来分离出正文和可能的情感标签
@@ -346,7 +344,7 @@ internal fun HomeAssistantModuleCard(
                                 reasoningContent = message.reasoningContent,
                                 modifier = Modifier.padding(14.dp),
                                 textStyle = if (activeSize == HomeModuleSize.Hero) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-                                textColor = PineInk,
+                                textColor = palette.ink,
                                 onActionClick = onActionClick
                             )
                         }
@@ -356,7 +354,7 @@ internal fun HomeAssistantModuleCard(
             }
             if (activeConversation.toolCalls.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
-                Text("最近工具调用", style = MaterialTheme.typography.titleMedium, color = PineInk)
+                Text("最近工具调用", style = MaterialTheme.typography.titleMedium, color = palette.ink)
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 activeConversation.toolCalls.takeLast(3).reversed().forEachIndexed { index, toolCall ->
                     Surface(
@@ -368,8 +366,8 @@ internal fun HomeAssistantModuleCard(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Text("${toolCall.title} · ${toolCall.status}", style = MaterialTheme.typography.labelLarge, color = ForestGreen)
-                            Text(toolCall.summary, style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.72f))
+                            Text("${toolCall.title} · ${toolCall.status}", style = MaterialTheme.typography.labelLarge, color = palette.ink)
+                            Text(toolCall.summary, style = MaterialTheme.typography.bodySmall, color = palette.softText)
                         }
                     }
                     if (index != minOf(activeConversation.toolCalls.size, 3) - 1) {
@@ -379,9 +377,9 @@ internal fun HomeAssistantModuleCard(
             }
             Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
 
-            // --- 多智能体路由实时状态预测 Pill ---
-            val router = remember { MultiAgentRouter(SparkAgentClient(), DeepSeekAgentClient(), VolcengineAgentClient()) }
-            val predictedModel = remember(prompt) { router.classify(prompt) }
+            val predictedModel = remember(prompt, explicitModelOverride) {
+                explicitModelOverride ?: MultiAgentRouter.classify(prompt)
+            }
             
             val (pillColor, pillText, pillIcon) = if (isToxicInterviewMode) {
                 Triple(
@@ -394,16 +392,16 @@ internal fun HomeAssistantModuleCard(
                     AssistantProviderType.DEEPSEEK -> Triple(
                         Color(0xFF2C52F5).copy(alpha = 0.8f),
                         "DeepSeek V4 Pro 正在思考",
-                        Icons.Rounded.Psychology
+                        Icons.Rounded.AutoAwesome
                     )
                     AssistantProviderType.VOLCENGINE -> Triple(
-                        Color(0xFFFF5722).copy(alpha = 0.8f),
-                        "火山 HiAgent 校园知识库已接入",
-                        Icons.Rounded.AccountBalance
+                        palette.primary,
+                        "火山引擎 伴读管家正在整理",
+                        Icons.Rounded.AutoAwesome
                     )
                     else -> Triple(
-                        PoxiaoThemeState.palette.primary,
-                        "星火小助手",
+                        palette.islandEnd,
+                        "星火认知大模型 正在回复",
                         Icons.Rounded.AutoAwesome
                     )
                 }
@@ -414,27 +412,52 @@ internal fun HomeAssistantModuleCard(
                 enter = fadeIn() + expandVertically(),
                 exit = fadeOut() + shrinkVertically()
             ) {
-                Row(
-                    modifier = Modifier
-                        .padding(bottom = 6.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(pillColor.copy(alpha = 0.12f))
-                        .border(0.5.dp, pillColor.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = pillIcon,
-                        contentDescription = null,
-                        tint = pillColor,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = pillText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = pillColor
-                    )
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(pillColor.copy(alpha = 0.12f))
+                                .border(0.5.dp, pillColor.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = pillIcon,
+                                contentDescription = null,
+                                tint = pillColor,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = pillText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = pillColor
+                            )
+                        }
+                        
+                        // 手动模型切换器
+                        val modelOptions = listOf(
+                            null to "自动",
+                            AssistantProviderType.VOLCENGINE to "火山",
+                            AssistantProviderType.DEEPSEEK to "DeepSeek",
+                            AssistantProviderType.SPARK to "星火"
+                        )
+                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            modelOptions.forEach { (type, label) ->
+                                ActionPill(
+                                    text = label,
+                                    background = if (explicitModelOverride == type) palette.primary else palette.card.copy(alpha = 0.5f),
+                                    onClick = { explicitModelOverride = type }
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
                 }
             }
 
@@ -446,11 +469,13 @@ internal fun HomeAssistantModuleCard(
             )
             if (assistantBusy) {
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
-                Text("智能体正在整理回复...", style = MaterialTheme.typography.bodySmall, color = ForestDeep.copy(alpha = 0.68f))
+                Text("智能体正在整理回复...", style = MaterialTheme.typography.bodySmall, color = palette.ink.copy(alpha = 0.68f))
             }
             Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize) + 2.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .imePadding(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -512,7 +537,18 @@ internal fun HomeAssistantModuleCard(
                 
                 ActionPill(
                     text = "发送",
-                    onClick = onSend,
+                    onClick = {
+                        val overridePrefix = when (explicitModelOverride) {
+                            AssistantProviderType.DEEPSEEK -> "@ds "
+                            AssistantProviderType.VOLCENGINE -> "@火山 "
+                            AssistantProviderType.SPARK -> "@星火 "
+                            else -> ""
+                        }
+                        if (overridePrefix.isNotEmpty() && !prompt.startsWith("@")) {
+                            onPromptChange(overridePrefix + prompt)
+                        }
+                        onSend()
+                    },
                     background = palette.primary,
                     modifier = Modifier.weight(1f),
                 )

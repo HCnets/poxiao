@@ -39,7 +39,6 @@ import com.poxiao.app.ui.PrimaryActionButton
 import com.poxiao.app.ui.refreshLocalReminderSchedule
 import com.poxiao.app.ui.sendAppNotification
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.WarmMist
 
 private const val NotificationPrefsName = "notification_preferences"
 private const val TodoEnabledKey = "todo_enabled"

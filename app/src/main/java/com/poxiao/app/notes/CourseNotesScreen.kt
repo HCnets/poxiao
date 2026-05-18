@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import com.poxiao.app.ui.ActionPill
 import com.poxiao.app.ui.LiquidGlassCard
-import com.poxiao.app.ui.theme.ForestDeep
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 import org.json.JSONArray
 import org.json.JSONObject
@@ -1001,7 +1000,7 @@ private fun CourseNoteCard(
             Text(
                 note.content,
                 style = MaterialTheme.typography.bodyLarge,
-                color = ForestDeep.copy(alpha = 0.86f),
+                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.86f),
                 maxLines = 5,
                 overflow = TextOverflow.Ellipsis,
             )

@@ -75,6 +75,7 @@ internal fun HomeScreenContent(
                 onOpenReviewPlanner = onOpenReviewPlanner,
                 onOpenPomodoro = onOpenPomodoro,
                 capabilities = capabilities,
+                isToxicInterviewMode = isToxicInterviewMode,
             )
         }
         item {

@@ -7,8 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.poxiao.app.ui.theme.PineInk
-import com.poxiao.app.ui.theme.WarmMist
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
 internal fun HomeModuleHeader(
@@ -23,11 +22,11 @@ internal fun HomeModuleHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = homeSectionTitleStyle(sizePreset), color = PineInk)
+        Text(title, style = homeSectionTitleStyle(sizePreset), color = PoxiaoThemeState.palette.ink)
         if (collapsible) {
             ActionPill(
                 text = if (collapsed) "展开" else "收起",
-                background = WarmMist,
+                background = PoxiaoThemeState.palette.backgroundTop,
                 onClick = onToggleCollapsed,
             )
         }

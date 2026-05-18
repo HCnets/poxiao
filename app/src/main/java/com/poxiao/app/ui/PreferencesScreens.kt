@@ -32,11 +32,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.data.AssistantPermissionStore
 import com.poxiao.app.data.AssistantToolKit
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.PineInk
 import com.poxiao.app.ui.theme.PoxiaoThemePreset
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.WarmMist
 
 @Composable
 internal fun PreferencesScreen(
@@ -423,7 +420,7 @@ internal fun AssistantPermissionScreen(
             }
             item {
                 GlassCard {
-                    Text("数据读取", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                    Text("数据读取", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                     Spacer(modifier = Modifier.height(12.dp))
                     ToggleLine("允许读取课表与考试周", permissionState.readSchedule) {
                         permissionState = permissionState.copy(readSchedule = it)
@@ -453,7 +450,7 @@ internal fun AssistantPermissionScreen(
             }
             item {
                 GlassCard {
-                    Text("动作能力", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                    Text("动作能力", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                     Spacer(modifier = Modifier.height(12.dp))
                     ToggleLine("允许生成待办建议", permissionState.createTodo) {
                         permissionState = permissionState.copy(createTodo = it)
@@ -473,13 +470,13 @@ internal fun AssistantPermissionScreen(
             }
             item {
                 GlassCard {
-                    Text("当前工具清单", style = MaterialTheme.typography.titleLarge, color = PineInk)
+                    Text("当前工具清单", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
                     Spacer(modifier = Modifier.height(12.dp))
                     if (tools.isEmpty()) {
                         Text(
                             "当前所有工具都已关闭，智能体只会保留纯文本对话。",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = ForestDeep.copy(alpha = 0.72f),
+                            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                         )
                     } else {
                         tools.forEachIndexed { index, tool ->
@@ -493,11 +490,11 @@ internal fun AssistantPermissionScreen(
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                 ) {
-                                    Text(tool.title, style = MaterialTheme.typography.titleMedium, color = PineInk)
+                                    Text(tool.title, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                                     Text(
                                         tool.description,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = ForestDeep.copy(alpha = 0.72f),
+                                        color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f),
                                     )
                                 }
                             }

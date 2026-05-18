@@ -25,14 +25,7 @@ import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.interactions.bouncyClick
 import com.poxiao.app.ui.interactions.rememberHapticManager
-import com.poxiao.app.ui.theme.ForestDeep
-import com.poxiao.app.ui.theme.ForestGreen
-import com.poxiao.app.ui.theme.Ginkgo
-import com.poxiao.app.ui.theme.MossGreen
-import com.poxiao.app.ui.theme.PineInk
 import com.poxiao.app.ui.theme.PoxiaoThemeState
-import com.poxiao.app.ui.theme.TeaGreen
-import com.poxiao.app.ui.theme.WarmMist
 
 @Composable
 internal fun HomeMetricsModuleCard(
@@ -56,7 +49,7 @@ internal fun HomeMetricsModuleCard(
             tint = palette.card,
             borderColor = palette.cardBorder,
         ) {
-            Text("核心指标", style = homeSectionTitleStyle(moduleSize), color = PineInk)
+            Text("核心指标", style = homeSectionTitleStyle(moduleSize), color = PoxiaoThemeState.palette.ink)
             Spacer(modifier = Modifier.height(homeSectionSpacing(moduleSize)))
             HomeLine("课表", "今日课次 $todayClassCount", "待办 $pendingTodoCount · 专注 $focusedMinutes 分钟", sizePreset = HomeModuleSize.Compact)
             Spacer(modifier = Modifier.height(homeLineGap(HomeModuleSize.Compact)))
@@ -65,10 +58,10 @@ internal fun HomeMetricsModuleCard(
     } else {
         val hapticManager = rememberHapticManager()
         Row(horizontalArrangement = Arrangement.spacedBy(homeMetricSpacing(moduleSize)), modifier = modifier.horizontalScroll(rememberScrollState())) {
-            MetricCard("今日课次", todayClassCount.toString(), ForestGreen, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = onOpenScheduleDay))
-            MetricCard("考试周", pendingExamCount.toString(), TeaGreen, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = onOpenScheduleExamWeek))
-            MetricCard("待完成", pendingTodoCount.toString(), Ginkgo, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = { onOpenTodoPending(TodoFilter.All) }))
-            MetricCard("专注时长", "$focusedMinutes 分钟", MossGreen, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = onOpenPomodoro))
+            MetricCard("今日课次", todayClassCount.toString(), PoxiaoThemeState.palette.primary, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = onOpenScheduleDay))
+            MetricCard("考试周", pendingExamCount.toString(), PoxiaoThemeState.palette.ambientGlow, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = onOpenScheduleExamWeek))
+            MetricCard("待完成", pendingTodoCount.toString(), PoxiaoThemeState.palette.islandEnd, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = { onOpenTodoPending(TodoFilter.All) }))
+            MetricCard("专注时长", "$focusedMinutes 分钟", PoxiaoThemeState.palette.secondary, sizePreset = moduleSize, modifier = Modifier.bouncyClick(hapticManager = hapticManager, onClick = onOpenPomodoro))
         }
     }
 }
@@ -103,9 +96,9 @@ internal fun HomeRhythmModuleCard(
         )
         Spacer(modifier = Modifier.height(homeSectionSpacing(moduleSize)))
         if (collapsed) {
-            Text("已收起今日节奏，保留摘要入口。", style = homeSectionBodyStyle(moduleSize), color = ForestDeep.copy(alpha = 0.72f))
+            Text("已收起今日节奏，保留摘要入口。", style = homeSectionBodyStyle(moduleSize), color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         } else if (todayTimeline.isEmpty()) {
-            Text("课表、待办和专注记录会在这里自动汇总。", style = homeSectionBodyStyle(moduleSize), color = ForestDeep.copy(alpha = 0.72f))
+            Text("课表、待办和专注记录会在这里自动汇总。", style = homeSectionBodyStyle(moduleSize), color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         } else {
             val hapticManager = rememberHapticManager()
             val visibleTimeline = if (paired) todayTimeline.take(2) else todayTimeline
@@ -194,7 +187,7 @@ internal fun HomeLearningModuleCard(
                     append("目标 ${it.title}")
                 }
             }.ifBlank { "当前没有学习推进项。" }
-            Text(summary, style = homeSectionBodyStyle(moduleSize), color = ForestDeep.copy(alpha = 0.72f))
+            Text(summary, style = homeSectionBodyStyle(moduleSize), color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
         } else {
             if (pendingReviewItems.isNotEmpty()) {
                 Surface(
@@ -211,19 +204,19 @@ internal fun HomeLearningModuleCard(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text("复习计划", style = MaterialTheme.typography.titleMedium, color = PineInk)
-                            ActionPill("打开", ForestGreen, onClick = onOpenReviewPlanner)
+                            Text("复习计划", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
+                            ActionPill("打开", PoxiaoThemeState.palette.primary, onClick = onOpenReviewPlanner)
                         }
                         Text(
                             "今天应复习 ${pendingReviewItems.size} 项，最紧急的是 ${urgentReviewItem?.noteTitle ?: "当前知识点"}。",
                             style = homeSectionBodyStyle(if (paired) HomeModuleSize.Compact else moduleSize),
-                            color = ForestDeep.copy(alpha = 0.74f),
+                            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.74f),
                         )
                         urgentReviewItem?.let { review ->
                             Text(
                                 "${review.courseName} · 建议 ${review.recommendedMinutes} 分钟 · ${if (review.nextReviewAt <= System.currentTimeMillis()) "已进入遗忘风险" else "按计划推进"}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = ForestDeep.copy(alpha = 0.68f),
+                                color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
                             )
                         }
                         Row(
@@ -233,13 +226,13 @@ internal fun HomeLearningModuleCard(
                             urgentReviewItem?.let { review ->
                                 ActionPill(
                                     text = "绑定专注",
-                                    background = MossGreen,
+                                    background = PoxiaoThemeState.palette.secondary,
                                     onClick = { onBindReviewFocus(review) },
                                 )
                             }
                             ActionPill(
                                 text = "查看今日复习",
-                                background = Ginkgo,
+                                background = PoxiaoThemeState.palette.islandEnd,
                                 onClick = onOpenReviewPlanner,
                             )
                         }
@@ -301,8 +294,8 @@ internal fun HomeLearningModuleCard(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    ActionPill("查看待办", WarmMist) { onOpenTodoPending(TodoFilter.Focus) }
-                    ActionPill("绑定专注", ForestGreen) { onBindGoalTodoFocus(task) }
+                    ActionPill("查看待办", PoxiaoThemeState.palette.backgroundTop) { onOpenTodoPending(TodoFilter.Focus) }
+                    ActionPill("绑定专注", PoxiaoThemeState.palette.primary) { onBindGoalTodoFocus(task) }
                 }
             }
         }
@@ -326,18 +319,18 @@ internal fun HomeQuickPointsModuleCard(
         tint = palette.card,
         borderColor = palette.cardBorder,
     ) {
-        Text("首页快捷点位", style = homeSectionTitleStyle(activeSize), color = PineInk)
+        Text("首页快捷点位", style = homeSectionTitleStyle(activeSize), color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
         Text(
             favoritePoints.take(if (activeSize == HomeModuleSize.Hero) 5 else if (activeSize == HomeModuleSize.Standard) 4 else 3).joinToString(" · "),
             style = homeSectionBodyStyle(activeSize),
-            color = ForestDeep.copy(alpha = 0.76f),
+            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f),
         )
         Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
         Text(
             "已从校园地图同步点位，可继续查看导航。",
             style = if (activeSize == HomeModuleSize.Compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-            color = ForestDeep.copy(alpha = 0.68f),
+            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
         )
     }
 }
@@ -359,18 +352,18 @@ internal fun HomeRecentPointsModuleCard(
         tint = palette.card,
         borderColor = palette.cardBorder,
     ) {
-        Text("最近访问", style = homeSectionTitleStyle(activeSize), color = PineInk)
+        Text("最近访问", style = homeSectionTitleStyle(activeSize), color = PoxiaoThemeState.palette.ink)
         Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
         Text(
             recentPoints.take(if (activeSize == HomeModuleSize.Hero) 4 else 3).joinToString(" · "),
             style = homeSectionBodyStyle(activeSize),
-            color = ForestDeep.copy(alpha = 0.76f),
+            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.76f),
         )
         Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
         Text(
             "点此回到校园地图继续查看。",
             style = if (activeSize == HomeModuleSize.Compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
-            color = ForestDeep.copy(alpha = 0.68f),
+            color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
         )
     }
 }
