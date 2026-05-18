@@ -2,6 +2,9 @@ package com.poxiao.app.ui
 
 import android.content.SharedPreferences
 import com.poxiao.app.todo.TodoTask
+import com.poxiao.app.ui.gamification.GamificationStore
+import com.poxiao.app.ui.gamification.streakBonus
+import com.poxiao.app.ui.gamification.xpForFocusSession
 import java.time.LocalDateTime
 import java.time.LocalTime
 
@@ -147,6 +150,7 @@ internal fun recordTodoFocusProgress(
     context: android.content.Context,
     prefs: SharedPreferences,
     boundTaskTitle: String,
+    gamificationPrefs: SharedPreferences? = null,
 ) {
     if (boundTaskTitle.isBlank()) return
     val tasks = loadTodoTasks(prefs).toMutableList()
@@ -163,6 +167,13 @@ internal fun recordTodoFocusProgress(
         if (linkageHint != null) {
             sendAppNotification(context, "复习进度同步", "《${task.title.removePrefix("复习：")}》已完成，$linkageHint")
         }
+    }
+
+    if (gamificationPrefs != null) {
+        val store = GamificationStore.getInstance(gamificationPrefs)
+        val baseXp = xpForFocusSession()
+        val bonus = streakBonus(store.state.value.currentStreak)
+        store.addFocusXp(baseXp + bonus)
     }
 
     saveTodoTasks(prefs, tasks)

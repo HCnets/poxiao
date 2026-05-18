@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.poxiao.app.security.SecurePrefs
 import com.poxiao.app.todo.TodoTask
+import com.poxiao.app.ui.gamification.GamificationStore
+import com.poxiao.app.ui.gamification.streakBonus
+import com.poxiao.app.ui.gamification.xpForTask
 
 internal fun submitTodoEditor(
     tasks: MutableList<TodoTask>,
@@ -60,6 +63,7 @@ internal fun toggleTodoTaskAction(
     tasks: MutableList<TodoTask>,
     prefs: SharedPreferences,
     task: TodoTask,
+    gamificationPrefs: SharedPreferences? = null,
 ): String? {
     val taskIndex = tasks.indexOfFirst { it.id == task.id }
     if (taskIndex < 0) return null
@@ -72,6 +76,15 @@ internal fun toggleTodoTaskAction(
         val linkageHint = handleReviewTaskCompletion(context, task.id)
         if (linkageHint != null) {
             finalHint = (hint ?: "") + " · " + linkageHint
+        }
+        if (gamificationPrefs != null) {
+            val store = GamificationStore.getInstance(gamificationPrefs)
+            val baseXp = xpForTask(task)
+            val bonus = streakBonus(store.state.value.currentStreak)
+            val result = store.addXp(baseXp + bonus)
+            if (result.leveledUp) {
+                finalHint = (finalHint ?: "") + " ⚡ 突破！${result.newLevelName}"
+            }
         }
     }
 

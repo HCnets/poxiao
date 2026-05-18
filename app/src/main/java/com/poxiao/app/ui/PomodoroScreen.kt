@@ -52,6 +52,7 @@ internal fun PomodoroScreen(active: Boolean) {
     val todoPrefs = remember { context.getSharedPreferences("todo_board", android.content.Context.MODE_PRIVATE) }
     val focusRecordPrefs = remember { context.getSharedPreferences("focus_records", android.content.Context.MODE_PRIVATE) }
     val sessionPrefs = remember { context.getSharedPreferences("pomodoro_session", android.content.Context.MODE_PRIVATE) }
+    val gamificationPrefs = remember { context.getSharedPreferences("gamification", android.content.Context.MODE_PRIVATE) }
     val noisePlayer = remember { NoisePlayer(context) }
     val presets = listOf(
         PomodoroPreset("25 分钟", 25 * 60),
@@ -140,7 +141,7 @@ internal fun PomodoroScreen(active: Boolean) {
         if (leftSeconds <= 0) {
             running = false
             if (mode == PomodoroMode.Focus) {
-                recordTodoFocusProgress(context, todoPrefs, boundTask)
+                recordTodoFocusProgress(context, todoPrefs, boundTask, gamificationPrefs)
                 todoTasks.clear()
                 todoTasks.addAll(loadTodoTasks(todoPrefs))
                 focusRecords.add(

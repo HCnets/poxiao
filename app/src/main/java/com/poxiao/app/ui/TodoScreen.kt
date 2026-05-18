@@ -11,6 +11,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -25,6 +27,9 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.ui.platform.LocalContext
 import com.poxiao.app.todo.TodoTask
+import com.poxiao.app.ui.gamification.GamificationStore
+import com.poxiao.app.ui.gamification.LevelUpCelebrationOverlay
+import com.poxiao.app.ui.gamification.LevelUpResult
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -54,6 +59,10 @@ internal fun TodoScreen(
     var editingTaskId by remember { mutableStateOf(restoredTodoDraft?.editingTaskId) }
     var todoHint by remember { mutableStateOf("") }
     val focusPrefs = remember { context.getSharedPreferences("focus_bridge", Context.MODE_PRIVATE) }
+    val gamificationPrefs = remember { context.getSharedPreferences("gamification", Context.MODE_PRIVATE) }
+    val gamificationStore = remember { GamificationStore.getInstance(gamificationPrefs) }
+    val gamificationState by gamificationStore.state.collectAsState()
+    var levelUpResult by remember { mutableStateOf<LevelUpResult?>(null) }
     var viewMode by remember { mutableStateOf(TodoViewMode.Flat) }
     val editingTask = tasks.firstOrNull { it.id == editingTaskId }
     var listFilter by remember { mutableStateOf("全部清单") }
@@ -93,6 +102,7 @@ internal fun TodoScreen(
     )
 
     CompositionLocalProvider(LocalStaticGlassMode provides true) {
+        Box {
         ScreenColumn {
             item {
                 TodoOverviewCard(
@@ -101,6 +111,7 @@ internal fun TodoScreen(
                     completedCount = snapshot.completedCount,
                     focusCount = snapshot.focusCount,
                     quadrantCounts = snapshot.quadrantCounts,
+                    gamificationState = gamificationState,
                 )
             }
             item {
@@ -207,7 +218,17 @@ internal fun TodoScreen(
                         archiveExpanded = false
                     },
                     onToggleTask = { task ->
-                        toggleTodoTaskAction(context, tasks, prefs, task)?.let { todoHint = it }
+                        val levelBefore = gamificationState.level
+                        toggleTodoTaskAction(context, tasks, prefs, task, gamificationPrefs)?.let { todoHint = it }
+                        val levelAfter = gamificationStore.state.value.level
+                        if (levelAfter > levelBefore) {
+                            levelUpResult = LevelUpResult(
+                                leveledUp = true,
+                                newLevel = levelAfter,
+                                newLevelName = com.poxiao.app.ui.gamification.GamificationRealms.nameForLevel(levelAfter),
+                                xpGained = 0,
+                            )
+                        }
                     },
                     onPostponeTask = { task ->
                         postponeTodoTaskAction(tasks, prefs, task)?.let { todoHint = it }
@@ -239,6 +260,10 @@ internal fun TodoScreen(
                     },
                 )
             }
+        }
+        levelUpResult?.let { result ->
+            LevelUpCelebrationOverlay(result = result) { levelUpResult = null }
+        }
         }
     }
 }
