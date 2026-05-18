@@ -8,6 +8,8 @@ import com.poxiao.app.data.AssistantToolDefinition
 import com.poxiao.app.review.ReviewItem
 import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.components.charts.ParsedAction
+import com.poxiao.app.ui.food.FoodStore
+import com.poxiao.app.ui.food.HomeFoodModuleCard
 
 @Composable
 internal fun HomeModuleRenderer(
@@ -61,6 +63,8 @@ internal fun HomeModuleRenderer(
     onSend: () -> Unit,
     onActionClick: ((ParsedAction) -> Unit)? = null,
     isToxicInterviewMode: Boolean = false,
+    foodStore: FoodStore? = null,
+    onOrderFood: () -> Unit = {},
 ) {
     val moduleSize = moduleSizes[module] ?: defaultHomeModuleSize(module)
     val collapsed = module in collapsedModules && isHomeModuleCollapsible(module)
@@ -127,6 +131,16 @@ internal fun HomeModuleRenderer(
             recentPoints = recentPoints,
             onOpenMap = onOpenMap,
         )
+
+        HomeModule.Food -> foodStore?.let {
+            HomeFoodModuleCard(
+                modifier = modifier,
+                paired = paired,
+                moduleSize = moduleSize,
+                foodStore = it,
+                onOrderFood = onOrderFood,
+            )
+        }
 
         HomeModule.Assistant -> HomeAssistantModuleCard(
             modifier = modifier,

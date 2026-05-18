@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.12.0_Gamification_Engine-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.12.0" />
+  <img src="https://img.shields.io/badge/Version-1.13.0_Food_Blind_Box-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.13.0" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,8 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.13.0 (Food Blind Box — 食堂吃啥)** 现已发布。本次更新实现了白皮书 Task [7]，新增"今天吃啥"首页模块卡片，内置 35 个哈工深食堂菜品数据（覆盖荔园一/四食堂、综合楼食堂），基于时间段（早/午/晚/夜宵）智能筛选并随机推荐，支持去重（最近 5 次不重复）。同时注册了 `action:order_food` 到 ActionPill 系统，AI 可触发外卖拼单弹窗。新增 `FoodStore` 推荐引擎与 `OrderFoodDialog` 二维码弹窗组件。
 
 **v1.12.0 (Gamification Engine — 哈工深修仙传)** 现已发布。本次更新为 Todo 待办系统叠加了修仙主题的 XP / 等级激励引擎。新增 `GamificationStore` 持久化模块（SharedPreferences + JSON），实现 10 级修仙境界体系（练气期 → 大罗金仙）；在任务完成 (`toggleTodoTaskAction`) 和专注回写 (`recordTodoFocusProgress`) 两个入口注入 XP 奖励逻辑，支持按四象限差异化 XP 分配与连续完成天数 bonus；在 `TodoOverviewCard` 新增 GamificationBar 进度条组件，实时显示当前境界、XP 进度与连续天数；新增 `LevelUpCelebrationOverlay` 升级庆祝动画（弹簧缩放 + 辉光脉冲 + 粒子轨道 + 触觉反馈）。全部为纯增量功能，不修改现有 Todo 数据模型与业务逻辑。
 
@@ -121,7 +123,8 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前 | **v1.12.0** | **修仙引擎：待办激励系统 (Gamification Engine)** | 为 Todo 系统叠加修仙主题 XP / 等级引擎：新增 `GamificationStore` 持久化模块（10 级境界：练气→大罗金仙），在任务完成与专注回写入口注入 XP 奖励逻辑（按四象限差异化分配 + 连续天数 bonus），新增 GamificationBar 进度条与 LevelUpCelebrationOverlay 升级庆祝动画（弹簧缩放 + 辉光脉冲 + 粒子轨道 + 触觉反馈）。纯增量功能，不修改现有数据模型。 |
+| 当前 | **v1.13.0** | **食堂吃啥 & 外卖拼单盲盒 (Food Blind Box)** | 实现白皮书 Task [7]：新增"今天吃啥"首页模块卡片，内置 35 个哈工深菜品数据，基于时段智能筛选随机推荐 + 去重；注册 `action:order_food` 到 ActionPill 系统，新增外卖拼单二维码弹窗。 |
+| 历史版本 | **v1.12.0** | **修仙引擎：待办激励系统 (Gamification Engine)** | 为 Todo 系统叠加修仙主题 XP / 等级引擎：新增 `GamificationStore` 持久化模块（10 级境界：练气→大罗金仙），在任务完成与专注回写入口注入 XP 奖励逻辑（按四象限差异化分配 + 连续天数 bonus），新增 GamificationBar 进度条与 LevelUpCelebrationOverlay 升级庆祝动画（弹簧缩放 + 辉光脉冲 + 粒子轨道 + 触觉反馈）。纯增量功能，不修改现有数据模型。 |
 | 历史版本 | **v1.11.9** | **全链路滑动性能优化 (Scroll Performance Optimization)** | 针对全应用滑动卡顿进行系统性优化：将 25+ 处 Regex 编译提升为顶层常量；为 11 处 LazyList 补全 key；用 `remember` 缓存重计算并修正 `derivedStateOf`；为 `SmoothSuperellipseShape` 添加 Path 缓存；将 `RadarChart` Paint 移至 `remember`；缓存 Brush/Modifier 链；提升 `RoundedCornerShape` 为常量。全部为内部优化，UI 与功能零变化。 |
 | 历史版本 | **v1.11.8** | **编译修复与本地文档引擎 (Agent Fixes & Local Engine)** | 修复前期重构导致的大面积 Kotlin 编译报错；在工作区根目录开发 `generate_doc_engine.py` 自动化文档生成脚本，实现从 App 端侧 Action 到本地 Office 文档的全链路基建。 |
 | 历史版本 | **v1.11.7** | **极客实验室：多模态视觉解题与极限生产力 (Multimodal Vision Engine)** | 全面落实 Task [4] (多模态视觉) 与 Task [16] (生产力文档生成)。在端侧完成了图片选择器与图像数据 Payload 挂载基建，并在 `ActionPill` 中补全了文档生成的触觉动画与底层 Python Office (docx/pptx) 排版引擎连通链路。 |
@@ -151,7 +154,7 @@
 
 | 分支 / 标签 | 状态 | 适用场景 |
 | :--- | :--- | :--- |
-| `main` | **[Stable v1.12.0]** | **当前生产线**：包含最新修仙激励引擎、全链路滑动性能优化、多智能体路由、多模态视觉引擎与全域联动能力的稳定版。 |
+| `main` | **[Stable v1.13.0]** | **当前生产线**：包含最新食堂吃啥盲盒、修仙激励引擎、全链路滑动性能优化、多智能体路由、多模态视觉引擎与全域联动能力的稳定版。 |
 | `archive-monolithic` | **[Legacy]** | **历史归档**：未拆分单文件版镜像。 |
 | `v1.1.0-linkage-stable` | **[Milestone]** | **里程碑锚点**：联动增强阶段的精确记录。 |
 

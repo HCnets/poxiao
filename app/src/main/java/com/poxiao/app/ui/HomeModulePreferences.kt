@@ -24,6 +24,7 @@ internal fun defaultHomeModuleSize(module: HomeModule): HomeModuleSize =
         HomeModule.Learning -> HomeModuleSize.Hero
         HomeModule.QuickPoints -> HomeModuleSize.Compact
         HomeModule.RecentPoints -> HomeModuleSize.Compact
+        HomeModule.Food -> HomeModuleSize.Standard
         HomeModule.Assistant -> HomeModuleSize.Hero
     }
 

@@ -8,6 +8,7 @@ public enum class HomeModule(
     Learning("学习推进"),
     QuickPoints("快捷点位"),
     RecentPoints("最近访问"),
+    Food("今天吃啥"),
     Assistant("智能体"),
 }
 

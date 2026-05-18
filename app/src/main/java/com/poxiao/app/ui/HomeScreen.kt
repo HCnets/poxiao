@@ -251,6 +251,9 @@ internal fun HomeScreen(
     val authPrefs = homeDependencies.prefs.authPrefs
     val campusPrefs = homeDependencies.prefs.campusPrefs
     val assistantBridgePrefs = homeDependencies.prefs.assistantBridgePrefs
+    val foodPrefs = remember { context.getSharedPreferences("food_store", android.content.Context.MODE_PRIVATE) }
+    val foodStore = remember { com.poxiao.app.ui.food.FoodStore(foodPrefs) }
+    var showOrderFoodDialog by remember { mutableStateOf(false) }
     val assistantStore = homeDependencies.stores.assistantStore
     val permissionStore = homeDependencies.stores.permissionStore
     val toolKit = homeDependencies.stores.toolKit
@@ -605,6 +608,9 @@ internal fun HomeScreen(
                     }
                 }
             }
+            "order_food" -> {
+                showOrderFoodDialog = true
+            }
         }
     }
     val moduleActions = HomeModuleActionPack(
@@ -651,6 +657,7 @@ internal fun HomeScreen(
             HomeModule.Learning -> true
             HomeModule.QuickPoints -> capabilities.canShowCampus
             HomeModule.RecentPoints -> capabilities.canShowCampus
+            HomeModule.Food -> true
             HomeModule.Assistant -> true
         }
         
@@ -705,7 +712,9 @@ internal fun HomeScreen(
                 onImageUriChange = moduleActions.onImageUriChange,
                 onSend = moduleActions.onSend,
                 onActionClick = handleAssistantAction,
-                isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode
+                isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
+                foodStore = foodStore,
+                onOrderFood = { showOrderFoodDialog = true }
             )
         }
     }
@@ -756,6 +765,10 @@ internal fun HomeScreen(
         capabilities = capabilities,
         isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode
     )
+
+    if (showOrderFoodDialog) {
+        com.poxiao.app.ui.food.OrderFoodDialog(onDismiss = { showOrderFoodDialog = false })
+    }
 }
 
 
