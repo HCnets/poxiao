@@ -74,6 +74,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.asPaddingValues
 
+private val AssistantCornerShape12: RoundedCornerShape = RoundedCornerShape(12.dp)
+private val AssistantCornerShape18: RoundedCornerShape = RoundedCornerShape(18.dp)
+private val AssistantCornerShape20: RoundedCornerShape = RoundedCornerShape(20.dp)
+
 @Composable
 internal fun HomeAssistantModuleCard(
     modifier: Modifier,
@@ -190,7 +194,7 @@ internal fun HomeAssistantModuleCard(
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 assistantSummaries.take(if (activeSize == HomeModuleSize.Hero) 4 else 3).forEachIndexed { index, summary ->
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = AssistantCornerShape18,
                         color = palette.card.copy(alpha = 0.48f),
                         border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.22f)),
                     ) {
@@ -213,7 +217,7 @@ internal fun HomeAssistantModuleCard(
             }
             reviewExecutionSummary?.let { execution ->
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = AssistantCornerShape18,
                     color = palette.card.copy(alpha = 0.44f),
                     border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.20f)),
                 ) {
@@ -261,7 +265,7 @@ internal fun HomeAssistantModuleCard(
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 reviewExecutionHistory.take(3).forEachIndexed { index, execution ->
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = AssistantCornerShape18,
                         color = palette.card.copy(alpha = 0.40f),
                         border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.18f)),
                     ) {
@@ -335,7 +339,7 @@ internal fun HomeAssistantModuleCard(
                             Spacer(modifier = Modifier.width(8.dp))
                         }
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = AssistantCornerShape20,
                             color = bubbleBg,
                             modifier = Modifier.weight(1f)
                         ) {
@@ -358,7 +362,7 @@ internal fun HomeAssistantModuleCard(
                 Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize)))
                 activeConversation.toolCalls.takeLast(3).reversed().forEachIndexed { index, toolCall ->
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
+                        shape = AssistantCornerShape18,
                         color = palette.card.copy(alpha = 0.42f),
                         border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.20f)),
                     ) {
@@ -420,9 +424,9 @@ internal fun HomeAssistantModuleCard(
                     ) {
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(AssistantCornerShape12)
                                 .background(pillColor.copy(alpha = 0.12f))
-                                .border(0.5.dp, pillColor.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+                                .border(0.5.dp, pillColor.copy(alpha = 0.2f), AssistantCornerShape12)
                                 .padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -488,7 +492,7 @@ internal fun HomeAssistantModuleCard(
 
                 // 视觉解题/多模态图片上传入口 (Task [4])
                 Surface(
-                    shape = RoundedCornerShape(20.dp),
+                    shape = AssistantCornerShape20,
                     color = palette.card.copy(alpha = 0.5f),
                     border = BorderStroke(0.5.dp, palette.cardBorder),
                     modifier = Modifier

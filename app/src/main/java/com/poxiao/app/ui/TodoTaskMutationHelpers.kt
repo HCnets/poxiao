@@ -5,6 +5,8 @@ import com.poxiao.app.todo.TodoTask
 import java.time.LocalDateTime
 import java.time.LocalTime
 
+private val TODO_TASK_CLOCK_REGEX = Regex("""(\d{1,2}:\d{2})""")
+
 internal fun isRepeatingTodo(repeatText: String): Boolean {
     val normalized = repeatText.trim()
     return normalized.isNotBlank() && normalized != "不重复"
@@ -57,7 +59,7 @@ internal fun advanceRepeatingTodoTask(
     val currentDueAt = parseTodoDateTime(task.dueText, now)
         ?: LocalDateTime.of(
             now.toLocalDate(),
-            parseClock(Regex("""(\d{1,2}:\d{2})""").find(task.dueText)?.groupValues?.getOrNull(1) ?: extractTodoClockFallback(task.dueText))
+            parseClock(TODO_TASK_CLOCK_REGEX.find(task.dueText)?.groupValues?.getOrNull(1) ?: extractTodoClockFallback(task.dueText))
                 ?: LocalTime.of(21, 0),
         )
     val nextDueAt = nextRepeatedDueAt(task.repeatText, currentDueAt) ?: return null
@@ -81,7 +83,7 @@ internal fun postponeTodoTask(
         ?: LocalDateTime.of(
             now.toLocalDate(),
             parseClock(
-                Regex("""(\d{1,2}:\d{2})""").find(task.dueText)?.groupValues?.getOrNull(1)
+                TODO_TASK_CLOCK_REGEX.find(task.dueText)?.groupValues?.getOrNull(1)
                     ?: extractTodoClockFallback(task.dueText),
             ) ?: LocalTime.of(21, 0),
         )

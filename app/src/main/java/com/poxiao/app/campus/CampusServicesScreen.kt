@@ -183,15 +183,13 @@ private fun CampusDashboardView(
         runCatching { gradeDetails = gateway.fetchGradesForTerm(term) }
     }
 
+    val palette = PoxiaoThemeState.palette
+    val bgBrush = remember(palette.backgroundTop, palette.backgroundBottom) {
+        Brush.verticalGradient(listOf(palette.backgroundTop, palette.backgroundBottom))
+    }
+
     LazyColumn(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(
-                    PoxiaoThemeState.palette.backgroundTop,
-                    PoxiaoThemeState.palette.backgroundBottom
-                )
-            )
-        ),
+        modifier = modifier.fillMaxSize().background(bgBrush),
         contentPadding = PaddingValues(
             start = 20.dp,
             end = 20.dp,
@@ -398,15 +396,13 @@ private fun CampusGradesView(modifier: Modifier, onBack: () -> Unit) {
         isLoading = false
     }
 
+    val palette = PoxiaoThemeState.palette
+    val bgBrush = remember(palette.backgroundTop, palette.backgroundBottom) {
+        Brush.verticalGradient(listOf(palette.backgroundTop, palette.backgroundBottom))
+    }
+
     LazyColumn(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(
-                    PoxiaoThemeState.palette.backgroundTop,
-                    PoxiaoThemeState.palette.backgroundBottom
-                )
-            )
-        ),
+        modifier = modifier.fillMaxSize().background(bgBrush),
         contentPadding = PaddingValues(
             start = 20.dp, end = 20.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 20.dp,
@@ -473,15 +469,13 @@ private fun CampusEmptyClassroomsView(modifier: Modifier, onBack: () -> Unit) {
         isLoading = false
     }
 
+    val palette = PoxiaoThemeState.palette
+    val bgBrush = remember(palette.backgroundTop, palette.backgroundBottom) {
+        Brush.verticalGradient(listOf(palette.backgroundTop, palette.backgroundBottom))
+    }
+
     LazyColumn(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(
-                    PoxiaoThemeState.palette.backgroundTop,
-                    PoxiaoThemeState.palette.backgroundBottom
-                )
-            )
-        ),
+        modifier = modifier.fillMaxSize().background(bgBrush),
         contentPadding = PaddingValues(
             start = 20.dp, end = 20.dp,
             top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 20.dp,
@@ -503,7 +497,7 @@ private fun CampusEmptyClassroomsView(modifier: Modifier, onBack: () -> Unit) {
         if (buildings.isNotEmpty()) {
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(buildings) { building -> 
+                    items(buildings, key = { it.id }) { building -> 
                         FilterPill(building.title, building.id == selectedBuildingId) { selectedBuildingId = building.id } 
                     }
                 }
@@ -515,7 +509,7 @@ private fun CampusEmptyClassroomsView(modifier: Modifier, onBack: () -> Unit) {
         } else if (emptyClassrooms.isEmpty()) {
             item { Text("没有找到空教室", modifier = Modifier.padding(20.dp), color = PoxiaoThemeState.palette.ink.copy(alpha = 0.5f)) }
         } else {
-            items(emptyClassrooms) { card ->
+            items(emptyClassrooms, key = { it.id }) { card ->
                 DetailCard(card)
             }
         }

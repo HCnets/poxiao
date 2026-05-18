@@ -102,6 +102,13 @@ fun RadarChart(
         val dataStrokePx = with(density) { dataStrokeWidthDp.toPx() }
         val dotRadiusPx = with(density) { dotRadiusDp.toPx() }
 
+        val labelPaint = remember {
+            android.graphics.Paint().apply {
+                textAlign = android.graphics.Paint.Align.CENTER
+                isAntiAlias = true
+            }
+        }
+
         Canvas(modifier = Modifier.fillMaxWidth().aspectRatio(1f)) {
             val center = Offset(size.width / 2f, size.height / 2f)
             val radius = (size.width.coerceAtMost(size.height) / 2f) - labelPadPx - labelSizePx
@@ -198,16 +205,13 @@ fun RadarChart(
                 val labelY = center.y + labelRadius * sin(angle)
                 val label = entries[i].key
 
+                labelPaint.color = currentLabelColor.toArgb()
+                labelPaint.textSize = labelSizePx
                 drawContext.canvas.nativeCanvas.drawText(
                     label,
                     labelX,
                     labelY + labelSizePx / 3f,  // 垂直居中微调
-                    android.graphics.Paint().apply {
-                        color = currentLabelColor.toArgb()
-                        textSize = labelSizePx
-                        textAlign = android.graphics.Paint.Align.CENTER
-                        isAntiAlias = true
-                    },
+                    labelPaint,
                 )
             }
         }

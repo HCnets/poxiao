@@ -270,7 +270,7 @@ internal fun SideNavigationDrawer(
                 item {
                     SideNavGroupTitle(title = "主分区", detail = "${sectionOrder.size} 项")
                 }
-                items(sectionOrder) { item ->
+                items(sectionOrder, key = { it.name }) { item ->
                     SideNavEntry(
                         title = sectionDisplayTitle(item),
                         icon = item.icon,

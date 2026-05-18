@@ -6,6 +6,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 private val TodoDateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+private val TODO_DATE_REGEX = Regex("""(\d{4}-\d{2}-\d{2})""")
+private val TODO_CLOCK_REGEX = Regex("""(\d{1,2}:\d{2})""")
 
 internal fun buildTodoDueText(
     preset: TodoDuePreset,
@@ -41,8 +43,8 @@ internal fun parseTodoDateTime(
     now: LocalDateTime,
 ): LocalDateTime? {
     val trimmed = text.trim()
-    val explicitDate = Regex("""(\d{4}-\d{2}-\d{2})""").find(trimmed)?.groupValues?.getOrNull(1)
-    val clock = parseClock(Regex("""(\d{1,2}:\d{2})""").find(trimmed)?.groupValues?.getOrNull(1) ?: extractTodoClockFallback(trimmed))
+    val explicitDate = TODO_DATE_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
+    val clock = parseClock(TODO_CLOCK_REGEX.find(trimmed)?.groupValues?.getOrNull(1) ?: extractTodoClockFallback(trimmed))
         ?: LocalTime.of(21, 0)
     val date = when {
         explicitDate != null -> runCatching { LocalDate.parse(explicitDate) }.getOrNull()

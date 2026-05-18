@@ -184,7 +184,7 @@ fun LearningDashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(metrics) { metric ->
+                    items(metrics, key = { it.title }) { metric ->
                         Surface(
                             modifier = Modifier.fillParentMaxWidth(0.85f),
                             shape = RoundedCornerShape(24.dp),
@@ -238,7 +238,7 @@ fun LearningDashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    items(trends) { trend ->
+                    items(trends, key = { it.title }) { trend ->
                         Surface(
                             modifier = Modifier.fillParentMaxWidth(0.85f),
                             shape = RoundedCornerShape(24.dp),
@@ -848,6 +848,9 @@ private fun todoMatchesScope(
     return matchesDashboardScope(dueDate, scope)
 }
 
+private val DASHBOARD_DATE_FULL_REGEX = Regex("""(\d{4}-\d{2}-\d{2})""")
+private val DASHBOARD_DATE_SHORT_REGEX = Regex("""(\d{2}-\d{2})""")
+
 private fun parseDashboardTodoDueDate(value: String): LocalDate? {
     val trimmed = value.trim()
     if (trimmed.isBlank()) return null
@@ -856,8 +859,8 @@ private fun parseDashboardTodoDueDate(value: String): LocalDate? {
         trimmed.contains("今天") || trimmed.contains("今晚") -> today
         trimmed.contains("明天") || trimmed.contains("明晚") -> today.plusDays(1)
         else -> {
-            val fullMatch = Regex("""(\d{4}-\d{2}-\d{2})""").find(trimmed)?.groupValues?.getOrNull(1)
-            val shortMatch = Regex("""(\d{2}-\d{2})""").find(trimmed)?.groupValues?.getOrNull(1)
+            val fullMatch = DASHBOARD_DATE_FULL_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
+            val shortMatch = DASHBOARD_DATE_SHORT_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
             when {
                 fullMatch != null -> runCatching {
                     LocalDate.parse(fullMatch, DateTimeFormatter.ofPattern("yyyy-MM-dd"))

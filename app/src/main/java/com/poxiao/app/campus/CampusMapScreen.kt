@@ -194,7 +194,7 @@ fun CampusMapScreen(
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(mapCategoryOptions()) { option ->
+                items(mapCategoryOptions(), key = { it.first }) { option ->
                     MapFilterChip(
                         text = option.second,
                         selected = option.first == selectedCategory,
@@ -260,7 +260,7 @@ fun CampusMapScreen(
             }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(favoritePoints) { point ->
+                    items(favoritePoints, key = { it.id }) { point ->
                         MapFavoriteChip(point.name) { openPoint(point) }
                     }
                 }
@@ -272,7 +272,7 @@ fun CampusMapScreen(
             }
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(recentPoints) { point ->
+                    items(recentPoints, key = { it.id }) { point ->
                         MapFavoriteChip(point.name) { openPoint(point) }
                     }
                 }
@@ -658,7 +658,7 @@ private fun MapDetailCard(
                     color = PoxiaoThemeState.palette.ink.copy(alpha = 0.7f),
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(nearbyServiceItems(point)) { item ->
+                    items(nearbyServiceItems(point), key = { it }) { item ->
                         MapMetaPill(item)
                     }
                 }

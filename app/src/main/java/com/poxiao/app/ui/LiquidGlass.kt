@@ -249,11 +249,18 @@ val LocalCustomAlpha = staticCompositionLocalOf { 1f }
 class SmoothSuperellipseShape(
     private val exponent: Float = 4.6f,
 ) : Shape {
+    private var cachedSize: Size? = null
+    private var cachedPath: Path? = null
+
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density,
     ): Outline {
+        val existing = cachedPath
+        if (existing != null && cachedSize == size) {
+            return Outline.Generic(existing)
+        }
         val halfWidth = size.width / 2f
         val halfHeight = size.height / 2f
         val power = (2f / exponent).toDouble()
@@ -272,6 +279,8 @@ class SmoothSuperellipseShape(
             }
         }
         path.close()
+        cachedSize = size
+        cachedPath = path
         return Outline.Generic(path)
     }
 }

@@ -513,6 +513,7 @@ private fun WheelPickerContent(
     palette: PoxiaoPalette,
 ) {
     val staticGlass = LocalStaticGlassMode.current
+    val hapticManager = rememberHapticManager()
     Column(
         modifier = Modifier.padding(vertical = 12.dp * densityPreset.scale),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -529,7 +530,6 @@ private fun WheelPickerContent(
         ) {
             items(values, key = { it }) { value ->
                 val active = value == selected
-                val hapticManager = rememberHapticManager()
                 if (staticGlass) {
                     Surface(
                         shape = RoundedCornerShape(16.dp * densityPreset.scale),
@@ -671,13 +671,13 @@ internal fun <T> SelectionRow(
     val palette = PoxiaoThemeState.palette
     val densityPreset = LocalUiDensityPreset.current
     val staticGlass = LocalStaticGlassMode.current
+    val hapticManager = rememberHapticManager()
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp * densityPreset.scale),
     ) {
         options.forEach { item ->
             val chosen = item == selected
-            val hapticManager = rememberHapticManager()
             if (staticGlass) {
                 Surface(
                     shape = RoundedCornerShape(18.dp * densityPreset.scale),

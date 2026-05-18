@@ -92,6 +92,10 @@ data class CourseNote(
     val updatedAt: Long,
 )
 
+private val CornerShape18: RoundedCornerShape = RoundedCornerShape(18.dp)
+private val CornerShape20: RoundedCornerShape = RoundedCornerShape(20.dp)
+private val CornerShape24: RoundedCornerShape = RoundedCornerShape(24.dp)
+
 class CourseNoteStore(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences("course_notes", Context.MODE_PRIVATE)
@@ -282,9 +286,11 @@ class CourseNoteStore(context: Context) {
         return candidate
     }
 
+    private val SANITIZE_ATTACHMENT_REGEX = Regex("[\\\\/:*?\"<>|]")
+
     private fun sanitizeAttachmentName(name: String): String {
         val trimmed = name.trim().ifBlank { "附件" }
-        return trimmed.replace(Regex("[\\\\/:*?\"<>|]"), "_")
+        return trimmed.replace(SANITIZE_ATTACHMENT_REGEX, "_")
     }
 
     private data class AttachmentMeta(
@@ -646,7 +652,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftCourseName = it },
                     label = { Text("课程名称") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -655,7 +661,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftTitle = it },
                     label = { Text("笔记标题") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -664,7 +670,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftTeacher = it },
                     label = { Text("教师") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -673,7 +679,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftClassroom = it },
                     label = { Text("教室") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 OutlinedTextField(
@@ -681,7 +687,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftCourseLabel = it },
                     label = { Text("课内标记") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 Spacer(modifier = Modifier.height(10.dp))
@@ -690,7 +696,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftTags = it },
                     label = { Text("标签，支持多个") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 if (currentDraftTags.isNotEmpty()) {
@@ -731,7 +737,7 @@ fun CourseNotesScreen(
                     onValueChange = { draftContent = it },
                     label = { Text("正文") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = CornerShape24,
                     minLines = 5,
                     maxLines = 10,
                 )
@@ -777,7 +783,7 @@ fun CourseNotesScreen(
                     label = { Text("知识点结构化编辑") },
                     placeholder = { Text("一行一个知识点，或用分号分隔") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
+                    shape = CornerShape24,
                     minLines = 4,
                     maxLines = 8,
                 )
@@ -849,7 +855,7 @@ fun CourseNotesScreen(
                     onValueChange = { searchText = it },
                     label = { Text("搜索课程、标题、正文或标签") },
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CornerShape20,
                     singleLine = true,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
@@ -926,7 +932,7 @@ private fun NotesGlassCard(content: @Composable ColumnScope.() -> Unit) {
 private fun SummaryPill(title: String, value: String) {
     val palette = PoxiaoThemeState.palette
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = CornerShape18,
         color = palette.card.copy(alpha = 0.40f),
         border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.24f)),
     ) {
@@ -948,7 +954,7 @@ private fun CourseFilterChip(
 ) {
     val palette = PoxiaoThemeState.palette
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = CornerShape20,
         color = if (selected) palette.primary.copy(alpha = 0.92f) else palette.card.copy(alpha = 0.36f),
         border = BorderStroke(1.dp, if (selected) palette.primary.copy(alpha = 0.2f) else palette.cardBorder),
         modifier = Modifier.clickable(onClick = onClick),
@@ -972,7 +978,7 @@ private fun CourseNoteCard(
 ) {
     val palette = PoxiaoThemeState.palette
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = CornerShape24,
         color = palette.card.copy(alpha = 0.40f),
         border = BorderStroke(0.5.dp, palette.cardBorder.copy(alpha = 0.24f)),
         modifier = Modifier.fillMaxWidth(),
@@ -1070,7 +1076,7 @@ private fun CourseNoteAttachmentRow(
 ) {
     val palette = PoxiaoThemeState.palette
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = CornerShape20,
         color = palette.card.copy(alpha = 0.36f),
         border = BorderStroke(1.dp, palette.cardBorder.copy(alpha = 0.8f)),
         modifier = Modifier.fillMaxWidth(),
@@ -1119,7 +1125,7 @@ private fun AttachmentChip(
 ) {
     val palette = PoxiaoThemeState.palette
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = CornerShape18,
         color = palette.card.copy(alpha = 0.40f),
         border = BorderStroke(1.dp, palette.cardBorder.copy(alpha = 0.82f)),
         modifier = Modifier.clickable(onClick = onClick),
@@ -1174,6 +1180,8 @@ private fun extractNoteTagSuggestions(
     return suggestions.distinct().filterNot { existingTags.contains(it) }.take(8)
 }
 
+private val NOTES_WHITESPACE_REGEX = Regex("\\s+")
+
 private fun extractStructuredKnowledgePoints(
     title: String,
     content: String,
@@ -1190,7 +1198,7 @@ private fun extractStructuredKnowledgePoints(
         .map { it.trim() }
         .filter { it.length >= 4 }
     return candidates
-        .map { it.replace(Regex("\\s+"), " ").trim() }
+        .map { it.replace(NOTES_WHITESPACE_REGEX, " ").trim() }
         .filter { it.isNotBlank() && it !in existingPoints }
         .distinct()
         .take(6)

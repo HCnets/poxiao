@@ -2547,10 +2547,13 @@ private fun buildExcerpt(content: String): String {
     return if (line.length <= 72) line else line.take(72) + "…"
 }
 
+private val REVIEW_WHITESPACE_REGEX = Regex("\\s+")
+private val REVIEW_SLOT_CLOCK_REGEX = Regex("""(\d{1,2}:\d{2})""")
+
 private fun extractKnowledgePoints(note: CourseNote): List<String> {
     if (note.knowledgePoints.isNotEmpty()) {
         return note.knowledgePoints
-            .map { it.replace(Regex("\\s+"), " ").trim() }
+            .map { it.replace(REVIEW_WHITESPACE_REGEX, " ").trim() }
             .filter { it.isNotBlank() }
             .distinct()
             .take(8)
@@ -2567,7 +2570,7 @@ private fun extractKnowledgePoints(note: CourseNote): List<String> {
         .filter { it.length >= 4 }
         .forEach { candidates += it }
     return candidates
-        .map { it.replace(Regex("\\s+"), " ").trim() }
+        .map { it.replace(REVIEW_WHITESPACE_REGEX, " ").trim() }
         .filter { it.isNotBlank() }
         .distinct()
         .take(5)
@@ -2645,7 +2648,7 @@ private fun dueTextForReview(nextReviewAt: Long): String {
 
 private fun parseReviewFreeSlotStart(slot: ReviewFreeSlotSuggestion): Long? {
     val date = runCatching { LocalDate.parse(slot.date) }.getOrNull() ?: return null
-    val startText = Regex("""(\d{1,2}:\d{2})""").find(slot.timeRange)?.groupValues?.getOrNull(1) ?: return null
+    val startText = REVIEW_SLOT_CLOCK_REGEX.find(slot.timeRange)?.groupValues?.getOrNull(1) ?: return null
     val (hour, minute) = startText.split(":").mapNotNull { it.toIntOrNull() }.let {
         if (it.size == 2) it[0] to it[1] else return null
     }

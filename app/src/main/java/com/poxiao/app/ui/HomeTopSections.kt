@@ -358,7 +358,7 @@ internal fun HomeSearchPanel(
         }
         if (searchQuery.isNotBlank()) {
             Spacer(modifier = Modifier.height(12.dp))
-            val mergedResults = remember(localSearchResults, gradeSearchResults, capabilities.canShowAcademic) {
+            val mergedResults = remember {
                 derivedStateOf {
                     if (capabilities.canShowAcademic) localSearchResults + gradeSearchResults else localSearchResults
                 }

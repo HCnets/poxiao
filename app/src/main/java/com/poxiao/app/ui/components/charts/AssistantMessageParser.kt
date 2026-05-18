@@ -28,6 +28,7 @@ object AssistantMessageParser {
     )
 
     private val EMOTION_REGEX = Regex("""\[emotion:\s*([a-zA-Z_]+)\s*]""")
+    private val JSON_FENCE_REGEX = Regex("```json\\s*")
 
     fun parse(content: String): List<MessageSegment> {
         val segments = mutableListOf<MessageSegment>()
@@ -99,13 +100,13 @@ object AssistantMessageParser {
     private fun parseRadarChart(jsonStr: String): ParsedChart? {
         return runCatching {
             // 清理可能被大模型错误嵌套的 Markdown json 标签
-            val cleanJsonStr = jsonStr.replace(Regex("```json\\s*"), "")
+            val cleanJsonStr = jsonStr.replace(JSON_FENCE_REGEX, "")
                 .replace("```", "")
                 .trim()
-                
+
             // 如果清理后为空或者是 null 字符串，直接返回 null
             if (cleanJsonStr.isBlank() || cleanJsonStr.lowercase() == "null") return null
-            
+
             val root = JSONObject(cleanJsonStr)
             val data = mutableMapOf<String, Float>()
             root.keys().forEach { key ->
@@ -126,10 +127,10 @@ object AssistantMessageParser {
 
     private fun parseAction(type: String, jsonStr: String): ParsedAction? {
         return runCatching {
-            val cleanJsonStr = jsonStr.replace(Regex("```json\\s*"), "")
+            val cleanJsonStr = jsonStr.replace(JSON_FENCE_REGEX, "")
                 .replace("```", "")
                 .trim()
-                
+
             // 防止 null 穿透
             if (cleanJsonStr.isBlank() || cleanJsonStr.lowercase() == "null") return null
             

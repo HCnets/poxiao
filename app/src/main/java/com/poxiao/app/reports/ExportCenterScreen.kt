@@ -183,7 +183,7 @@ fun ExportCenterScreen(
         }
     }
     val history = remember { mutableStateOf(loadExportHistory(exportPrefs)) }
-    val items = buildItems(context, noteStore, selectedRange, targetSelections, capabilities)
+    val items = remember(selectedRange, targetSelections, capabilities) { buildItems(context, noteStore, selectedRange, targetSelections, capabilities) }
     var statusText by remember { mutableStateOf("可复制文本、系统分享，或生成图片卡。") }
 
     fun recordHistory(bundle: ExportBundle, action: String) {
@@ -287,17 +287,14 @@ fun ExportCenterScreen(
         createTextDocument.launch(fileName)
     }
 
+    val bgBrush = remember(palette.backgroundTop, palette.backgroundBottom) {
+        Brush.verticalGradient(listOf(palette.backgroundTop, palette.backgroundBottom))
+    }
+
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        palette.backgroundTop,
-                        palette.backgroundBottom,
-                    )
-                )
-            ),
+            .background(bgBrush),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 20.dp, bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 26.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -406,7 +403,7 @@ fun ExportCenterScreen(
         }
 
         // Bento Grid for Export Items
-        items(items) { item ->
+        items(items, key = { it.bundle.name }) { item ->
             ExportBentoCard(
                 item = item,
                 target = targetSelections[item.bundle.name] ?: item.targets.firstOrNull() ?: "全部",
@@ -483,7 +480,7 @@ private fun ExportBentoCard(
             if (showTargets && item.targets.size > 1) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(item.targets) { t ->
+                        items(item.targets, key = { it }) { t ->
                             ExportFilterPill(
                                 title = t,
                                 selected = t == target,
@@ -637,8 +634,12 @@ private fun buildExportFileContent(
     return (header + item.fullText).joinToString("\n")
 }
 
+private val SANITIZE_EXPORT_NAME_REGEX = Regex("""[\\/:*?"<>|]""")
+private val EXPORT_DATE_FULL_REGEX = Regex("""(\d{4}-\d{2}-\d{2})""")
+private val EXPORT_DATE_SHORT_REGEX = Regex("""(\d{2}-\d{2})""")
+
 private fun sanitizeExportName(value: String): String {
-    return value.trim().replace(Regex("""[\\/:*?"<>|]"""), "-")
+    return value.trim().replace(SANITIZE_EXPORT_NAME_REGEX, "-")
 }
 
 private fun writeExportText(
@@ -1119,8 +1120,8 @@ private fun parseTodoDueDate(value: String): LocalDate? {
         trimmed.contains("今天") || trimmed.contains("今晚") -> today
         trimmed.contains("明天") || trimmed.contains("明晚") -> today.plusDays(1)
         else -> {
-            val fullMatch = Regex("""(\d{4}-\d{2}-\d{2})""").find(trimmed)?.groupValues?.getOrNull(1)
-            val shortMatch = Regex("""(\d{2}-\d{2})""").find(trimmed)?.groupValues?.getOrNull(1)
+            val fullMatch = EXPORT_DATE_FULL_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
+            val shortMatch = EXPORT_DATE_SHORT_REGEX.find(trimmed)?.groupValues?.getOrNull(1)
             when {
                 fullMatch != null -> runCatching { LocalDate.parse(fullMatch, DateTimeFormatter.ofPattern("yyyy-MM-dd")) }.getOrNull()
                 shortMatch != null -> runCatching {

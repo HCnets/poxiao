@@ -530,9 +530,11 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         }.getOrDefault(emptyMap())
     }
 
+    private val CLASSROOM_REGEX = Regex("\\[(.*?)]")
+
     private fun extractClassroom(text: String): String {
         if (text.isBlank()) return ""
-        val match = Regex("\\[(.*?)]").find(text)
+        val match = CLASSROOM_REGEX.find(text)
         return match?.groupValues?.getOrNull(1).orEmpty()
     }
 

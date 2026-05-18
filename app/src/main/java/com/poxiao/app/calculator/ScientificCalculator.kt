@@ -1990,7 +1990,7 @@ private fun CalculatorCard(
 @Composable
 private fun ResultBlock(text: String) {
     val isDarkMode = LocalLiquidGlassStylePreset.current == LiquidGlassStylePreset.Hyper
-    val lines = text.lines().filter { it.isNotBlank() }
+    val lines = remember(text) { text.lines().filter { it.isNotBlank() } }
     LiquidGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 24.dp,
@@ -4350,7 +4350,7 @@ private fun GraphSparkline(
     if (!expression.contains("x") || expression.length > 100) return
 
     // 支持多曲线：通过逗号分隔表达式
-    val expressions = expression.split(",").map { it.trim() }.filter { it.contains("x") && it.isNotEmpty() }
+    val expressions = remember(expression) { expression.split(",").map { it.trim() }.filter { it.contains("x") && it.isNotEmpty() } }
     if (expressions.isEmpty()) return
 
     val multiPoints = remember(expressions, angleMode) {
@@ -7000,9 +7000,13 @@ private fun insertAtCursor(value: TextFieldValue, inserted: String): TextFieldVa
     return TextFieldValue(nextText, TextRange(nextCursor))
 }
 
+private val FORMULA_FRAC_REGEX = Regex("""\(([^()]*)\)/\(([^()]*)\)""")
+private val FORMULA_RECIP_REGEX = Regex("""1/\(([^()]*)\)""")
+private val FORMULA_SQRT_REGEX = Regex("""sqrt\(([^()]*)\)""")
+
 private fun extractFormulaStructures(expression: String): List<FormulaStructure> {
     val result = mutableListOf<FormulaStructure>()
-    Regex("""\(([^()]*)\)/\(([^()]*)\)""").findAll(expression).forEachIndexed { index, match ->
+    FORMULA_FRAC_REGEX.findAll(expression).forEachIndexed { index, match ->
         result += FormulaStructure(
             key = "frac-$index-${match.range.first}",
             mode = "a/b",
@@ -7012,7 +7016,7 @@ private fun extractFormulaStructures(expression: String): List<FormulaStructure>
             end = match.range.last + 1,
         )
     }
-    Regex("""1/\(([^()]*)\)""").findAll(expression).forEachIndexed { index, match ->
+    FORMULA_RECIP_REGEX.findAll(expression).forEachIndexed { index, match ->
         result += FormulaStructure(
             key = "rec-$index-${match.range.first}",
             mode = "1/x",
@@ -7022,7 +7026,7 @@ private fun extractFormulaStructures(expression: String): List<FormulaStructure>
             end = match.range.last + 1,
         )
     }
-    Regex("""sqrt\(([^()]*)\)""").findAll(expression).forEachIndexed { index, match ->
+    FORMULA_SQRT_REGEX.findAll(expression).forEachIndexed { index, match ->
         result += FormulaStructure(
             key = "rad-$index-${match.range.first}",
             mode = "√",
