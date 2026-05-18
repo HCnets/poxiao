@@ -421,7 +421,7 @@ private fun CampusGradesView(modifier: Modifier, onBack: () -> Unit) {
         if (terms.isNotEmpty()) {
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(terms) { term -> 
+                    items(terms, key = { it.name }) { term -> 
                         FilterPill(term.name, term == selectedTerm) { selectedTerm = term } 
                     }
                 }
@@ -433,7 +433,7 @@ private fun CampusGradesView(modifier: Modifier, onBack: () -> Unit) {
         } else if (gradeDetails.isEmpty()) {
             item { Text("暂无成绩记录", modifier = Modifier.padding(20.dp), color = PoxiaoThemeState.palette.ink.copy(alpha = 0.5f)) }
         } else {
-            items(gradeDetails) { card ->
+            items(gradeDetails, key = { it.id }) { card ->
                 DetailCard(card)
             }
         }

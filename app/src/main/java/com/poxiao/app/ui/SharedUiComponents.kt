@@ -527,7 +527,7 @@ private fun WheelPickerContent(
             verticalArrangement = Arrangement.spacedBy(8.dp * densityPreset.scale),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            items(values) { value ->
+            items(values, key = { it }) { value ->
                 val active = value == selected
                 val hapticManager = rememberHapticManager()
                 if (staticGlass) {
