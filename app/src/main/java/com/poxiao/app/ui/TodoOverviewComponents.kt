@@ -1,8 +1,11 @@
 package com.poxiao.app.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -21,16 +24,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.poxiao.app.todo.TodoQuadrant
 import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.gamification.GamificationRealms
 import com.poxiao.app.ui.gamification.GamificationState
+import com.poxiao.app.ui.gamification.Achievement
+import com.poxiao.app.ui.gamification.Achievements
+import com.poxiao.app.ui.gamification.AchievementStore
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
@@ -41,6 +51,7 @@ internal fun TodoOverviewCard(
     focusCount: Int,
     quadrantCounts: Map<TodoQuadrant, Int>,
     gamificationState: GamificationState? = null,
+    achievementStore: AchievementStore? = null,
 ) {
     GlassCard(modifier = modifier) {
         Text("待办工作台", style = MaterialTheme.typography.headlineMedium, color = PoxiaoThemeState.palette.ink)
@@ -56,6 +67,10 @@ internal fun TodoOverviewCard(
         if (gamificationState != null) {
             Spacer(modifier = Modifier.height(12.dp))
             GamificationBar(gamificationState)
+        }
+        if (achievementStore != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            AchievementSection(achievementStore)
         }
         Spacer(modifier = Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -147,6 +162,91 @@ private fun GamificationBar(state: GamificationState) {
                         color = palette.ink.copy(alpha = 0.6f),
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AchievementSection(store: AchievementStore) {
+    val palette = PoxiaoThemeState.palette
+    var expanded by remember { mutableStateOf(false) }
+    val allAchievements = remember { store.allWithStatus() }
+    val unlockedCount = allAchievements.count { it.second }
+
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = Color.White.copy(alpha = 0.45f),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Surface(
+                onClick = { expanded = !expanded },
+                shape = RoundedCornerShape(12.dp),
+                color = Color.Transparent,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "成就墙",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = palette.ink.copy(alpha = 0.7f),
+                    )
+                    Text(
+                        "$unlockedCount / ${allAchievements.size}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.ambientGlow,
+                    )
+                }
+            }
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(),
+                exit = shrinkVertically(),
+            ) {
+                Column {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    allAchievements.forEach { (achievement, unlocked) ->
+                        AchievementRow(achievement, unlocked)
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AchievementRow(achievement: Achievement, unlocked: Boolean) {
+    val palette = PoxiaoThemeState.palette
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = if (unlocked) achievement.icon else "🔒",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (unlocked) achievement.name else if (achievement.secret) "???" else achievement.name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (unlocked) FontWeight.Bold else FontWeight.Normal,
+                color = if (unlocked) palette.ink else palette.ink.copy(alpha = 0.4f),
+            )
+            if (!achievement.secret || unlocked) {
+                Text(
+                    text = achievement.description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.ink.copy(alpha = if (unlocked) 0.6f else 0.3f),
+                )
             }
         }
     }

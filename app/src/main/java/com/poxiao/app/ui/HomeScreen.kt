@@ -254,6 +254,9 @@ internal fun HomeScreen(
     val foodPrefs = remember { context.getSharedPreferences("food_store", android.content.Context.MODE_PRIVATE) }
     val foodStore = remember { com.poxiao.app.ui.food.FoodStore(foodPrefs) }
     var showOrderFoodDialog by remember { mutableStateOf(false) }
+    val achievementPrefs = remember { context.getSharedPreferences("achievements", android.content.Context.MODE_PRIVATE) }
+    val achievementStore = remember { com.poxiao.app.ui.gamification.AchievementStore.getInstance(achievementPrefs) }
+    var achievementToShow by remember { mutableStateOf<com.poxiao.app.ui.gamification.Achievement?>(null) }
     val assistantStore = homeDependencies.stores.assistantStore
     val permissionStore = homeDependencies.stores.permissionStore
     val toolKit = homeDependencies.stores.toolKit
@@ -714,7 +717,12 @@ internal fun HomeScreen(
                 onActionClick = handleAssistantAction,
                 isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
                 foodStore = foodStore,
-                onOrderFood = { showOrderFoodDialog = true }
+                onOrderFood = { showOrderFoodDialog = true },
+                onFoodRecommend = { count ->
+                    if (count >= 5) {
+                        achievementStore.unlock("food_adventurer")?.let { achievementToShow = it }
+                    }
+                }
             )
         }
     }
@@ -768,6 +776,9 @@ internal fun HomeScreen(
 
     if (showOrderFoodDialog) {
         com.poxiao.app.ui.food.OrderFoodDialog(onDismiss = { showOrderFoodDialog = false })
+    }
+    achievementToShow?.let { ach ->
+        com.poxiao.app.ui.gamification.AchievementUnlockOverlay(achievement = ach) { achievementToShow = null }
     }
 }
 

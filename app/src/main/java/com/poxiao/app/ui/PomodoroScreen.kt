@@ -155,6 +155,13 @@ internal fun PomodoroScreen(active: Boolean) {
                 )
                 saveFocusRecords(focusRecordPrefs, focusRecords)
                 hapticManager.playSuccess() // 加入专注结束强震动反馈
+                // 成就检查：首次专注
+                val achPrefs = context.getSharedPreferences("achievements", android.content.Context.MODE_PRIVATE)
+                val achStore = com.poxiao.app.ui.gamification.AchievementStore.getInstance(achPrefs)
+                achStore.unlock("first_focus")?.let {
+                    // 成就解锁通知（简单 Toast，完整 overlay 留给 TodoScreen）
+                    android.widget.Toast.makeText(context, "🏆 成就解锁：${it.name}", android.widget.Toast.LENGTH_SHORT).show()
+                }
                 if (loadNotificationPreferenceState(context).pomodoroEnabled) {
                     sendAppNotification(context, "专注已完成", if (boundTask.isBlank()) "本轮专注已结束" else "已完成：$boundTask")
                 }

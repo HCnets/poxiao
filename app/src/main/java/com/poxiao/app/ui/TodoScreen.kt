@@ -52,17 +52,27 @@ internal fun TodoScreen(
         }
     }
 
+    val focusPrefs = remember { context.getSharedPreferences("focus_bridge", Context.MODE_PRIVATE) }
+    val gamificationPrefs = remember { context.getSharedPreferences("gamification", Context.MODE_PRIVATE) }
+    val gamificationStore = remember { GamificationStore.getInstance(gamificationPrefs) }
+    val gamificationState by gamificationStore.state.collectAsState()
+    var levelUpResult by remember { mutableStateOf<LevelUpResult?>(null) }
+    val achievementPrefs = remember { context.getSharedPreferences("achievements", Context.MODE_PRIVATE) }
+    val achievementStore = remember { com.poxiao.app.ui.gamification.AchievementStore.getInstance(achievementPrefs) }
+    var achievementToShow by remember { mutableStateOf<com.poxiao.app.ui.gamification.Achievement?>(null) }
+
+    LaunchedEffect(Unit) {
+        val hour = java.time.LocalTime.now().hour
+        if (hour in 0..5) achievementStore.unlock("night_owl")?.let { achievementToShow = it }
+        if (hour < 6) achievementStore.unlock("early_bird")?.let { achievementToShow = it }
+    }
+
     val editorState = rememberTodoEditorState()
     var searchQuery by remember { mutableStateOf("") }
     val selectedTags = remember { mutableStateListOf<String>() }
     val restoredTodoDraft = remember { loadTodoDraft(draftPrefs) }
     var editingTaskId by remember { mutableStateOf(restoredTodoDraft?.editingTaskId) }
     var todoHint by remember { mutableStateOf("") }
-    val focusPrefs = remember { context.getSharedPreferences("focus_bridge", Context.MODE_PRIVATE) }
-    val gamificationPrefs = remember { context.getSharedPreferences("gamification", Context.MODE_PRIVATE) }
-    val gamificationStore = remember { GamificationStore.getInstance(gamificationPrefs) }
-    val gamificationState by gamificationStore.state.collectAsState()
-    var levelUpResult by remember { mutableStateOf<LevelUpResult?>(null) }
     var viewMode by remember { mutableStateOf(TodoViewMode.Flat) }
     val editingTask = tasks.firstOrNull { it.id == editingTaskId }
     var listFilter by remember { mutableStateOf("全部清单") }
@@ -112,6 +122,7 @@ internal fun TodoScreen(
                     focusCount = snapshot.focusCount,
                     quadrantCounts = snapshot.quadrantCounts,
                     gamificationState = gamificationState,
+                    achievementStore = achievementStore,
                 )
             }
             item {
@@ -229,6 +240,15 @@ internal fun TodoScreen(
                                 xpGained = 0,
                             )
                         }
+                        // Achievement checks
+                        val completedCount = tasks.count { it.done }
+                        if (completedCount >= 1) achievementStore.unlock("first_task")?.let { achievementToShow = it }
+                        if (completedCount >= 10) achievementStore.unlock("ten_tasks")?.let { achievementToShow = it }
+                        if (gamificationState.currentStreak >= 7) achievementStore.unlock("streak_7")?.let { achievementToShow = it }
+                        val quadrants = tasks.filter { it.done }.map { it.quadrant }.toSet()
+                        if (quadrants.size >= 4) achievementStore.unlock("all_quadrants")?.let { achievementToShow = it }
+                        if (levelAfter >= 3) achievementStore.unlock("level_5")?.let { achievementToShow = it }
+                        if (levelAfter >= 10) achievementStore.unlock("level_10")?.let { achievementToShow = it }
                     },
                     onPostponeTask = { task ->
                         postponeTodoTaskAction(tasks, prefs, task)?.let { todoHint = it }
@@ -263,6 +283,9 @@ internal fun TodoScreen(
         }
         levelUpResult?.let { result ->
             LevelUpCelebrationOverlay(result = result) { levelUpResult = null }
+        }
+        achievementToShow?.let { ach ->
+            com.poxiao.app.ui.gamification.AchievementUnlockOverlay(achievement = ach) { achievementToShow = null }
         }
         }
     }

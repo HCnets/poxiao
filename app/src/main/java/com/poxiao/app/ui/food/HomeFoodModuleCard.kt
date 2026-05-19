@@ -52,6 +52,7 @@ internal fun HomeFoodModuleCard(
     moduleSize: HomeModuleSize,
     foodStore: FoodStore,
     onOrderFood: () -> Unit,
+    onFoodRecommend: ((Int) -> Unit)? = null,
 ) {
     val palette = PoxiaoThemeState.palette
     val haptic = rememberHapticManager()
@@ -77,6 +78,7 @@ internal fun HomeFoodModuleCard(
                 TextButton(onClick = {
                     haptic.playLightClick()
                     recommendation = foodStore.recommend()
+                    onFoodRecommend?.invoke(foodStore.recommendCount)
                 }) {
                     Icon(
                         Icons.Rounded.Refresh,

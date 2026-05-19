@@ -5,12 +5,15 @@ import org.json.JSONArray
 import java.time.LocalDateTime
 
 private const val PREFS_KEY = "food_recent_names"
+private const val COUNT_KEY = "food_recommend_count"
 
 class FoodStore(private val prefs: SharedPreferences) {
 
     private val recentNames: MutableList<String> by lazy {
         loadRecent().toMutableList()
     }
+    var recommendCount: Int = prefs.getInt(COUNT_KEY, 0)
+        private set
 
     private fun loadRecent(): List<String> {
         val raw = prefs.getString(PREFS_KEY, null) ?: return emptyList()
@@ -32,6 +35,8 @@ class FoodStore(private val prefs: SharedPreferences) {
     }
 
     fun recommend(now: LocalDateTime = LocalDateTime.now()): FoodRecommendation {
+        recommendCount++
+        prefs.edit().putInt(COUNT_KEY, recommendCount).apply()
         val hour = now.hour
         val categories = CampusFoodData.categoriesForHour(hour)
         val candidates = CampusFoodData.foods

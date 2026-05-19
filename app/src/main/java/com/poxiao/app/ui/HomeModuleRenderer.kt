@@ -65,6 +65,7 @@ internal fun HomeModuleRenderer(
     isToxicInterviewMode: Boolean = false,
     foodStore: FoodStore? = null,
     onOrderFood: () -> Unit = {},
+    onFoodRecommend: ((Int) -> Unit)? = null,
 ) {
     val moduleSize = moduleSizes[module] ?: defaultHomeModuleSize(module)
     val collapsed = module in collapsedModules && isHomeModuleCollapsible(module)
@@ -139,6 +140,7 @@ internal fun HomeModuleRenderer(
                 moduleSize = moduleSize,
                 foodStore = it,
                 onOrderFood = onOrderFood,
+                onFoodRecommend = onFoodRecommend,
             )
         }
 
