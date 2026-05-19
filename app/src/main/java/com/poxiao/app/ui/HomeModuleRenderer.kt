@@ -13,6 +13,8 @@ import com.poxiao.app.ui.food.HomeFoodModuleCard
 import com.poxiao.app.ui.rescue.RescueCourse
 import com.poxiao.app.ui.rescue.RescueGuideStore
 import com.poxiao.app.ui.rescue.HomeRescueGuideCard
+import com.poxiao.app.ui.vocab.VocabStore
+import com.poxiao.app.ui.vocab.HomeVocabModuleCard
 
 @Composable
 internal fun HomeModuleRenderer(
@@ -72,6 +74,9 @@ internal fun HomeModuleRenderer(
     rescueStore: RescueGuideStore? = null,
     onRescueGeneratePlan: (RescueCourse) -> Unit = {},
     onRescueStartFocus: (RescueCourse) -> Unit = {},
+    vocabStore: VocabStore? = null,
+    onOpenVocab: () -> Unit = {},
+    onVocabWordReviewed: () -> Unit = {},
 ) {
     val moduleSize = moduleSizes[module] ?: defaultHomeModuleSize(module)
     val collapsed = module in collapsedModules && isHomeModuleCollapsible(module)
@@ -158,6 +163,17 @@ internal fun HomeModuleRenderer(
                 store = it,
                 onGeneratePlan = onRescueGeneratePlan,
                 onStartFocus = onRescueStartFocus,
+            )
+        }
+
+        HomeModule.Vocab -> vocabStore?.let {
+            HomeVocabModuleCard(
+                modifier = modifier,
+                paired = paired,
+                moduleSize = moduleSize,
+                vocabStore = it,
+                onOpenMore = onOpenVocab,
+                onWordReviewed = onVocabWordReviewed,
             )
         }
 

@@ -16,12 +16,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,10 +52,10 @@ internal fun DaySummaryCard(
 ) {
     Surface(
         shape = RoundedCornerShape(22.dp),
-        color = if (selected) Color.White.copy(alpha = 0.3f) else Color.White.copy(alpha = 0.22f),
+        color = if (selected) PoxiaoThemeState.palette.card.copy(alpha = 0.3f) else PoxiaoThemeState.palette.card.copy(alpha = 0.22f),
         border = BorderStroke(
             1.dp,
-            if (selected) Color.White.copy(alpha = 0.24f) else BambooStroke.copy(alpha = 0.16f),
+            if (selected) PoxiaoThemeState.palette.cardBorder else BambooStroke.copy(alpha = 0.16f),
         ),
         modifier = Modifier
             .width(220.dp)
@@ -77,7 +80,7 @@ internal fun TrendInsightCard(
 ) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = Color.White.copy(alpha = 0.24f),
+        color = PoxiaoThemeState.palette.card.copy(alpha = 0.24f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.18f)),
         modifier = Modifier.width(228.dp),
     ) {
@@ -125,24 +128,24 @@ internal fun CourseCell(
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = when {
-            hasConflict -> Color(0xFFF6E0D2)
-            isSelected -> Color.White.copy(alpha = 0.34f)
-            isRelated -> Color.White.copy(alpha = 0.28f)
+            hasConflict -> PoxiaoThemeState.palette.warning.copy(alpha = 0.18f)
+            isSelected -> PoxiaoThemeState.palette.card.copy(alpha = 0.34f)
+            isRelated -> PoxiaoThemeState.palette.card.copy(alpha = 0.28f)
             primaryReview != null -> PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.24f)
-            else -> Color.White.copy(alpha = 0.22f)
+            else -> PoxiaoThemeState.palette.card.copy(alpha = 0.22f)
         },
         border = BorderStroke(
             1.dp,
             when {
-                hasConflict -> Color(0xFFD39B74)
-                isSelected -> Color.White.copy(alpha = 0.28f)
+                hasConflict -> PoxiaoThemeState.palette.warning.copy(alpha = 0.4f)
+                isSelected -> PoxiaoThemeState.palette.cardBorder
                 isRelated -> BambooStroke.copy(alpha = 0.2f)
                 primaryReview != null -> PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.4f)
                 else -> BambooStroke.copy(alpha = 0.14f)
             },
         ),
         modifier = Modifier
-            .requiredHeight(108.dp)
+            .heightIn(min = 108.dp)
             .clickable(enabled = primaryCourse != null || primaryReview != null) {
                 if (primaryCourse != null) primaryCourse.let(onClick)
                 else primaryReview?.let(onReviewClick)
@@ -170,7 +173,7 @@ internal fun CourseCell(
                 )
                 if (hasConflict) {
                     val conflictText = if (reviewBlocks.isNotEmpty()) "课程与复习冲突" else "${courses.size} 门课程冲突"
-                    Text(conflictText, style = MaterialTheme.typography.bodySmall, color = Color(0xFF9A5B34))
+                    Text(conflictText, style = MaterialTheme.typography.bodySmall, color = PoxiaoThemeState.palette.warning)
                 } else {
                     Text(primaryCourse.classroom, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                     Text(primaryCourse.teacher.ifBlank { "教师待补充" }, style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
@@ -188,10 +191,15 @@ internal fun CourseCell(
                         Surface(
                             shape = CircleShape,
                             color = PoxiaoThemeState.palette.islandEnd.copy(alpha = 0.2f),
-                            modifier = Modifier.size(24.dp).clickable { onReviewClick(primaryReview) }
+                            modifier = Modifier.size(48.dp).clickable { onReviewClick(primaryReview) }
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Text("🪄", style = MaterialTheme.typography.labelSmall)
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = "智能调优",
+                                    tint = PoxiaoThemeState.palette.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
                             }
                         }
                     }
@@ -207,7 +215,7 @@ internal fun CourseCell(
                     Text(
                         "与 ${primaryReview.conflictCourseName} 冲突",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF9A5B34)
+                        color = PoxiaoThemeState.palette.warning
                     )
                 } else if (primaryReview.focusGoal > 0) {
                     Text(
@@ -234,10 +242,11 @@ internal fun MonthCell(
         animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "month-cell",
     )
+    val palette = PoxiaoThemeState.palette
     val background = when {
-        selected -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.72f), BambooGlass))
-        active -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.46f), Color.White.copy(alpha = 0.26f)))
-        else -> Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.12f)))
+        selected -> Brush.verticalGradient(listOf(palette.card.copy(alpha = 0.72f), BambooGlass))
+        active -> Brush.verticalGradient(listOf(palette.card.copy(alpha = 0.46f), palette.card.copy(alpha = 0.26f)))
+        else -> Brush.verticalGradient(listOf(palette.card.copy(alpha = 0.20f), palette.card.copy(alpha = 0.12f)))
     }
 
     Box(
@@ -248,7 +257,7 @@ internal fun MonthCell(
             .clip(RoundedCornerShape(16.dp))
             .background(background)
             .border(
-                BorderStroke(1.dp, if (selected) BambooStroke else Color.White.copy(alpha = 0.16f)),
+                BorderStroke(1.dp, if (selected) BambooStroke else palette.cardBorder),
                 RoundedCornerShape(16.dp),
             )
             .clickable(enabled = date != null, onClick = onClick),

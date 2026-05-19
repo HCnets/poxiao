@@ -477,9 +477,7 @@ internal fun HomeAssistantModuleCard(
             }
             Spacer(modifier = Modifier.height(homeSecondarySpacing(activeSize) + 2.dp))
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .imePadding(),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {

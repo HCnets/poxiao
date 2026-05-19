@@ -89,7 +89,7 @@ private fun MoreNavigationRow(
                 indication = null,
                 onClick = item.onClick,
             )
-            .padding(horizontal = 6.dp, vertical = 10.dp),
+            .padding(horizontal = 6.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -7,8 +7,8 @@ import androidx.compose.material.icons.rounded.Apartment
 import androidx.compose.material.icons.rounded.AssignmentTurnedIn
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Insights
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.Color
@@ -96,6 +96,7 @@ internal fun buildMoreNavigationContent(
     onOpenLearningDashboard: () -> Unit,
     onOpenExportCenter: () -> Unit,
     onOpenPreferences: () -> Unit,
+    onOpenVocab: () -> Unit,
     capabilities: EditionCapabilities,
 ): MoreNavigationContent {
     return MoreNavigationContent(
@@ -140,6 +141,15 @@ internal fun buildMoreNavigationContent(
                     )
                 )
             }
+            add(
+                MoreNavigationItem(
+                    title = "每日单词",
+                    icon = Icons.Rounded.School,
+                    accent = lerpColor(palette.primary, palette.secondary, 0.6f),
+                    actionLabel = "进入",
+                    onClick = onOpenVocab,
+                )
+            )
         },
         toolEntries = listOf(
             MoreNavigationItem(

@@ -85,6 +85,10 @@ internal fun PoxiaoAppScaffoldState.openAssistantPermissions() {
     overlayPage = OverlayPage.AssistantPermissions
 }
 
+internal fun PoxiaoAppScaffoldState.openVocab() {
+    overlayPage = OverlayPage.Vocab
+}
+
 internal fun PoxiaoAppScaffoldState.focusAssistantHistory(executedAt: Long) {
     assistantHistoryFocusAt = executedAt
     overlayPage = null

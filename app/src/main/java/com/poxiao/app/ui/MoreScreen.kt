@@ -58,6 +58,7 @@ internal fun MoreScreen(
     onOpenLearningDashboard: () -> Unit,
     onOpenExportCenter: () -> Unit,
     onOpenPreferences: () -> Unit,
+    onOpenVocab: () -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val palette = PoxiaoThemeState.palette
@@ -84,6 +85,7 @@ internal fun MoreScreen(
         onOpenLearningDashboard,
         onOpenExportCenter,
         onOpenPreferences,
+        onOpenVocab,
         capabilities,
     ) {
         buildMoreNavigationContent(
@@ -96,6 +98,7 @@ internal fun MoreScreen(
             onOpenLearningDashboard = onOpenLearningDashboard,
             onOpenExportCenter = onOpenExportCenter,
             onOpenPreferences = onOpenPreferences,
+            onOpenVocab = onOpenVocab,
             capabilities = capabilities,
         )
     }

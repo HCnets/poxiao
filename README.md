@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.17.0_Research_Assistant-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.17.0" />
+  <img src="https://img.shields.io/badge/Version-1.18.1_UI_Polish_&_IME_Fix-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.18.1" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,10 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.18.1 (UI Polish & IME Fix — 全局 UI/UX 修复与键盘适配)** 现已发布。本次更新对全应用进行了系统性 UI/UX 审查与修复。在 `PoxiaoPalette` 中新增 `warning` 语义色（浅色主题棕色 `#9A5B34`、深色主题亮橙 `#FFB74D`），替换课表冲突、登录过期、难度星级等 6 处硬编码颜色为 palette 适配色。修复首页快捷入口、课表日期单元格等 4 处 `Color.White.copy(alpha=...)` 在暗色主题下不可见的问题。修复课表魔法棒按钮 24dp、词库操作按钮 32dp、更多导航行 40dp 等触摸目标低于 Android 推荐 48dp 最小值的问题。为 VocabScreen（6 处）和 HomeVocabModuleCard（4 处）的交互图标补充 `contentDescription` 无障碍描述。将课表单元格 `requiredHeight(108.dp)` 改为 `heightIn(min=108.dp)` 防止大字体模式裁切。将课表魔法棒 emoji 替换为 `AutoAwesome` Material 图标。修复首页智能体输入框被输入法遮挡的问题：为 `ScreenColumn` 的 LazyColumn 底部 padding 添加 `WindowInsets.ime` 感知。清理 VocabScreen（3 个）和 MoreScreenBuilders（1 个）未使用的 import。
+
+**v1.18.0 (Vocab Challenge — 四六级/考研单词挑战)** 现已发布。本次更新实现了白皮书新构想 B，新增"每日单词"功能模块。在"更多"页面新增"每日单词"入口，点击进入全屏词库管理页面（支持背词/测试/词库管理三个 Tab）。内置 200 个高频词（CET4 80 + CET6 60 + 考研 60），支持 SM-2 间隔重复算法、闪卡翻转背词、英译中选择题测试、自定义词添加/批量导入/导出、按级别筛选与搜索。集成 Gamification 系统（背词 +2 XP，测试答对 +3 XP）。首页新增"每日单词"模块卡片，支持内嵌闪卡翻转与今日进度展示。
 
 **v1.17.0 (Research Assistant — 学术文献翻译摘要)** 现已发布。本次更新实现了白皮书 Task [17]，新增 `RESEARCH_ASSISTANT_SYSTEM_PROMPT`，当用户粘贴英文论文摘要或提到"论文"、"文献"等关键词时，AI 自动输出结构化中文文献分析报告（研究目的/方法论/关键发现/局限性/课程关联），用 emoji 标记各部分便于快速扫读。纯 Prompt 工程，零 UI 改动。
 
@@ -133,7 +137,9 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前 | **v1.17.0** | **学术文献翻译摘要 (Research Assistant)** | 实现白皮书 Task [17]：新增 RESEARCH_ASSISTANT_SYSTEM_PROMPT，用户粘贴英文论文摘要时 AI 自动输出结构化中文文献分析（研究目的/方法/发现/局限/课程关联）。纯 Prompt 工程。 |
+| 当前 | **v1.18.1** | **全局 UI/UX 修复与键盘适配 (UI Polish & IME Fix)** | 新增 `PoxiaoPalette.warning` 语义色，替换 6 处硬编码颜色为 palette 适配；修复 4 处暗色主题下 `Color.White` 不可见问题；修复 4 处触摸目标低于 48dp 的无障碍问题；补充 10 处交互图标 `contentDescription`；`requiredHeight` 改 `heightIn` 防裁切；emoji 替换为 Material 图标；修复首页智能体输入框被输入法遮挡（`WindowInsets.ime` 感知）；清理 4 个未使用 import。 |
+| 历史版本 | **v1.18.0** | **四六级/考研单词挑战 (Vocab Challenge)** | 实现白皮书新构想 B：新增"每日单词"功能模块，内置 200 高频词，支持 SM-2 间隔重复算法、闪卡背词、英译中测试、自定义词管理、Gamification 集成。 |
+| 历史版本 | **v1.17.0** | **学术文献翻译摘要 (Research Assistant)** | 实现白皮书 Task [17]：新增 RESEARCH_ASSISTANT_SYSTEM_PROMPT，用户粘贴英文论文摘要时 AI 自动输出结构化中文文献分析（研究目的/方法/发现/局限/课程关联）。纯 Prompt 工程。 |
 | 历史版本 | **v1.16.0** | **挂科急救 48h 生存指南 (Rescue Guide)** | 实现白皮书 Task [5]：新增"挂科急救"首页模块，内置 20 门哈工深高频挂科课程种子数据；新增 RESCUE_SYSTEM_PROMPT，AI 自动生成 48h 极限复习计划并联动番茄钟；预埋知识库 D 接口。 |
 | 历史版本 | **v1.15.0** | **PPT/Word 一键生成 (Native Document Generation)** | 实现白皮书 Task [16]：使用 Apache POI 在 Android 端原生生成 .docx/.pptx 文件，替代 Markdown 导出；支持 Markdown 格式解析（标题/列表/粗体/斜体/引用），破晓绿色调主题排版；优化 System Prompt 使 AI 自动输出完整文档正文。 |
 | 历史版本 | **v1.14.0** | **校园隐藏成就 (Hidden Achievements)** | 实现白皮书 Task [24]：新增 12 个行为/隐藏成就，基于 SharedPreferences 持久化；在任务完成、番茄钟专注、等级提升、美食推荐等 6 个事件入口注入检查点；新增可展开"成就墙"面板与解锁庆祝动画。 |
@@ -169,7 +175,7 @@
 
 | 分支 / 标签 | 状态 | 适用场景 |
 | :--- | :--- | :--- |
-| `main` | **[Stable v1.13.1]** | **当前生产线**：包含最新学术反黑话、食堂吃啥盲盒、修仙激励引擎、全链路滑动性能优化、多智能体路由、多模态视觉引擎与全域联动能力的稳定版。 |
+| `main` | **[Stable v1.18.1]** | **当前生产线**：包含四六级/考研单词挑战、全局 UI/UX 修复与键盘适配、学术文献翻译、挂科急救、PPT/Word 生成、隐藏成就、学术反黑话、食堂盲盒、修仙激励引擎、多智能体路由等全部最新能力的稳定版。 |
 | `archive-monolithic` | **[Legacy]** | **历史归档**：未拆分单文件版镜像。 |
 | `v1.1.0-linkage-stable` | **[Milestone]** | **里程碑锚点**：联动增强阶段的精确记录。 |
 

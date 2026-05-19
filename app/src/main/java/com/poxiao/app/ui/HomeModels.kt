@@ -10,6 +10,7 @@ public enum class HomeModule(
     RecentPoints("最近访问"),
     Food("今天吃啥"),
     Rescue("挂科急救"),
+    Vocab("每日单词"),
     Assistant("智能体"),
 }
 

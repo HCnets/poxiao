@@ -194,7 +194,7 @@ internal fun ScheduleScreen(
                     Text(
                         "当前登录会话可能已失效，请重新连接教务系统后再刷新。",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF9A5B34),
+                        color = PoxiaoThemeState.palette.warning,
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
@@ -1044,7 +1044,7 @@ private fun GradeTrendCard(
                         Text(point.termName, style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)
                         Text("平均分 ${formatTrendValue(point.averageScore)} · 绩点 ${formatTrendValue(point.averageGradePoint)}", style = MaterialTheme.typography.bodyMedium, color = PoxiaoThemeState.palette.ink.copy(alpha = 0.72f))
                     }
-                    Text("${point.warningCount} 项预警", style = MaterialTheme.typography.labelLarge, color = if (point.warningCount > 0) Color(0xFF9A5B34) else PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
+                    Text("${point.warningCount} 项预警", style = MaterialTheme.typography.labelLarge, color = if (point.warningCount > 0) PoxiaoThemeState.palette.warning else PoxiaoThemeState.palette.ink.copy(alpha = 0.68f))
                 }
             }
             if (index != points.lastIndex) Spacer(modifier = Modifier.height(10.dp))

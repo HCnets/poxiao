@@ -48,6 +48,7 @@ fun PoxiaoPalette.shifted(hueOffset: Float, saturationMult: Float): PoxiaoPalett
         pillOn = pillOn,
         islandStart = islandStart.shiftHSV(hueOffset, saturationMult),
         islandEnd = islandEnd.shiftHSV(hueOffset, saturationMult),
+        warning = warning,
     )
 }
 
@@ -80,6 +81,7 @@ data class PoxiaoPalette(
     val pillOn: Color,
     val islandStart: Color,
     val islandEnd: Color,
+    val warning: Color,
 )
 
 private val ForestPalette = PoxiaoPalette(
@@ -98,6 +100,7 @@ private val ForestPalette = PoxiaoPalette(
     pillOn = CloudWhite,
     islandStart = Color(0xDA182921),
     islandEnd = Color(0xF31C3329),
+    warning = Color(0xFF9A5B34),
 )
 
 private val AeroPalette = PoxiaoPalette(
@@ -116,6 +119,7 @@ private val AeroPalette = PoxiaoPalette(
     pillOn = Color.White,
     islandStart = Color(0xCC6BC8F4),
     islandEnd = Color(0xCC3A9BE2),
+    warning = Color(0xFF9A5B34),
 )
 
 private val InkPalette = PoxiaoPalette(
@@ -134,6 +138,7 @@ private val InkPalette = PoxiaoPalette(
     pillOn = Color.White,
     islandStart = Color(0xCC303734),
     islandEnd = Color(0xCC45514C),
+    warning = Color(0xFF9A5B34),
 )
 
 private val SunsetPalette = PoxiaoPalette(
@@ -152,6 +157,7 @@ private val SunsetPalette = PoxiaoPalette(
     pillOn = Color.White,
     islandStart = Color(0xCCB55742),
     islandEnd = Color(0xCCDD7D5C),
+    warning = Color(0xFF9A5B34),
 )
 
 private val NightPalette = PoxiaoPalette(
@@ -170,6 +176,7 @@ private val NightPalette = PoxiaoPalette(
     pillOn = Color(0xFF0F1D2A),
     islandStart = Color(0xCC112038),
     islandEnd = Color(0xCC1D355A),
+    warning = Color(0xFFFFB74D),
 )
 
 private val ToxicPalette = PoxiaoPalette(
@@ -188,6 +195,7 @@ private val ToxicPalette = PoxiaoPalette(
     pillOn = Color(0xFF200000),
     islandStart = Color(0xCC4D0000),
     islandEnd = Color(0xCC800000),
+    warning = Color(0xFFFFB74D),
 )
 
 private fun paletteFor(preset: PoxiaoThemePreset): PoxiaoPalette {

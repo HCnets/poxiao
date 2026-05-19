@@ -17,11 +17,17 @@ import java.util.regex.Pattern
 
 object NativeDocumentGenerator {
 
-    // 破晓绿色调
-    private val PRIMARY_COLOR = java.awt.Color(34, 153, 84)   // Forest Green
-    private val TEXT_COLOR = java.awt.Color(44, 62, 80)       // Dark Blue Grey
-    private val QUOTE_COLOR = java.awt.Color(127, 140, 141)   // Grey
-    private val SUBTITLE_COLOR = java.awt.Color(52, 73, 94)   // Darker Blue Grey
+    // 破晓绿色调 (HEX strings for Word doc)
+    private const val PRIMARY_HEX = "229954"    // Forest Green
+    private const val TEXT_HEX = "2C3E50"        // Dark Blue Grey
+    private const val QUOTE_HEX = "7F8C8D"       // Grey
+    private const val SUBTITLE_HEX = "34495E"    // Darker Blue Grey
+
+    // java.awt.Color for PPT (used only when available)
+    private val PRIMARY_AWT = java.awt.Color(34, 153, 84)
+    private val TEXT_AWT = java.awt.Color(44, 62, 80)
+    private val QUOTE_AWT = java.awt.Color(127, 140, 141)
+    private val SUBTITLE_AWT = java.awt.Color(52, 73, 94)
 
     /**
      * 生成 Word 文档 (.docx)
@@ -47,11 +53,11 @@ object NativeDocumentGenerator {
         val titlePara = doc.createParagraph()
         titlePara.alignment = org.apache.poi.xwpf.usermodel.ParagraphAlignment.CENTER
         val titleRun = titlePara.createRun()
-        titleRun.text = title
-        titleRun.bold = true
+        titleRun.setText(title)
+        titleRun.setBold(true)
         titleRun.fontSize = 28
         titleRun.fontFamily = "Microsoft YaHei"
-        titleRun.color = TEXT_COLOR.toHex()
+        titleRun.color = PRIMARY_HEX
 
         // 空行
         doc.createParagraph()
@@ -68,31 +74,31 @@ object NativeDocumentGenerator {
                 line.startsWith("### ") -> {
                     val para = doc.createParagraph()
                     val run = para.createRun()
-                    run.text = line.substring(4).replace("**", "")
-                    run.bold = true
+                    run.setText(line.substring(4).replace("**", ""))
+                    run.setBold(true)
                     run.fontSize = 16
                     run.fontFamily = "Microsoft YaHei"
-                    run.color = SUBTITLE_COLOR.toHex()
+                    run.color = SUBTITLE_HEX
                 }
 
                 line.startsWith("## ") -> {
                     val para = doc.createParagraph()
                     val run = para.createRun()
-                    run.text = line.substring(3).replace("**", "")
-                    run.bold = true
+                    run.setText(line.substring(3).replace("**", ""))
+                    run.setBold(true)
                     run.fontSize = 20
                     run.fontFamily = "Microsoft YaHei"
-                    run.color = PRIMARY_COLOR.toHex()
+                    run.color = PRIMARY_HEX
                 }
 
                 line.startsWith("# ") -> {
                     val para = doc.createParagraph()
                     val run = para.createRun()
-                    run.text = line.substring(2).replace("**", "")
-                    run.bold = true
+                    run.setText(line.substring(2).replace("**", ""))
+                    run.setBold(true)
                     run.fontSize = 24
                     run.fontFamily = "Microsoft YaHei"
-                    run.color = PRIMARY_COLOR.toHex()
+                    run.color = PRIMARY_HEX
                 }
 
                 line.startsWith("- ") || line.startsWith("* ") -> {
@@ -113,10 +119,10 @@ object NativeDocumentGenerator {
                     val para = doc.createParagraph()
                     para.indentationLeft = 720 // 0.5 inch in twips
                     val run = para.createRun()
-                    run.text = line.substring(2)
-                    run.italic = true
+                    run.setText(line.substring(2))
+                    run.setItalic(true)
                     run.fontFamily = "Microsoft YaHei"
-                    run.color = QUOTE_COLOR.toHex()
+                    run.color = QUOTE_HEX
                 }
 
                 line.startsWith("---") -> {
@@ -145,27 +151,28 @@ object NativeDocumentGenerator {
 
         val pptx = XMLSlideShow()
         val slideMaster = pptx.slideMasters[0]
+        val slideLayouts = slideMaster.slideLayouts
 
         // 封面页
-        val titleSlide = pptx.createSlide(pptx.slideLayouts[0])
+        val titleSlide = pptx.createSlide(slideLayouts[0])
         val titleShape = titleSlide.placeholders[0]
         titleShape.clearText()
         val titlePara = titleShape.addNewTextParagraph()
         val titleRun = titlePara.addNewTextRun()
-        titleRun.text = title
+        titleRun.setText(title)
         titleRun.fontFamily = "Microsoft YaHei"
-        titleRun.fontSize = 36.0
-        titleRun.bold = true
-        titleRun.fontColor = TEXT_COLOR
+        titleRun.setFontSize(36.0)
+        titleRun.setBold(true)
+        titleRun.setFontColor(TEXT_AWT)
 
         val subtitleShape = titleSlide.placeholders[1]
         subtitleShape.clearText()
         val subtitlePara = subtitleShape.addNewTextParagraph()
         val subtitleRun = subtitlePara.addNewTextRun()
-        subtitleRun.text = "由 南工破晓 全域伴读智能体 自动生成"
+        subtitleRun.setText("由 南工破晓 全域伴读智能体 自动生成")
         subtitleRun.fontFamily = "Microsoft YaHei"
-        subtitleRun.fontSize = 18.0
-        subtitleRun.fontColor = SUBTITLE_COLOR
+        subtitleRun.setFontSize(18.0)
+        subtitleRun.setFontColor(SUBTITLE_AWT)
 
         // 解析 Markdown 内容
         val lines = markdown.split('\n')
@@ -180,18 +187,18 @@ object NativeDocumentGenerator {
                 trimmed.startsWith("# ") || trimmed.startsWith("## ") -> {
                     // 新幻灯片
                     val slideTitle = trimmed.replace(Regex("^#+\\s"), "").replace("**", "")
-                    currentSlide = pptx.createSlide(pptx.slideLayouts[1])
+                    currentSlide = pptx.createSlide(slideLayouts[1])
 
                     // 设置标题
                     val slideTitleShape = currentSlide.placeholders[0]
                     slideTitleShape.clearText()
                     val slideTitlePara = slideTitleShape.addNewTextParagraph()
                     val slideTitleRun = slideTitlePara.addNewTextRun()
-                    slideTitleRun.text = slideTitle
+                    slideTitleRun.setText(slideTitle)
                     slideTitleRun.fontFamily = "Microsoft YaHei"
-                    slideTitleRun.fontSize = 28.0
-                    slideTitleRun.bold = true
-                    slideTitleRun.fontColor = PRIMARY_COLOR
+                    slideTitleRun.setFontSize(28.0)
+                    slideTitleRun.setBold(true)
+                    slideTitleRun.setFontColor(PRIMARY_AWT)
 
                     // 获取内容区域
                     currentShape = currentSlide.placeholders[1]
@@ -202,12 +209,12 @@ object NativeDocumentGenerator {
                     if (currentShape == null) continue
                     val text = trimmed.substring(2).replace("**", "")
                     val para = currentShape.addNewTextParagraph()
-                    para.indentLevel = 0
+                    para.setIndentLevel(0)
                     val run = para.addNewTextRun()
-                    run.text = text
+                    run.setText(text)
                     run.fontFamily = "Microsoft YaHei"
-                    run.fontSize = 22.0
-                    run.fontColor = TEXT_COLOR
+                    run.setFontSize(22.0)
+                    run.setFontColor(TEXT_AWT)
                     // 添加 bullet
                     para.setBullet(true)
                 }
@@ -216,12 +223,12 @@ object NativeDocumentGenerator {
                     if (currentShape == null) continue
                     val text = trimmed.trimStart().substring(2).replace("**", "")
                     val para = currentShape.addNewTextParagraph()
-                    para.indentLevel = 1
+                    para.setIndentLevel(1)
                     val run = para.addNewTextRun()
-                    run.text = text
+                    run.setText(text)
                     run.fontFamily = "Microsoft YaHei"
-                    run.fontSize = 18.0
-                    run.fontColor = TEXT_COLOR
+                    run.setFontSize(18.0)
+                    run.setFontColor(TEXT_AWT)
                     para.setBullet(true)
                 }
 
@@ -229,11 +236,11 @@ object NativeDocumentGenerator {
                     if (currentShape == null) continue
                     val para = currentShape.addNewTextParagraph()
                     val run = para.addNewTextRun()
-                    run.text = trimmed.substring(2)
+                    run.setText(trimmed.substring(2))
                     run.fontFamily = "Microsoft YaHei"
-                    run.fontSize = 20.0
-                    run.italic = true
-                    run.fontColor = QUOTE_COLOR
+                    run.setFontSize(20.0)
+                    run.setItalic(true)
+                    run.setFontColor(QUOTE_AWT)
                 }
 
                 trimmed.startsWith("---") -> {
@@ -245,10 +252,10 @@ object NativeDocumentGenerator {
                     val para = currentShape.addNewTextParagraph()
                     val cleanText = trimmed.replace("**", "")
                     val run = para.addNewTextRun()
-                    run.text = cleanText
+                    run.setText(cleanText)
                     run.fontFamily = "Microsoft YaHei"
-                    run.fontSize = 20.0
-                    run.fontColor = TEXT_COLOR
+                    run.setFontSize(20.0)
+                    run.setFontColor(TEXT_AWT)
                 }
             }
         }
@@ -267,19 +274,19 @@ object NativeDocumentGenerator {
             when {
                 part.startsWith("**") && part.endsWith("**") -> {
                     val run = para.createRun()
-                    run.text = part.substring(2, part.length - 2)
-                    run.bold = true
+                    run.setText(part.substring(2, part.length - 2))
+                    run.setBold(true)
                     run.fontFamily = "Microsoft YaHei"
                 }
                 part.startsWith("*") && part.endsWith("*") && part.length > 2 -> {
                     val run = para.createRun()
-                    run.text = part.substring(1, part.length - 1)
-                    run.italic = true
+                    run.setText(part.substring(1, part.length - 1))
+                    run.setItalic(true)
                     run.fontFamily = "Microsoft YaHei"
                 }
                 part.isNotEmpty() -> {
                     val run = para.createRun()
-                    run.text = part
+                    run.setText(part)
                     run.fontFamily = "Microsoft YaHei"
                 }
             }
@@ -291,12 +298,5 @@ object NativeDocumentGenerator {
      */
     private fun sanitizeFileName(name: String): String {
         return name.replace(Regex("[\\\\/:*?\"<>|]"), "_").take(50)
-    }
-
-    /**
-     * 颜色转 HEX 字符串
-     */
-    private fun java.awt.Color.toHex(): String {
-        return String.format("#%02X%02X%02X", red, green, blue)
     }
 }

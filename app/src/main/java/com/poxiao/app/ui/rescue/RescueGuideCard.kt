@@ -252,7 +252,7 @@ private fun RescueCourseDetail(course: RescueCourse, palette: com.poxiao.app.ui.
                 )
                 Text(
                     "★".repeat(course.difficulty),
-                    color = Color(0xFFFF9800),
+                    color = palette.warning,
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

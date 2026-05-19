@@ -235,6 +235,7 @@ internal fun HomeScreen(
     onOpenReviewPlannerSeeded: (ReviewPlannerSeed) -> Unit,
     onOpenAssistantPermissions: () -> Unit,
     onOpenCourseNotes: (CourseNoteSeed?) -> Unit,
+    onOpenVocab: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -257,8 +258,12 @@ internal fun HomeScreen(
     val achievementPrefs = remember { context.getSharedPreferences("achievements", android.content.Context.MODE_PRIVATE) }
     val achievementStore = remember { com.poxiao.app.ui.gamification.AchievementStore.getInstance(achievementPrefs) }
     var achievementToShow by remember { mutableStateOf<com.poxiao.app.ui.gamification.Achievement?>(null) }
+    val gamificationPrefs = remember { context.getSharedPreferences("gamification_state", android.content.Context.MODE_PRIVATE) }
+    val gamificationStore = remember { com.poxiao.app.ui.gamification.GamificationStore.getInstance(gamificationPrefs) }
     val rescuePrefs = remember { context.getSharedPreferences("rescue_guide", android.content.Context.MODE_PRIVATE) }
     val rescueStore = remember { com.poxiao.app.ui.rescue.RescueGuideStore.getInstance(rescuePrefs) }
+    val vocabPrefs = remember { context.getSharedPreferences("vocab_store", android.content.Context.MODE_PRIVATE) }
+    val vocabStore = remember { com.poxiao.app.ui.vocab.VocabStore.getInstance(vocabPrefs) }
     val assistantStore = homeDependencies.stores.assistantStore
     val permissionStore = homeDependencies.stores.permissionStore
     val toolKit = homeDependencies.stores.toolKit
@@ -669,6 +674,7 @@ internal fun HomeScreen(
             HomeModule.RecentPoints -> capabilities.canShowCampus
             HomeModule.Food -> true
             HomeModule.Rescue -> true
+            HomeModule.Vocab -> true
             HomeModule.Assistant -> true
         }
         
@@ -741,7 +747,10 @@ internal fun HomeScreen(
                     // 绑定任务到番茄钟
                     com.poxiao.app.security.SecurePrefs.putString(focusPrefs, "bound_task_title_secure", "急救复习：${course.name}")
                     onOpenPomodoro()
-                }
+                },
+                vocabStore = vocabStore,
+                onOpenVocab = onOpenVocab,
+                onVocabWordReviewed = { gamificationStore.addXp(2) }
             )
         }
     }

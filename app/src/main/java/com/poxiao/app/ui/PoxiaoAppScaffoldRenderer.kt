@@ -42,6 +42,10 @@ import com.poxiao.app.settings.NotificationPreferencesScreen
 import com.poxiao.app.ui.theme.PoxiaoThemePreset
 import com.poxiao.app.ui.EditionCapabilities
 import com.poxiao.app.ui.LocalEditionCapabilities
+import com.poxiao.app.ui.vocab.VocabScreen
+import com.poxiao.app.ui.vocab.VocabStore
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -173,6 +177,7 @@ private fun PoxiaoOverlayHost(
     onGyroInvertYChange: (Boolean) -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
 ) {
+    val context = LocalContext.current
     with(scaffoldState) {
         AnimatedContent(
             targetState = overlayPage,
@@ -277,6 +282,11 @@ private fun PoxiaoOverlayHost(
                 modifier = Modifier.fillMaxSize(),
                 onBack = scaffoldState::closeOverlay,
             )
+            OverlayPage.Vocab -> VocabScreen(
+                modifier = Modifier.fillMaxSize(),
+                vocabStore = VocabStore.getInstance(context.getSharedPreferences("vocab_store", Context.MODE_PRIVATE)),
+                onBack = scaffoldState::closeOverlay,
+            )
             null -> Unit
         }
         }
@@ -347,6 +357,7 @@ internal fun PoxiaoSectionHost(
                                 onOpenReviewPlannerSeeded = scaffoldState::openReviewPlanner,
                                 onOpenAssistantPermissions = scaffoldState::openAssistantPermissions,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
+                                onOpenVocab = scaffoldState::openVocab,
                             )
                             PrimarySection.Schedule -> ScheduleScreen(
                                 repository,
@@ -374,6 +385,7 @@ internal fun PoxiaoSectionHost(
                                 onOpenLearningDashboard = scaffoldState::openLearningDashboard,
                                 onOpenExportCenter = scaffoldState::openExportCenter,
                                 onOpenPreferences = scaffoldState::openPreferences,
+                                onOpenVocab = scaffoldState::openVocab,
                             )
                         }
                     }

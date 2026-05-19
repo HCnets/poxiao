@@ -74,7 +74,7 @@ internal fun HomeHeroStat(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(18.dp),
-        color = Color.White.copy(alpha = 0.2f),
+        color = PoxiaoThemeState.palette.card.copy(alpha = 0.2f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.18f)),
     ) {
         Column(
@@ -100,7 +100,7 @@ internal fun HomeQuickEntry(
             .width(156.dp)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(24.dp),
-        color = Color.White.copy(alpha = 0.34f),
+        color = PoxiaoThemeState.palette.card.copy(alpha = 0.34f),
         border = BorderStroke(1.dp, accent.copy(alpha = 0.2f)),
     ) {
         Column(
@@ -118,7 +118,7 @@ internal fun HomeQuickEntry(
             ) {
                 Icon(
                     imageVector = icon,
-                    contentDescription = null,
+                    contentDescription = title,
                     tint = accent,
                 )
             }
