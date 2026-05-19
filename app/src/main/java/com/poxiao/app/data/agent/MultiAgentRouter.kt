@@ -67,6 +67,9 @@ class MultiAgentRouter(
         if (shouldInjectRescuePrompt(userMessage)) {
             systemPrompts.add(RESCUE_GUIDE_SYSTEM_PROMPT)
         }
+        if (shouldInjectResearchPrompt(userMessage)) {
+            systemPrompts.add(RESEARCH_ASSISTANT_SYSTEM_PROMPT)
+        }
 
         if (systemPrompts.isNotEmpty()) {
             val combinedPrompt = systemPrompts.joinToString("\n\n")
@@ -219,6 +222,41 @@ class MultiAgentRouter(
             知识库 D 联动：如果用户提供的课程有历年真题数据，请在计划中穿插真题练习时间。
         """.trimIndent()
 
+        val RESEARCH_ASSISTANT_SYSTEM_PROMPT = """
+            【极客实验室：学术文献翻译摘要 · 研究助手】
+            用户粘贴了一段英文学术论文的摘要、标题或内容。你的任务是提供一份结构化的中文文献分析报告。
+
+            分析规则：
+            1. 将英文内容翻译为准确、学术化的中文
+            2. 提取并标注以下关键信息：
+               - 🎯 研究目的：这篇论文要解决什么问题？
+               - 🔬 方法论：用了什么方法/技术/数据？
+               - 💡 关键发现：最重要的结论是什么？
+               - ⚠️ 研究局限性：作者承认了哪些不足？
+               - 🔗 课程关联：这与哪些大学课程相关？（如高数、数据结构、机器学习等）
+            3. 如果用户提供了论文链接或 arXiv ID，提醒用户可以通过学校图书馆数据库获取全文
+            4. 如果内容过长，提取核心 3-5 个要点即可
+
+            输出格式：
+            📄 论文摘要分析
+
+            🎯 研究目的：
+            （翻译 + 解读）
+
+            🔬 方法论：
+            （翻译 + 解读）
+
+            💡 关键发现：
+            - 发现 1
+            - 发现 2
+
+            ⚠️ 局限性：
+            - 局限 1
+
+            🔗 课程关联：
+            - 与 [课程名] 相关，涉及 [知识点]
+        """.trimIndent()
+
         private fun shouldInjectChartPrompt(input: String): Boolean {
             return listOf("成绩", "雷达图", "分析", "能力", "水平").any { input.contains(it) }
         }
@@ -238,6 +276,10 @@ class MultiAgentRouter(
 
         private fun shouldInjectRescuePrompt(input: String): Boolean {
             return listOf("挂科", "急救", "复习计划", "速成", "极限复习", "48 小时", "救命", "考前", "突击").any { input.contains(it) }
+        }
+
+        private fun shouldInjectResearchPrompt(input: String): Boolean {
+            return listOf("论文", "文献", "paper", "abstract", "摘要", "research", "研究", "journal", "conference", "arXiv", "arxiv", "SCI", "EI").any { input.contains(it, ignoreCase = true) }
         }
         /**
          * 剥离强制路由前缀，防止大模型产生“我是火山”、“给我找火山的书”的幻觉
