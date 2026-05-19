@@ -9,6 +9,7 @@ public enum class HomeModule(
     QuickPoints("快捷点位"),
     RecentPoints("最近访问"),
     Food("今天吃啥"),
+    Rescue("挂科急救"),
     Assistant("智能体"),
 }
 

@@ -257,6 +257,8 @@ internal fun HomeScreen(
     val achievementPrefs = remember { context.getSharedPreferences("achievements", android.content.Context.MODE_PRIVATE) }
     val achievementStore = remember { com.poxiao.app.ui.gamification.AchievementStore.getInstance(achievementPrefs) }
     var achievementToShow by remember { mutableStateOf<com.poxiao.app.ui.gamification.Achievement?>(null) }
+    val rescuePrefs = remember { context.getSharedPreferences("rescue_guide", android.content.Context.MODE_PRIVATE) }
+    val rescueStore = remember { com.poxiao.app.ui.rescue.RescueGuideStore.getInstance(rescuePrefs) }
     val assistantStore = homeDependencies.stores.assistantStore
     val permissionStore = homeDependencies.stores.permissionStore
     val toolKit = homeDependencies.stores.toolKit
@@ -666,6 +668,7 @@ internal fun HomeScreen(
             HomeModule.QuickPoints -> capabilities.canShowCampus
             HomeModule.RecentPoints -> capabilities.canShowCampus
             HomeModule.Food -> true
+            HomeModule.Rescue -> true
             HomeModule.Assistant -> true
         }
         
@@ -727,6 +730,17 @@ internal fun HomeScreen(
                     if (count >= 5) {
                         achievementStore.unlock("food_adventurer")?.let { achievementToShow = it }
                     }
+                },
+                rescueStore = rescueStore,
+                onRescueGeneratePlan = { course ->
+                    // 注入课程上下文到 AI 对话，触发 48h 复习计划生成
+                    prompt = "请为「${course.name}」生成一份 48 小时极限复习计划。核心考点：${course.keyTopics.joinToString("、")}。考试形式：${course.examFormat}。"
+                    // 切换到智能体助手 Tab
+                },
+                onRescueStartFocus = { course ->
+                    // 绑定任务到番茄钟
+                    com.poxiao.app.security.SecurePrefs.putString(focusPrefs, "bound_task_title_secure", "急救复习：${course.name}")
+                    onOpenPomodoro()
                 }
             )
         }

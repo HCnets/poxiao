@@ -76,6 +76,8 @@ public fun editionCapabilitiesFromBuildConfig(): EditionCapabilities {
         add(HomeModule.Rhythm)
         add(HomeModule.Learning)
         add(HomeModule.Assistant)
+        add(HomeModule.Rescue)
+        add(HomeModule.Food)
         if (BuildConfig.ENABLE_CAMPUS_MAP) {
             add(HomeModule.QuickPoints)
             add(HomeModule.RecentPoints)

@@ -64,6 +64,9 @@ class MultiAgentRouter(
         if (shouldInjectJargonPrompt(userMessage)) {
             systemPrompts.add(JARGON_DEOBFUSCATOR_SYSTEM_PROMPT)
         }
+        if (shouldInjectRescuePrompt(userMessage)) {
+            systemPrompts.add(RESCUE_GUIDE_SYSTEM_PROMPT)
+        }
 
         if (systemPrompts.isNotEmpty()) {
             val combinedPrompt = systemPrompts.joinToString("\n\n")
@@ -184,6 +187,38 @@ class MultiAgentRouter(
             - 【待办】xxx ⏰ 截止时间
             - ⭐ 涉及 xxx 分
         """.trimIndent()
+
+        val RESCUE_GUIDE_SYSTEM_PROMPT = """
+            【极客实验室：挂科急救 · 48 小时极限生存指南】
+            用户正在面临挂科危机，需要一份精确到小时的极限复习计划。
+
+            你的任务：
+            1. 根据用户提供的课程名，生成一份 48 小时极限复习计划
+            2. 按照"高频考点优先"原则排列，摒弃官方教材的长篇大论
+            3. 每个时间段标注：时间段 + 复习内容 + 预期用时
+            4. 在计划末尾，输出一个番茄钟专注建议，格式如下：
+            ```action:start_focus
+            {"duration": 25, "task": "复习 [课程名] [具体章节]"}
+            ```
+
+            输出格式：
+            🚨 [课程名] 48 小时极限复习计划
+
+            📅 第一天（Day 1）
+            ⏰ 08:00-10:00 | [核心考点 1] | 重点刷题
+            ⏰ 10:15-12:00 | [核心考点 2] | 概念速记
+            ...
+
+            📅 第二天（Day 2）
+            ⏰ 08:00-10:00 | [考点回顾] | 错题重做
+            ...
+
+            💡 急救锦囊：
+            - [最重要的 3 个应试技巧]
+
+            知识库 D 联动：如果用户提供的课程有历年真题数据，请在计划中穿插真题练习时间。
+        """.trimIndent()
+
         private fun shouldInjectChartPrompt(input: String): Boolean {
             return listOf("成绩", "雷达图", "分析", "能力", "水平").any { input.contains(it) }
         }
@@ -199,6 +234,10 @@ class MultiAgentRouter(
         private fun shouldInjectJargonPrompt(input: String): Boolean {
             if (input.length < 50) return false
             return listOf("翻译", "人话", "反黑话", "废话", "看不懂", "什么意思", "帮我看", "解读", "通知", "公告", "文件说").any { input.contains(it) }
+        }
+
+        private fun shouldInjectRescuePrompt(input: String): Boolean {
+            return listOf("挂科", "急救", "复习计划", "速成", "极限复习", "48 小时", "救命", "考前", "突击").any { input.contains(it) }
         }
         /**
          * 剥离强制路由前缀，防止大模型产生“我是火山”、“给我找火山的书”的幻觉

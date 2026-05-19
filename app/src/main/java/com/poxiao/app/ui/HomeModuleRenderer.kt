@@ -10,6 +10,9 @@ import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.components.charts.ParsedAction
 import com.poxiao.app.ui.food.FoodStore
 import com.poxiao.app.ui.food.HomeFoodModuleCard
+import com.poxiao.app.ui.rescue.RescueCourse
+import com.poxiao.app.ui.rescue.RescueGuideStore
+import com.poxiao.app.ui.rescue.HomeRescueGuideCard
 
 @Composable
 internal fun HomeModuleRenderer(
@@ -66,6 +69,9 @@ internal fun HomeModuleRenderer(
     foodStore: FoodStore? = null,
     onOrderFood: () -> Unit = {},
     onFoodRecommend: ((Int) -> Unit)? = null,
+    rescueStore: RescueGuideStore? = null,
+    onRescueGeneratePlan: (RescueCourse) -> Unit = {},
+    onRescueStartFocus: (RescueCourse) -> Unit = {},
 ) {
     val moduleSize = moduleSizes[module] ?: defaultHomeModuleSize(module)
     val collapsed = module in collapsedModules && isHomeModuleCollapsible(module)
@@ -141,6 +147,17 @@ internal fun HomeModuleRenderer(
                 foodStore = it,
                 onOrderFood = onOrderFood,
                 onFoodRecommend = onFoodRecommend,
+            )
+        }
+
+        HomeModule.Rescue -> rescueStore?.let {
+            HomeRescueGuideCard(
+                modifier = modifier,
+                paired = paired,
+                moduleSize = moduleSize,
+                store = it,
+                onGeneratePlan = onRescueGeneratePlan,
+                onStartFocus = onRescueStartFocus,
             )
         }
 
