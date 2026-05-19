@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.14.0_Hidden_Achievements-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.14.0" />
+  <img src="https://img.shields.io/badge/Version-1.15.0_Native_Document_Generation-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.15.0" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,8 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+**v1.15.0 (Native Document Generation — PPT/Word 一键生成)** 现已发布。本次更新实现了白皮书 Task [16]，使用 Apache POI 在 Android 端原生生成 .docx / .pptx 文件，替代了之前的 Markdown 导出方案。支持 Markdown 标题、列表、粗体/斜体、引用等格式解析，生成的文档带有破晓绿色调主题和微软雅黑字体排版。优化了 System Prompt 使 AI 在触发文档生成时自动输出完整的 Markdown 正文。用户点击 ActionPill 后系统直接生成 Office 文件并通过系统查看器打开。
 
 **v1.14.0 (Hidden Achievements — 校园隐藏成就)** 现已发布。本次更新实现了白皮书 Task [24]，新增 12 个行为/隐藏成就（"初入江湖"、"修仙真人"、"美食探险家"等），基于 SharedPreferences 持久化解锁状态。在任务完成、番茄钟专注、等级提升、首页美食推荐等 6 个事件入口注入成就检查点，解锁时弹出弹簧缩放 + 辉光脉冲庆祝动画。在待办工作台新增可展开"成就墙"面板，已解锁成就高亮显示，隐藏成就未解锁时显示"???"。
 
@@ -127,7 +129,8 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前 | **v1.14.0** | **校园隐藏成就 (Hidden Achievements)** | 实现白皮书 Task [24]：新增 12 个行为/隐藏成就，基于 SharedPreferences 持久化；在任务完成、番茄钟专注、等级提升、美食推荐等 6 个事件入口注入检查点；新增可展开"成就墙"面板与解锁庆祝动画。 |
+| 当前 | **v1.15.0** | **PPT/Word 一键生成 (Native Document Generation)** | 实现白皮书 Task [16]：使用 Apache POI 在 Android 端原生生成 .docx/.pptx 文件，替代 Markdown 导出；支持 Markdown 格式解析（标题/列表/粗体/斜体/引用），破晓绿色调主题排版；优化 System Prompt 使 AI 自动输出完整文档正文。 |
+| 历史版本 | **v1.14.0** | **校园隐藏成就 (Hidden Achievements)** | 实现白皮书 Task [24]：新增 12 个行为/隐藏成就，基于 SharedPreferences 持久化；在任务完成、番茄钟专注、等级提升、美食推荐等 6 个事件入口注入检查点；新增可展开"成就墙"面板与解锁庆祝动画。 |
 | 历史版本 | **v1.13.1** | **学术反黑话 · 废话剥离机 (Jargon De-obfuscator)** | 实现白皮书 Task [18]：在 `MultiAgentRouter` 注入反黑话 System Prompt，当用户粘贴长段官方通知并触发关键词时，AI 自动将官话翻译为可执行白话文，提取行动项与截止时间。纯 Prompt 工程，零 UI 改动。 |
 | 历史版本 | **v1.13.0** | **食堂吃啥 & 外卖拼单盲盒 (Food Blind Box)** | 实现白皮书 Task [7]：新增"今天吃啥"首页模块卡片，内置 35 个哈工深菜品数据，基于时段智能筛选随机推荐 + 去重；注册 `action:order_food` 到 ActionPill 系统，新增外卖拼单二维码弹窗。 |
 | 历史版本 | **v1.12.0** | **修仙引擎：待办激励系统 (Gamification Engine)** | 为 Todo 系统叠加修仙主题 XP / 等级引擎：新增 `GamificationStore` 持久化模块（10 级境界：练气→大罗金仙），在任务完成与专注回写入口注入 XP 奖励逻辑（按四象限差异化分配 + 连续天数 bonus），新增 GamificationBar 进度条与 LevelUpCelebrationOverlay 升级庆祝动画（弹簧缩放 + 辉光脉冲 + 粒子轨道 + 触觉反馈）。纯增量功能，不修改现有数据模型。 |

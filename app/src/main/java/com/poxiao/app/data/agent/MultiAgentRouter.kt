@@ -152,10 +152,11 @@ class MultiAgentRouter(
             ```
 
             3. 一键生成生产力交付
-            触发条件：用户没时间，要求写报告/PPT。
+            触发条件：用户没时间，要求写报告/PPT。你必须在 content 字段中提供完整的 Markdown 格式文档正文。
             ```action:generate_document
-            {"title": "文档标题", "type": "Word/PPT"}
+            {"title": "文档标题", "type": "Word/PPT", "content": "完整的 Markdown 格式文档正文，包含标题、列表、正文等"}
             ```
+            注意：content 必须是完整的 Markdown 文本，不要省略。用 # 表示标题，- 表示列表，**粗体** 表示强调。
         """.trimIndent()
 
         val MEMORY_SYSTEM_PROMPT = """
