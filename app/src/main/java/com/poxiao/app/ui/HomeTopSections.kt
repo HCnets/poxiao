@@ -42,6 +42,7 @@ import com.poxiao.app.ui.theme.PoxiaoThemeState
 @Composable
 internal fun HomeWelcomeCard(
     todayLabel: String,
+    contextGreeting: String,
     homeEditMode: Boolean,
     nextCourseSubtitle: String,
     priorityTodoTitle: String,
@@ -67,7 +68,7 @@ internal fun HomeWelcomeCard(
             ) {
                 Text("破晓", style = MaterialTheme.typography.headlineLarge, color = PoxiaoThemeState.palette.ink)
                 Text(
-                    "$todayLabel · 校园学习工作台",
+                    "$todayLabel · $contextGreeting",
                     style = MaterialTheme.typography.bodyMedium,
                     color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
                 )

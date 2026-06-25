@@ -58,9 +58,6 @@ class MultiAgentRouter(
         if (shouldInjectActionPrompt(userMessage)) {
             systemPrompts.add(ACTION_SYSTEM_PROMPT)
         }
-        if (shouldInjectMemoryPrompt(userMessage)) {
-            systemPrompts.add(MEMORY_SYSTEM_PROMPT)
-        }
         if (shouldInjectJargonPrompt(userMessage)) {
             systemPrompts.add(JARGON_DEOBFUSCATOR_SYSTEM_PROMPT)
         }
@@ -81,9 +78,8 @@ class MultiAgentRouter(
             val isMultimodalRequest = messages.any { it.imageUri != null || it.imageBase64 != null }
             val finalTarget = if (isMultimodalRequest) AssistantProviderType.DEEPSEEK else target
             
-            when (finalTarget) {
+            val primaryResult = when (finalTarget) {
                 AssistantProviderType.DEEPSEEK -> {
-                    // 如果底层的客户端支持 onReasoningChunk，需要做向下兼容或者类型判断
                     if (deepSeekClient is DeepSeekAgentClient) {
                         deepSeekClient.chatWithReasoning(augmentedMessages, onChunk, onReasoningChunk)
                     } else {
@@ -92,6 +88,27 @@ class MultiAgentRouter(
                 }
                 AssistantProviderType.VOLCENGINE -> volcengineClient.chat(augmentedMessages, onChunk)
                 else -> sparkClient.chat(augmentedMessages, onChunk)
+            }
+
+            // v1.18.2: 火山 Agent 失败时自动降级到 DeepSeek / Spark，并注入校园知识兜底。
+            if (primaryResult.isFailure && finalTarget == AssistantProviderType.VOLCENGINE) {
+                val fallbackPrompt = if (CampusKnowledgeFallback.shouldInject(userMessage)) {
+                    CampusKnowledgeFallback.buildFullFallbackPrompt()
+                } else {
+                    "你是「南工破晓」的校园 AI 助手，请尽力回答用户问题。"
+                }
+                val fallbackMessages = injectSystemPrompt(augmentedMessages, fallbackPrompt)
+                try {
+                    if (deepSeekClient is DeepSeekAgentClient) {
+                        deepSeekClient.chatWithReasoning(fallbackMessages, onChunk, onReasoningChunk)
+                    } else {
+                        deepSeekClient.chat(fallbackMessages, onChunk)
+                    }
+                } catch (_: Exception) {
+                    sparkClient.chat(fallbackMessages, onChunk)
+                }
+            } else {
+                primaryResult
             }
         } catch (e: Exception) {
             // 弱网容灾：抛出异常时也调用回调返回提示，而不是完全卡死
@@ -163,11 +180,6 @@ class MultiAgentRouter(
             {"title": "文档标题", "type": "Word/PPT", "content": "完整的 Markdown 格式文档正文，包含标题、列表、正文等"}
             ```
             注意：content 必须是完整的 Markdown 文本，不要省略。用 # 表示标题，- 表示列表，**粗体** 表示强调。
-        """.trimIndent()
-
-        val MEMORY_SYSTEM_PROMPT = """
-            【极客实验室：记忆触发】
-            如果你认为用户提供的信息值得被长久记住，请使用 ```action:remember {"fact": "..."}```
         """.trimIndent()
 
         val JARGON_DEOBFUSCATOR_SYSTEM_PROMPT = """
@@ -360,12 +372,6 @@ class MultiAgentRouter(
         }
 
 
-        /** 触发长时记忆注入的关键词集合 */
-        val MEMORY_TRIGGER_KEYWORDS = listOf(
-            "记住", "我是", "我喜欢", "我的", "以后",
-            "偏好", "习惯", "别忘了", "我是谁", "记录"
-        )
-
         /** 触发图表注入的关键词集合 */
         val CHART_TRIGGER_KEYWORDS = listOf(
             "学情", "能力", "分布", "掌握", "雷达",
@@ -399,26 +405,21 @@ class MultiAgentRouter(
     }
 
     /**
-     * 判断用户意图是否需要注入长时记忆 System Prompt。
-     */
-    private fun shouldInjectMemoryPrompt(userMessage: String): Boolean {
-        val normalized = userMessage.lowercase().trim()
-        return MEMORY_TRIGGER_KEYWORDS.any { normalized.contains(it) }
-    }
-
-    /**
      * 在消息列表头部注入 System Prompt。
-     * 如果已存在 system 消息，则替换；否则插入到最前面。
+     * 如果已存在 system 消息，则在原内容后追加；否则插入到最前面。
      */
     private fun injectSystemPrompt(messages: List<Message>, promptText: String): List<Message> {
-        val systemMsg = Message(role = "system", content = promptText)
         val existingSystemIndex = messages.indexOfFirst { it.role == "system" }
         return if (existingSystemIndex >= 0) {
             messages.toMutableList().apply {
-                this[existingSystemIndex] = systemMsg
+                val existing = this[existingSystemIndex]
+                this[existingSystemIndex] = Message(
+                    role = "system",
+                    content = existing.content + "\n\n" + promptText,
+                )
             }
         } else {
-            listOf(systemMsg) + messages
+            listOf(Message(role = "system", content = promptText)) + messages
         }
     }
 }

@@ -4,6 +4,7 @@ package com.poxiao.app.ui
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -18,6 +19,7 @@ internal fun HomeScreenContent(
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     todayLabel: String,
+    contextGreeting: String,
     homeEditMode: Boolean,
     welcomeSummary: HomeWelcomeSummary,
     heroState: HomeHeroState,
@@ -64,6 +66,7 @@ internal fun HomeScreenContent(
         item {
             HomeWelcomeCard(
                 todayLabel = todayLabel,
+                contextGreeting = contextGreeting,
                 homeEditMode = homeEditMode,
                 nextCourseSubtitle = welcomeSummary.nextCourseSubtitle,
                 priorityTodoTitle = welcomeSummary.priorityTodoTitle,

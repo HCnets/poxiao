@@ -20,6 +20,9 @@ class MainActivity : ComponentActivity() {
         splashScreen.setKeepOnScreenCondition { !isAppReady }
         
         super.onCreate(savedInstanceState)
+
+        // Preload all SharedPreferences files once so later screen access stays lightweight.
+        com.poxiao.app.data.PreferencesManager.init(this)
         
         // 模拟后台协程预加载数据的时间，让 Splash 动画平滑过渡到第一帧
         lifecycleScope.launch {

@@ -23,12 +23,6 @@ object NativeDocumentGenerator {
     private const val QUOTE_HEX = "7F8C8D"       // Grey
     private const val SUBTITLE_HEX = "34495E"    // Darker Blue Grey
 
-    // java.awt.Color for PPT (used only when available)
-    private val PRIMARY_AWT = java.awt.Color(34, 153, 84)
-    private val TEXT_AWT = java.awt.Color(44, 62, 80)
-    private val QUOTE_AWT = java.awt.Color(127, 140, 141)
-    private val SUBTITLE_AWT = java.awt.Color(52, 73, 94)
-
     /**
      * 生成 Word 文档 (.docx)
      */
@@ -163,7 +157,6 @@ object NativeDocumentGenerator {
         titleRun.fontFamily = "Microsoft YaHei"
         titleRun.setFontSize(36.0)
         titleRun.setBold(true)
-        titleRun.setFontColor(TEXT_AWT)
 
         val subtitleShape = titleSlide.placeholders[1]
         subtitleShape.clearText()
@@ -172,7 +165,6 @@ object NativeDocumentGenerator {
         subtitleRun.setText("由 南工破晓 全域伴读智能体 自动生成")
         subtitleRun.fontFamily = "Microsoft YaHei"
         subtitleRun.setFontSize(18.0)
-        subtitleRun.setFontColor(SUBTITLE_AWT)
 
         // 解析 Markdown 内容
         val lines = markdown.split('\n')
@@ -198,7 +190,6 @@ object NativeDocumentGenerator {
                     slideTitleRun.fontFamily = "Microsoft YaHei"
                     slideTitleRun.setFontSize(28.0)
                     slideTitleRun.setBold(true)
-                    slideTitleRun.setFontColor(PRIMARY_AWT)
 
                     // 获取内容区域
                     currentShape = currentSlide.placeholders[1]
@@ -214,7 +205,6 @@ object NativeDocumentGenerator {
                     run.setText(text)
                     run.fontFamily = "Microsoft YaHei"
                     run.setFontSize(22.0)
-                    run.setFontColor(TEXT_AWT)
                     // 添加 bullet
                     para.setBullet(true)
                 }
@@ -228,7 +218,6 @@ object NativeDocumentGenerator {
                     run.setText(text)
                     run.fontFamily = "Microsoft YaHei"
                     run.setFontSize(18.0)
-                    run.setFontColor(TEXT_AWT)
                     para.setBullet(true)
                 }
 
@@ -240,7 +229,6 @@ object NativeDocumentGenerator {
                     run.fontFamily = "Microsoft YaHei"
                     run.setFontSize(20.0)
                     run.setItalic(true)
-                    run.setFontColor(QUOTE_AWT)
                 }
 
                 trimmed.startsWith("---") -> {
@@ -255,7 +243,6 @@ object NativeDocumentGenerator {
                     run.setText(cleanText)
                     run.fontFamily = "Microsoft YaHei"
                     run.setFontSize(20.0)
-                    run.setFontColor(TEXT_AWT)
                 }
             }
         }

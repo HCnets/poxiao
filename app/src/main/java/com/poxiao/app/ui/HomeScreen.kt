@@ -212,6 +212,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -252,18 +253,34 @@ internal fun HomeScreen(
     val authPrefs = homeDependencies.prefs.authPrefs
     val campusPrefs = homeDependencies.prefs.campusPrefs
     val assistantBridgePrefs = homeDependencies.prefs.assistantBridgePrefs
-    val foodPrefs = remember { context.getSharedPreferences("food_store", android.content.Context.MODE_PRIVATE) }
+    val foodPrefs = remember { com.poxiao.app.data.PreferencesManager.foodStore }
     val foodStore = remember { com.poxiao.app.ui.food.FoodStore(foodPrefs) }
     var showOrderFoodDialog by remember { mutableStateOf(false) }
-    val achievementPrefs = remember { context.getSharedPreferences("achievements", android.content.Context.MODE_PRIVATE) }
+    val achievementPrefs = remember { com.poxiao.app.data.PreferencesManager.achievements }
     val achievementStore = remember { com.poxiao.app.ui.gamification.AchievementStore.getInstance(achievementPrefs) }
     var achievementToShow by remember { mutableStateOf<com.poxiao.app.ui.gamification.Achievement?>(null) }
-    val gamificationPrefs = remember { context.getSharedPreferences("gamification_state", android.content.Context.MODE_PRIVATE) }
+    val gamificationPrefs = remember { com.poxiao.app.data.PreferencesManager.gamificationState }
     val gamificationStore = remember { com.poxiao.app.ui.gamification.GamificationStore.getInstance(gamificationPrefs) }
-    val rescuePrefs = remember { context.getSharedPreferences("rescue_guide", android.content.Context.MODE_PRIVATE) }
+    val rescuePrefs = remember { com.poxiao.app.data.PreferencesManager.rescueGuide }
     val rescueStore = remember { com.poxiao.app.ui.rescue.RescueGuideStore.getInstance(rescuePrefs) }
-    val vocabPrefs = remember { context.getSharedPreferences("vocab_store", android.content.Context.MODE_PRIVATE) }
+    val vocabPrefs = remember { com.poxiao.app.data.PreferencesManager.vocabStore }
     val vocabStore = remember { com.poxiao.app.ui.vocab.VocabStore.getInstance(vocabPrefs) }
+    val homeContextEngine = remember { com.poxiao.app.data.HomeContextEngine(context) }
+    val sceneEngine = remember(scope) {
+        com.poxiao.app.data.SceneScriptEngine(scope) { prompt, sceneLabel, ruleId ->
+            try {
+                val response = gateway.sendText(prompt, emptyList())
+                if (response.content.isNotBlank()) {
+                    com.poxiao.app.data.AppEventBus.tryEmit(
+                        com.poxiao.app.data.AppEvent.SceneTriggered(sceneLabel, ruleId),
+                    )
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+            }
+        }
+    }
+    LaunchedEffect(Unit) { sceneEngine.start() }
     val assistantStore = homeDependencies.stores.assistantStore
     val permissionStore = homeDependencies.stores.permissionStore
     val toolKit = homeDependencies.stores.toolKit
@@ -320,10 +337,11 @@ internal fun HomeScreen(
             emptyList()
         }
     }
-    val todoTasks = remember { loadTodoTasks(todoPrefs) }
+    var eventRefreshTrigger by remember { mutableIntStateOf(0) }
+    val todoTasks = remember(eventRefreshTrigger) { loadTodoTasks(todoPrefs) }
     val courseNotes = remember { noteStore.loadNotes() }
     val reviewItems = remember { reviewStore.loadItems() }
-    val focusRecords = remember { loadFocusRecords(focusRecordPrefs) }
+    val focusRecords = remember(eventRefreshTrigger) { loadFocusRecords(focusRecordPrefs) }
     val completedExamWeekIds = remember { loadStringList(scheduleAuthPrefs, "completed_ids") }
     val dashboardSnapshot = remember(
         cachedSchedule,
@@ -332,6 +350,7 @@ internal fun HomeScreen(
         reviewItems,
         focusRecords,
         completedExamWeekIds,
+        eventRefreshTrigger,
     ) {
         buildHomeDashboardSnapshot(
             cachedSchedule = cachedSchedule,
@@ -355,6 +374,9 @@ internal fun HomeScreen(
     val pendingExamItems = dashboardSnapshot.pendingExamItems
     val urgentExamItem = dashboardSnapshot.urgentExamItem
     val topFocusTask = dashboardSnapshot.topFocusTask
+    val contextGreeting = remember(todayClassCount, pendingTodoCount, focusedMinutes, eventRefreshTrigger) {
+        homeContextEngine.buildGreeting()
+    }
     var draggingModule by workbenchUiState.draggingModule
     var dragOffsetY by workbenchUiState.dragOffsetY
     var homeEditMode by workbenchUiState.homeEditMode
@@ -389,6 +411,18 @@ internal fun HomeScreen(
         onExpandedReviewExecutionAtChange = { expandedReviewExecutionAt = it },
         onAssistantHistoryFocusConsumed = onAssistantHistoryFocusConsumed,
     )
+    LaunchedEffect(Unit) {
+        com.poxiao.app.data.AppEventBus.events.collect { event ->
+            when (event) {
+                is com.poxiao.app.data.AppEvent.TodoCreated,
+                is com.poxiao.app.data.AppEvent.FocusStarted,
+                is com.poxiao.app.data.AppEvent.DocumentGenerated,
+                is com.poxiao.app.data.AppEvent.MemorySaved,
+                is com.poxiao.app.data.AppEvent.SceneTriggered -> eventRefreshTrigger++
+                else -> Unit
+            }
+        }
+    }
     val assistantTools = remember(assistantPermissionState, capabilities) {
         toolKit.availableTools(assistantPermissionState, capabilities)
     }
@@ -548,6 +582,9 @@ internal fun HomeScreen(
                     listName = "收集箱"
                 ))
                 saveTodoTasks(todoPrefs, newTasks)
+                com.poxiao.app.data.AppEventBus.tryEmit(
+                    com.poxiao.app.data.AppEvent.TodoCreated(title, priority),
+                )
                 val activity = context as? android.app.Activity
                 activity?.runOnUiThread {
                     android.widget.Toast.makeText(context, "已添加待办：$title", android.widget.Toast.LENGTH_SHORT).show()
@@ -559,6 +596,9 @@ internal fun HomeScreen(
                     com.poxiao.app.security.SecurePrefs.putString(focusPrefs, "bound_task_title_secure", title)
                 }
                 val duration = action.payload.optInt("duration", 25)
+                com.poxiao.app.data.AppEventBus.tryEmit(
+                    com.poxiao.app.data.AppEvent.FocusStarted(duration, title),
+                )
                 onOpenPomodoro()
             }
             "generate_document" -> {
@@ -597,6 +637,9 @@ internal fun HomeScreen(
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
 
+                        com.poxiao.app.data.AppEventBus.tryEmit(
+                            com.poxiao.app.data.AppEvent.DocumentGenerated(docTitle, docType, outputFile.absolutePath),
+                        )
                         context.startActivity(Intent.createChooser(viewIntent, "打开文档"))
                     } catch (e: Exception) {
                         android.widget.Toast.makeText(context, "生成失败: ${e.message}", android.widget.Toast.LENGTH_SHORT).show()
@@ -607,6 +650,9 @@ internal fun HomeScreen(
                 val fact = action.payload.optString("fact", "")
                 if (fact.isNotBlank()) {
                     assistantStore.addCoreMemory(fact)
+                    com.poxiao.app.data.AppEventBus.tryEmit(
+                        com.poxiao.app.data.AppEvent.MemorySaved(fact),
+                    )
                     val activity = context as? android.app.Activity
                     activity?.runOnUiThread {
                         android.widget.Toast.makeText(context, "已为你记住：$fact", android.widget.Toast.LENGTH_SHORT).show()
@@ -759,6 +805,7 @@ internal fun HomeScreen(
         sharedTransitionScope = sharedTransitionScope,
         animatedVisibilityScope = animatedVisibilityScope,
         todayLabel = todayLabel,
+        contextGreeting = contextGreeting,
         homeEditMode = homeEditMode,
         welcomeSummary = welcomeSummary,
         heroState = heroState,

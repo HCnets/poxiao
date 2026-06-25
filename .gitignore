@@ -98,6 +98,7 @@ ultimate_recheck.py
 # IDE configs
 .trae/
 .claude/
+gradle/gradle-daemon-jvm.properties
 
 # Rescue / migration separation
 submission/
