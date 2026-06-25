@@ -97,3 +97,12 @@ ultimate_recheck.py
 
 # IDE configs
 .trae/
+.claude/
+
+# Rescue / migration separation
+submission/
+原始数据/
+知识库输出/
+
+# Local screenshots and ad-hoc assets
+微信图片_*.png
