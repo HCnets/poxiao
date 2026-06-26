@@ -154,6 +154,10 @@ internal fun PomodoroScreen(active: Boolean) {
                     ),
                 )
                 saveFocusRecords(focusRecordPrefs, focusRecords)
+                publishFocusRecordSaved(
+                    taskTitle = boundTask.ifBlank { "未命名专注" },
+                    seconds = preset.seconds,
+                )
                 hapticManager.playSuccess() // 加入专注结束强震动反馈
                 // 成就检查：首次专注
                 val achPrefs = context.getSharedPreferences("achievements", android.content.Context.MODE_PRIVATE)

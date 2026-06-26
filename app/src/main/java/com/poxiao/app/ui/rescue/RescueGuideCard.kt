@@ -24,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +58,7 @@ internal fun HomeRescueGuideCard(
     var searchQuery by remember { mutableStateOf("") }
     var selectedCourse by remember { mutableStateOf<RescueCourse?>(null) }
     val searchResults = remember(searchQuery) { RescueCourseSeed.search(searchQuery) }
-    val recentCourses = remember { store.recentCourses() }
+    val recentCourses by store.recentCoursesFlow.collectAsState()
 
     LiquidGlassCard(
         modifier = modifier,

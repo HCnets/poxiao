@@ -168,7 +168,8 @@ internal fun VocabScreen(
 private fun StudyTab(vocabStore: VocabStore, gamificationStore: GamificationStore) {
     val palette = PoxiaoThemeState.palette
     val haptic = rememberHapticManager()
-    val stats = remember { vocabStore.stats() }
+    val reviewStates by vocabStore.reviewStates.collectAsState()
+    val stats = remember(reviewStates) { vocabStore.stats() }
 
     var dailyWords by remember { mutableStateOf(vocabStore.getDailyWords()) }
     var currentIndex by remember { mutableIntStateOf(0) }

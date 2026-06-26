@@ -71,6 +71,12 @@ sealed interface AppEvent {
         val task: String = "",
     ) : AppEvent
 
+    /** 专注记录已持久化（一轮专注结束并保存后触发） */
+    data class FocusRecordSaved(
+        val taskTitle: String,
+        val seconds: Int,
+    ) : AppEvent
+
     // ── 课表相关 ──
 
     /** AI 标记了课表时段 */

@@ -22,7 +22,7 @@
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
 
-**v1.18.3 (Core Slimming & Contract Hardening — 行为保持型瘦身重构，收口中)** 当前在 `develop` 分支收口。本轮聚焦核心边界收敛与职责拆分：将 `HomeScreen` 从超级装配文件拆分为薄壳协调器，下沉状态装配、动作分发、事件监听、模块渲染至独立层；将 `sceneEngine` 初始化与启动外提；收敛 `AppEventBus` 使用边界，收拢事件发布与刷新判断；聚合 Home Store 实例入口，下沉典型写路径；拆分 `MultiAgentRouter` 职责，将 provider 选择、prompt 注入、fallback 策略边界收敛至独立 policy 类。该版本为行为保持型重构，不新增功能，不改变用户可见行为。
+**v1.18.3 (Core Slimming & Contract Hardening — 行为保持型瘦身重构，收口中)** 当前在 `develop` 分支收口。本轮聚焦核心边界收敛与职责拆分：将 `HomeScreen` 从超级装配文件拆分为薄壳协调器，下沉状态装配、动作分发、事件监听、模块渲染至独立层；将 `sceneEngine` 初始化与启动外提；收敛 `AppEventBus` 使用边界，收拢事件发布与刷新判断；聚合 Home Store 实例入口，下沉典型写路径；拆分 `MultiAgentRouter` 职责，将 provider 选择、prompt 注入、fallback 策略边界收敛至独立 policy 类。此外，本轮还完成了三项高频交互优化：助手持久化降频（草稿保存与结构保存拆分、消息重复解析减负、统一写锁收口竞争风险）；首页刷新粒度治理（从单总开关收敛为 Todo/Focus 语义域分流，排除 `DocumentGenerated`/`MemorySaved`/`SceneTriggered` 的无意义 dashboard 刷新）；Rescue/Vocab 高频交互修补（Rescue 最近查询即时回流、Vocab stats 实时更新、dailyWords 会话稳定快照）。该版本为行为保持型重构，不新增功能，不改变用户可见行为。
 
 **v1.18.2 (Agent Fallback & Context Linkage — 开发候选版)** 已在 `develop` 收口。本轮聚焦多智能体稳定性与首页联动基线：补入 `PreferencesManager` 统一管理 SharedPreferences 入口；在 `MainActivity` 启动时预热偏好存储；为 `MultiAgentRouter` 增加火山 Agent 失败时的自动降级逻辑，优先切到 DeepSeek，再兜底 Spark，并按需注入 `CampusKnowledgeFallback` 的校园知识摘要；新增 `AppEventBus`、`SceneScriptEngine` 与 `HomeContextEngine`，让 AI Action 可以驱动首页数据刷新、晨间场景触发与情境化问候。
 
@@ -141,7 +141,7 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前开发候选 | **v1.18.3** | **Core Slimming & Contract Hardening** | 行为保持型瘦身重构：HomeScreen 薄壳化、sceneEngine 外提、AppEventBus 边界收敛、Home Store 实例入口聚合、典型写路径下沉、MultiAgentRouter 职责拆分（provider 选择 / prompt 注入 / fallback 策略边界收敛）。 |
+| 当前开发候选 | **v1.18.3** | **Core Slimming & Contract Hardening** | 行为保持型瘦身重构：HomeScreen 薄壳化、sceneEngine 外提、AppEventBus 边界收敛、Home Store 实例入口聚合、典型写路径下沉、MultiAgentRouter 职责拆分（provider 选择 / prompt 注入 / fallback 策略边界收敛）。助手持久化降频（草稿/结构保存拆分、消息解析减负、统一写锁）。首页刷新粒度治理（Todo/Focus 语义域分流、FocusRecordSaved 写入点对齐、排除无意义 dashboard 刷新）。Rescue 最近查询即时回流、Vocab stats 实时更新与 dailyWords 会话稳定。 |
 | 历史版本 | **v1.18.2** | **Agent Fallback & Context Linkage** | 新增 `PreferencesManager`、`AppEventBus`、`SceneScriptEngine`、`HomeContextEngine`；`MainActivity` 启动时预热偏好存储；`MultiAgentRouter` 支持火山失败后自动降级到 DeepSeek / Spark，并注入校园知识兜底；首页欢迎区接入情境问候与 AI Action 刷新链路。 |
 | 当前稳定版 | **v1.18.1** | **全局 UI/UX 修复与键盘适配 (UI Polish & IME Fix)** | 新增 `PoxiaoPalette.warning` 语义色，替换 6 处硬编码颜色为 palette 适配；修复 4 处暗色主题下 `Color.White` 不可见问题；修复 4 处触摸目标低于 48dp 的无障碍问题；补充 10 处交互图标 `contentDescription`；`requiredHeight` 改 `heightIn` 防裁切；emoji 替换为 Material 图标；修复首页智能体输入框被输入法遮挡（`WindowInsets.ime` 感知）；清理 4 个未使用 import。 |
 | 历史版本 | **v1.18.0** | **四六级/考研单词挑战 (Vocab Challenge)** | 实现白皮书新构想 B：新增"每日单词"功能模块，内置 200 高频词，支持 SM-2 间隔重复算法、闪卡背词、英译中测试、自定义词管理、Gamification 集成。 |

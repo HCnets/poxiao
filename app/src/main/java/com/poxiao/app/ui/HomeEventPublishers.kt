@@ -19,6 +19,10 @@ internal fun publishFocusStarted(duration: Int, task: String) {
     AppEventBus.tryEmit(AppEvent.FocusStarted(duration, task))
 }
 
+internal fun publishFocusRecordSaved(taskTitle: String, seconds: Int) {
+    AppEventBus.tryEmit(AppEvent.FocusRecordSaved(taskTitle, seconds))
+}
+
 internal fun publishDocumentGenerated(title: String, type: String, filePath: String) {
     AppEventBus.tryEmit(AppEvent.DocumentGenerated(title, type, filePath))
 }

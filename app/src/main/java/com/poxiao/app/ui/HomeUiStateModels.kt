@@ -94,6 +94,8 @@ internal data class HomeScreenState(
     val searchUiState: HomeSearchUiState,
     val workbenchUiState: HomeWorkbenchUiState,
     val eventRefreshTrigger: MutableState<Int>,
+    val todoRefreshTrigger: MutableState<Int>,
+    val focusRefreshTrigger: MutableState<Int>,
     // 数据
     val todoTasks: List<TodoTask>,
     val courseNotes: List<CourseNote>,

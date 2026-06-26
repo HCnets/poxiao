@@ -55,14 +55,16 @@ internal fun rememberHomeScreenState(
         homeWorkbenchBootstrap = remember(prefs.homePrefs) { bootstrapHomeWorkbench(prefs.homePrefs) },
     )
 
-    // 4. 事件刷新触发器
-    val eventRefreshTrigger = remember { mutableIntStateOf(0) }
+    // 4. 事件刷新触发器（按语义域拆分，避免无关数据连带重算）
+    val eventRefreshTrigger = remember { mutableIntStateOf(0) }  // 保留兼容，后续可移除
+    val todoRefreshTrigger = remember { mutableIntStateOf(0) }
+    val focusRefreshTrigger = remember { mutableIntStateOf(0) }
 
     // 5. 数据加载
-    val todoTasks = remember(eventRefreshTrigger.intValue) { loadTodoTasks(prefs.todoPrefs) }
+    val todoTasks = remember(todoRefreshTrigger.intValue) { loadTodoTasks(prefs.todoPrefs) }
     val courseNotes = remember { stores.noteStore.loadNotes() }
     val reviewItems = remember { stores.reviewStore.loadItems() }
-    val focusRecords = remember(eventRefreshTrigger.intValue) { loadFocusRecords(prefs.focusRecordPrefs) }
+    val focusRecords = remember(focusRefreshTrigger.intValue) { loadFocusRecords(prefs.focusRecordPrefs) }
     val completedExamWeekIds = remember { loadStringList(prefs.scheduleAuthPrefs, "completed_ids") }
 
     // 6. 课程表数据
@@ -73,9 +75,9 @@ internal fun rememberHomeScreenState(
         if (capabilities.canShowSchedule) loadPrimaryScheduleEvents(prefs.authPrefs, prefs.schedulePrefs) else emptyList()
     }
 
-    // 7. 仪表盘快照
+    // 7. 仪表盘快照（依赖 todoTasks/focusRecords，它们已由各自的 trigger 驱动刷新）
     val dashboardSnapshot = remember(
-        cachedSchedule, scheduleEvents, todoTasks, reviewItems, focusRecords, completedExamWeekIds, eventRefreshTrigger.intValue,
+        cachedSchedule, scheduleEvents, todoTasks, reviewItems, focusRecords, completedExamWeekIds,
     ) {
         buildHomeDashboardSnapshot(
             cachedSchedule = cachedSchedule,
@@ -135,7 +137,7 @@ internal fun rememberHomeScreenState(
     }
     val contextGreeting = remember(
         dashboardSnapshot.todayClassCount, dashboardSnapshot.pendingTodoCount,
-        dashboardSnapshot.focusedMinutes, eventRefreshTrigger.intValue,
+        dashboardSnapshot.focusedMinutes, todoRefreshTrigger.intValue, focusRefreshTrigger.intValue,
     ) {
         homeContextEngine.buildGreeting()
     }
@@ -192,6 +194,8 @@ internal fun rememberHomeScreenState(
         searchUiState = searchUiState,
         workbenchUiState = workbenchUiState,
         eventRefreshTrigger = eventRefreshTrigger,
+        todoRefreshTrigger = todoRefreshTrigger,
+        focusRefreshTrigger = focusRefreshTrigger,
         // 数据
         todoTasks = todoTasks,
         courseNotes = courseNotes,

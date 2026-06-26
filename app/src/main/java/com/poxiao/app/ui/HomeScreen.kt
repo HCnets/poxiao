@@ -291,7 +291,10 @@ internal fun HomeScreen(
     )
 
     // ── 事件监听（下沉到 HomeEventRefreshEffect）──
-    HomeEventRefreshEffect(eventRefreshTrigger = state.eventRefreshTrigger)
+    HomeEventRefreshEffect(
+        todoRefreshTrigger = state.todoRefreshTrigger,
+        focusRefreshTrigger = state.focusRefreshTrigger,
+    )
 
     // ── 副作用 Effects（收拢到 HomeAssistantEffectsGroup）──
     HomeAssistantEffectsGroup(

@@ -58,13 +58,10 @@ import com.poxiao.app.data.AssistantProviderType
 import com.poxiao.app.data.AssistantContextSummary
 import com.poxiao.app.data.AssistantConversation
 import com.poxiao.app.data.AssistantToolDefinition
-import com.poxiao.app.ui.components.charts.AssistantMessageParser
-import com.poxiao.app.ui.components.charts.MessageSegment
-import com.poxiao.app.ui.theme.BambooStroke
-import com.poxiao.app.ui.theme.CloudWhite
-import com.poxiao.app.ui.theme.PoxiaoThemeState
 import com.poxiao.app.ui.components.charts.AssistantMessageContent
 import com.poxiao.app.ui.components.charts.ParsedAction
+import com.poxiao.app.ui.theme.CloudWhite
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.time.Instant
 import java.time.LocalDateTime
 import androidx.compose.foundation.lazy.LazyRow
@@ -317,14 +314,6 @@ internal fun HomeAssistantModuleCard(
                         "system" -> (if (isToxicInterviewMode) Color(0xFFFFE5E5).copy(alpha = 0.24f) else palette.ambientGlow.copy(alpha = 0.24f)) to Color.Transparent
                         else -> (if (isToxicInterviewMode) Color(0x2AFF3333) else palette.primary.copy(alpha = 0.24f)) to Color.Transparent
                     }
-
-                    // 1. 在 UI 层通过 AssistantMessageParser.parse 来分离出正文和可能的情感标签
-                    val parsedSegments = remember(message.content) { AssistantMessageParser.parse(message.content) }
-                    // 获取正文中的情感标签（如果有）
-                    val messageEmotion = remember(parsedSegments) { parsedSegments.firstNotNullOfOrNull { (it as? MessageSegment.Text)?.emotion } }
-
-                    // 2. 如果最新一条 AI 消息带有了特定情感，我们可以触发全局背景变化（通过在 PoxiaoAppScaffoldRenderer 层处理，或者这里用 LaunchedEffect 改变全局状态）
-                    // TODO: 未来可对接全局状态以改变 LiquidGlass 底色
 
                     Row(modifier = Modifier.fillMaxWidth()) {
                         if (message.role == "assistant") {

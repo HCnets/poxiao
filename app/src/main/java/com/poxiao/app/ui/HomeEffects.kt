@@ -9,6 +9,7 @@ import com.poxiao.app.data.ChatMessage
 import com.poxiao.app.data.agent.Message
 import com.poxiao.app.data.agent.MultiAgentRouter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.UUID
@@ -206,17 +207,21 @@ internal fun HomeAssistantPersistenceEffect(
     conversations: List<AssistantConversation>,
     assistantStore: AssistantSessionStore,
 ) {
-    LaunchedEffect(
-        activeConversationId,
-        prompt,
-        conversations.joinToString("|") { "${it.id}:${it.updatedAt}:${it.messages.size}:${it.title}" },
-    ) {
+    // 结构性变化（消息增删、标题变更、会话切换）→ 立即全量保存
+    val structuralKey = conversations.joinToString("|") { "${it.id}:${it.updatedAt}:${it.messages.size}:${it.title}" }
+    LaunchedEffect(activeConversationId, structuralKey) {
         val snapshot = buildAssistantConversationSnapshot(
             conversations = conversations,
             activeConversationId = activeConversationId,
             prompt = prompt,
         )
         assistantStore.saveConversations(snapshot, activeConversationId)
+    }
+
+    // 草稿输入 → 防抖保存，避免每次击键都触发全量序列化
+    LaunchedEffect(activeConversationId, prompt) {
+        delay(500L)
+        assistantStore.saveDraftOnly(activeConversationId, prompt)
     }
 }
 

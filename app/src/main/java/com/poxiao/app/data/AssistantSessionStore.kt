@@ -35,6 +35,9 @@ data class AssistantConversation(
 class AssistantSessionStore(context: Context) {
     private val prefs = context.getSharedPreferences("assistant_local_session", Context.MODE_PRIVATE)
 
+    /** 保护 conversation_list_v1 的 read-modify-write 路径，防止并发覆盖。 */
+    private val conversationWriteLock = Any()
+
     /**
      * 获取最近 N 条用于构建多轮上下文的对话历史。
      * @param limit 限制获取的条数，防止上下文过长导致 Token 爆炸。默认取最近 5 条。
@@ -97,12 +100,14 @@ class AssistantSessionStore(context: Context) {
     }
 
     fun addMessageToConversation(conversationId: String, message: ChatMessage) {
-        val conversations = loadConversations().toMutableList()
-        val index = conversations.indexOfFirst { it.id == conversationId }
-        if (index != -1) {
-            val conv = conversations[index]
-            conversations[index] = conv.copy(messages = conv.messages + message, updatedAt = System.currentTimeMillis())
-            saveConversations(conversations, conversationId)
+        synchronized(conversationWriteLock) {
+            val conversations = loadConversations().toMutableList()
+            val index = conversations.indexOfFirst { it.id == conversationId }
+            if (index != -1) {
+                val conv = conversations[index]
+                conversations[index] = conv.copy(messages = conv.messages + message, updatedAt = System.currentTimeMillis())
+                saveConversationsInternal(conversations, conversationId)
+            }
         }
     }
 
@@ -115,21 +120,23 @@ class AssistantSessionStore(context: Context) {
         provider: String? = null, 
         isError: Boolean = false
     ) {
-        val conversations = loadConversations().toMutableList()
-        val convIndex = conversations.indexOfFirst { it.id == conversationId }
-        if (convIndex != -1) {
-            val conv = conversations[convIndex]
-            val messages = conv.messages.toMutableList()
-            val msgIndex = messages.indexOfFirst { it.id == messageId }
-            if (msgIndex != -1) {
-                val oldMsg = messages[msgIndex]
-                messages[msgIndex] = oldMsg.copy(
-                    content = newContent,
-                    reasoningContent = newReasoningContent ?: oldMsg.reasoningContent,
-                    timestamp = System.currentTimeMillis()
-                )
-                conversations[convIndex] = conv.copy(messages = messages, updatedAt = System.currentTimeMillis())
-                saveConversations(conversations, conversationId)
+        synchronized(conversationWriteLock) {
+            val conversations = loadConversations().toMutableList()
+            val convIndex = conversations.indexOfFirst { it.id == conversationId }
+            if (convIndex != -1) {
+                val conv = conversations[convIndex]
+                val messages = conv.messages.toMutableList()
+                val msgIndex = messages.indexOfFirst { it.id == messageId }
+                if (msgIndex != -1) {
+                    val oldMsg = messages[msgIndex]
+                    messages[msgIndex] = oldMsg.copy(
+                        content = newContent,
+                        reasoningContent = newReasoningContent ?: oldMsg.reasoningContent,
+                        timestamp = System.currentTimeMillis()
+                    )
+                    conversations[convIndex] = conv.copy(messages = messages, updatedAt = System.currentTimeMillis())
+                    saveConversationsInternal(conversations, conversationId)
+                }
             }
         }
     }
@@ -217,7 +224,69 @@ class AssistantSessionStore(context: Context) {
         return defaultConversation(id).copy(title = "\u4F1A\u8BDD ${existingCount + 1}")
     }
 
+    /**
+     * 仅保存指定会话的草稿（draftInput），不触碰消息列表。
+     *
+     * **注意**：本方法与 [saveConversations] 共享同一个 `conversation_list_v1` key，
+     * 属于"轻量语义"覆盖——通过只修改 draftInput 字段来避免全量序列化，
+     * 但底层仍是 read-modify-write 模式，并非独立 key 的真正 O(1) 存储。
+     *
+     * 当前通过 [conversationWriteLock] 统一互斥，降低并发覆盖风险。
+     */
+    fun saveDraftOnly(conversationId: String, draft: String) {
+        synchronized(conversationWriteLock) {
+            val raw = prefs.getString("conversation_list_v1", "").orEmpty()
+            if (raw.isBlank()) {
+                // 首次场景：conversation list 尚未初始化，构造最小可保存结构避免草稿丢失
+                val minimal = JSONArray().apply {
+                    put(JSONObject().apply {
+                        put("id", conversationId)
+                        put("title", "\u667A\u80FD\u4F53")
+                        put("draftInput", draft)
+                        put("updatedAt", System.currentTimeMillis())
+                        put("messages", JSONArray())
+                        put("toolCalls", JSONArray())
+                    })
+                }
+                prefs.edit().putString("conversation_list_v1", minimal.toString()).apply()
+                return
+            }
+            val array = runCatching { JSONArray(raw) }.getOrNull() ?: return
+            var found = false
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                if (obj.optString("id") == conversationId) {
+                    obj.put("draftInput", draft)
+                    found = true
+                    break
+                }
+            }
+            if (!found) {
+                // conversationId 不在列表中（可能是新建会话尚未落盘），追加最小条目
+                array.put(JSONObject().apply {
+                    put("id", conversationId)
+                    put("title", "\u65B0\u4F1A\u8BDD")
+                    put("draftInput", draft)
+                    put("updatedAt", System.currentTimeMillis())
+                    put("messages", JSONArray())
+                    put("toolCalls", JSONArray())
+                })
+            }
+            prefs.edit().putString("conversation_list_v1", array.toString()).apply()
+        }
+    }
+
     fun saveConversations(
+        conversations: List<AssistantConversation>,
+        activeConversationId: String,
+    ) {
+        synchronized(conversationWriteLock) {
+            saveConversationsInternal(conversations, activeConversationId)
+        }
+    }
+
+    /** 内部实现，调用方必须已持有 [conversationWriteLock]。 */
+    private fun saveConversationsInternal(
         conversations: List<AssistantConversation>,
         activeConversationId: String,
     ) {

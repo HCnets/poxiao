@@ -1,6 +1,9 @@
 package com.poxiao.app.ui.rescue
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONArray
 
 private const val RECENT_KEY = "rescue_recent_ids"
@@ -10,6 +13,14 @@ class RescueGuideStore(private val prefs: SharedPreferences) {
 
     private val recentIds: MutableList<String> by lazy {
         loadRecent().toMutableList()
+    }
+
+    private val _recentCoursesFlow = MutableStateFlow<List<RescueCourse>>(emptyList())
+    val recentCoursesFlow: StateFlow<List<RescueCourse>> = _recentCoursesFlow.asStateFlow()
+
+    init {
+        // 初始化时同步一次
+        _recentCoursesFlow.value = buildRecentCourses()
     }
 
     private fun loadRecent(): List<String> {
@@ -38,9 +49,12 @@ class RescueGuideStore(private val prefs: SharedPreferences) {
             repeat(recentIds.size - RECENT_LIMIT) { recentIds.removeAt(0) }
         }
         saveRecent()
+        _recentCoursesFlow.value = buildRecentCourses()
     }
 
-    fun recentCourses(): List<RescueCourse> =
+    fun recentCourses(): List<RescueCourse> = buildRecentCourses()
+
+    private fun buildRecentCourses(): List<RescueCourse> =
         recentIds.reversed().mapNotNull { RescueCourseSeed.byId(it) }
 
     companion object {
