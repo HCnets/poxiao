@@ -13,6 +13,7 @@ import com.poxiao.app.data.AssistantContextSummary
 import com.poxiao.app.data.AssistantConversation
 import com.poxiao.app.data.AssistantMockExecution
 import com.poxiao.app.data.AssistantPermissionState
+import com.poxiao.app.data.AssistantProviderType
 import com.poxiao.app.data.AssistantToolCall
 import com.poxiao.app.data.AssistantToolDefinition
 import com.poxiao.app.data.AssistantToolKit
@@ -20,6 +21,10 @@ import com.poxiao.app.data.ChatMessage
 import com.poxiao.app.data.HiagentGateway
 import com.poxiao.app.data.agent.MultiAgentRouter
 import com.poxiao.app.review.ReviewPlannerSeed
+import com.poxiao.app.ui.components.charts.AssistantMessageParser
+import com.poxiao.app.ui.components.charts.MessageSegment
+import com.poxiao.app.ui.workflow.WorkflowExecutionStore
+import com.poxiao.app.ui.workflow.WorkflowInterpreter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -173,6 +178,8 @@ internal fun applyAssistantReplyChunk(
                         message.copy(
                             id = if (finalChunk) remoteReply.id else pendingId,
                             content = chunk,
+                            reasoningContent = remoteReply.reasoningContent,
+                            actualProvider = remoteReply.actualProvider,
                             timestamp = remoteReply.timestamp,
                         )
                     } else {
@@ -327,6 +334,14 @@ internal fun applyHomeAssistantSend(
     assistantTools: List<AssistantToolDefinition>,
     capabilities: EditionCapabilities,
     isToxicInterviewMode: Boolean = false,
+    // 工作流首步自动执行所需参数
+    todoPrefs: SharedPreferences? = null,
+    focusPrefs: SharedPreferences? = null,
+    assistantStore: com.poxiao.app.data.AssistantSessionStore? = null,
+    onOpenMap: () -> Unit = {},
+    onOpenPomodoro: () -> Unit = {},
+    onShowOrderFoodDialog: () -> Unit = {},
+    onPromptChange: (String) -> Unit = {},
 ) {
     val input = assistantUiState.prompt.value
     val imageUri = assistantUiState.imageUri.value
@@ -402,15 +417,17 @@ internal fun applyHomeAssistantSend(
         assistantUiState.prompt.value = ""
         assistantUiState.imageUri.value = null
 
+        var stagedContent = ""
+        var remoteReply: ChatMessage? = null
         try {
-            val remoteReply = requestAssistantReply(
+            remoteReply = requestAssistantReply(
                 gateway = gateway,
                 requestPayload = preparation.requestPayload,
                 requestHistory = preparation.requestHistory,
                 imageUri = imageUri?.toString(),
                 imageBase64 = imageBase64,
             )
-            val stagedContent = resolveAssistantReply(
+            stagedContent = resolveAssistantReply(
                 remoteReply = remoteReply.content,
                 fallback = localExecutionResult.localExecution.reply,
                 toolCall = localExecutionResult.localExecution.toolCall,
@@ -432,5 +449,181 @@ internal fun applyHomeAssistantSend(
         } finally {
             assistantUiState.assistantBusy.value = false
         }
+
+        // ── 工作流识别与启动 ──
+        // 在回复完成后，检查是否包含多个动作，如果是则创建工作流并自动执行第一步
+        // 使用 remoteReply.actualProvider 作为实际 provider，而非发送前的预测值
+        tryInterpretWorkflow(
+            context = context,
+            replyContent = stagedContent,
+            originPrompt = cleanInput,
+            provider = remoteReply?.actualProvider ?: targetProvider,
+            conversationId = preparation.targetConversationId,
+            todoPrefs = todoPrefs,
+            focusPrefs = focusPrefs,
+            assistantStore = assistantStore,
+            onOpenMap = onOpenMap,
+            onOpenPomodoro = onOpenPomodoro,
+            onShowOrderFoodDialog = onShowOrderFoodDialog,
+            onPromptChange = onPromptChange,
+        )
     }
+}
+
+/**
+ * 尝试将助手回复中的多个动作解释为工作流，并自动执行第一步。
+ *
+ * 设计意图：
+ * - 在助手回复完成后，检查是否包含多个可执行动作
+ * - 如果是，创建工作流并自动执行第一步
+ * - 单动作或普通聊天不触发工作流
+ *
+ * 文档正文回填：
+ * - 当 generate_document 动作的 content 为空时
+ * - 从该动作相邻的文本段中提取正文候选（局部绑定，非全局最长）
+ * - 解决 AI 把文档正文写在 action block 外部导致首轮空白的问题
+ */
+private fun tryInterpretWorkflow(
+    context: Context,
+    replyContent: String,
+    originPrompt: String,
+    provider: AssistantProviderType,
+    conversationId: String,
+    todoPrefs: SharedPreferences? = null,
+    focusPrefs: SharedPreferences? = null,
+    assistantStore: com.poxiao.app.data.AssistantSessionStore? = null,
+    onOpenMap: () -> Unit = {},
+    onOpenPomodoro: () -> Unit = {},
+    onShowOrderFoodDialog: () -> Unit = {},
+    onPromptChange: (String) -> Unit = {},
+) {
+    // 1. 解析回复中的段落（保留顺序和索引）
+    val segments = AssistantMessageParser.parse(replyContent)
+
+    // 2. 提取动作并记录其在 segments 中的位置索引
+    data class IndexedAction(val action: com.poxiao.app.ui.components.charts.ParsedAction, val segmentIndex: Int)
+
+    val indexedActions = segments.mapIndexedNotNull { index, segment ->
+        (segment as? MessageSegment.Action)?.let { IndexedAction(it.action, index) }
+    }
+    val actions = indexedActions.map { it.action }
+
+    // 3. 对 generate_document 动作进行基于相邻段落的正文回填
+    val patchedActions = indexedActions.map { (action, segIndex) ->
+        if (action.type == "generate_document") {
+            val content = action.payload.optString("content", "")
+            if (content.isBlank()) {
+                // 从相邻文本段中提取正文候选
+                val documentBody = extractDocumentBodyFromAdjacentSegments(segments, segIndex)
+                if (documentBody.isNotBlank()) {
+                    val patchedPayload = org.json.JSONObject(action.payload.toString())
+                    patchedPayload.put("content", documentBody)
+                    action.copy(
+                        payload = patchedPayload,
+                        rawJson = patchedPayload.toString(),
+                    )
+                } else {
+                    action
+                }
+            } else {
+                action
+            }
+        } else {
+            action
+        }
+    }
+
+    // 4. 尝试解释为工作流
+    val workflow = WorkflowInterpreter.interpret(
+        actions = patchedActions,
+        originPrompt = originPrompt,
+        provider = provider,
+        conversationId = conversationId,
+    ) ?: return // 单动作或无动作，不走工作流
+
+    // 5. 启动工作流并自动执行第一步
+    val store = WorkflowExecutionStore.getInstance(context)
+    if (todoPrefs != null && focusPrefs != null && assistantStore != null) {
+        store.startWorkflowAndExecuteFirstStep(
+            execution = workflow,
+            context = context,
+            todoPrefs = todoPrefs,
+            focusPrefs = focusPrefs,
+            assistantStore = assistantStore,
+            onOpenMap = onOpenMap,
+            onOpenPomodoro = onOpenPomodoro,
+            onShowOrderFoodDialog = onShowOrderFoodDialog,
+            onPromptChange = onPromptChange,
+        )
+    } else {
+        // 降级：如果缺少必要参数，只启动工作流不执行第一步
+        store.startWorkflow(workflow)
+    }
+}
+
+/**
+ * 从 generate_document 动作相邻的文本段中提取文档正文。
+ *
+ * 策略（距离 + 质量评分）：
+ * 1. 只从相邻段落取候选（局部绑定，不扫全局）
+ * 2. 对每个候选按距离和内容质量评分
+ * 3. 排除解释性短句（"下面为你生成"等）
+ * 4. 如果最佳候选不够像正文，宁可不回填
+ */
+private fun extractDocumentBodyFromAdjacentSegments(
+    segments: List<MessageSegment>,
+    actionSegmentIndex: Int,
+): String {
+    data class Candidate(val content: String, val distance: Int, val isBefore: Boolean)
+
+    val candidates = mutableListOf<Candidate>()
+
+    // 向前查找
+    for (i in (actionSegmentIndex - 1) downTo maxOf(0, actionSegmentIndex - 3)) {
+        val seg = segments.getOrNull(i) ?: break
+        if (seg is MessageSegment.Action || seg is MessageSegment.Chart) break
+        if (seg is MessageSegment.Text && seg.content.length >= 20) {
+            candidates.add(Candidate(seg.content, actionSegmentIndex - i, isBefore = true))
+        }
+    }
+
+    // 向后查找
+    for (i in (actionSegmentIndex + 1) until minOf(segments.size, actionSegmentIndex + 3)) {
+        val seg = segments.getOrNull(i) ?: break
+        if (seg is MessageSegment.Action || seg is MessageSegment.Chart) break
+        if (seg is MessageSegment.Text && seg.content.length >= 20) {
+            candidates.add(Candidate(seg.content, i - actionSegmentIndex, isBefore = false))
+        }
+    }
+
+    if (candidates.isEmpty()) return ""
+
+    // 解释性短句模式（通常出现在 action 前面，不是正文）
+    val explanationPatterns = listOf(
+        "下面为你", "已为你", "为你生成", "为你整理", "以下是", "请参考",
+        "你可以参考", "已经生成", "已经为你", "为你准备", "已生成",
+        "文档已", "报告已", "提纲已", "以下是文档",
+    )
+
+    // 评分：距离越近越好，但内容质量更重要
+    val scored = candidates.map { c ->
+        val distanceScore = 1.0 / c.distance  // 距离越近分越高
+        val lengthScore = c.content.length.coerceAtMost(500).toDouble() / 500  // 长度适中
+        val isExplanation = explanationPatterns.any { c.content.startsWith(it) || c.content.contains(it) && c.content.length < 60 }
+        val explanationPenalty = if (isExplanation) 0.2 else 1.0
+        // 包含换行、列表符号等结构化特征加分
+        val structureBonus = if (c.content.contains("\n") || c.content.contains("、") || c.content.contains("•") || c.content.contains("1.")) 1.2 else 1.0
+
+        val score = distanceScore * lengthScore * explanationPenalty * structureBonus
+        Pair(c, score)
+    }
+
+    val best = scored.maxByOrNull { it.second } ?: return ""
+    val bestCandidate = best.first
+    val bestScore = best.second
+
+    // 如果最佳候选是解释性短句且分数很低，不回填
+    if (bestScore < 0.3) return ""
+
+    return bestCandidate.content
 }

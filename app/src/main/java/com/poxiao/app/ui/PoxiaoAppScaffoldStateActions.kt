@@ -89,6 +89,10 @@ internal fun PoxiaoAppScaffoldState.openVocab() {
     overlayPage = OverlayPage.Vocab
 }
 
+internal fun PoxiaoAppScaffoldState.openWorkflowCenter() {
+    overlayPage = OverlayPage.WorkflowCenter
+}
+
 internal fun PoxiaoAppScaffoldState.focusAssistantHistory(executedAt: Long) {
     assistantHistoryFocusAt = executedAt
     overlayPage = null

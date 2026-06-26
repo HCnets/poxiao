@@ -70,6 +70,7 @@ public fun editionCapabilitiesFromBuildConfig(): EditionCapabilities {
         add(OverlayPage.ExportCenter)
         add(OverlayPage.Preferences)
         add(OverlayPage.AssistantPermissions)
+        add(OverlayPage.WorkflowCenter)
     }
     val availableHomeModules = buildSet {
         add(HomeModule.Metrics)

@@ -391,7 +391,7 @@ class SparkAssistantGateway(
 
     private fun buildMissingConfigText(config: SparkAssistantConfig): String {
         val missing = config.missingFields().joinToString(", ")
-        return "\u661f\u706b\u52a9\u624b\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u5f53\u524d\u672a\u5b8c\u6210\u914d\u7f6e\u3002\u8bf7\u5728 environment variables \u6216 gradle.properties \u4e2d\u8bbe\u7f6e\uff1a$missing"
+        return "\u661f\u706b\u52a9\u624b\u6682\u65f6\u4e0d\u53ef\u7528\uff0c\u5f53\u524d\u672a\u5b8c\u6210\u914d\u7f6e\u3002\u8bf7\u5728 local.properties\u3001gradle.properties \u6216 environment variables \u4e2d\u8bbe\u7f6e\uff1a$missing"
     }
 
     private sealed interface SparkGatewayResult

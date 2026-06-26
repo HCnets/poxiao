@@ -92,6 +92,7 @@ internal fun HomeAssistantModuleCard(
     prompt: String,
     imageUri: android.net.Uri?,
     assistantBusy: Boolean,
+    activeWorkflow: com.poxiao.app.ui.workflow.WorkflowExecution? = null,
     onToggleCollapsed: () -> Unit,
     onSelectConversation: (String) -> Unit,
     onCreateConversation: () -> Unit,
@@ -108,6 +109,7 @@ internal fun HomeAssistantModuleCard(
     onImageUriChange: (android.net.Uri?) -> Unit,
     onSend: () -> Unit,
     onActionClick: ((ParsedAction) -> Unit)? = null,
+    onOpenWorkflowCenter: (() -> Unit)? = null,
     isToxicInterviewMode: Boolean = false
 ) {
 
@@ -159,6 +161,19 @@ internal fun HomeAssistantModuleCard(
                 item {
                     ActionPill("权限", palette.islandEnd, onClick = onOpenAssistantPermissions)
                 }
+                if (onOpenWorkflowCenter != null) {
+                    item {
+                        ActionPill("工作流", palette.ambientGlow.copy(alpha = 0.7f), onClick = onOpenWorkflowCenter)
+                    }
+                }
+            }
+            // ── 活跃工作流摘要卡片 ──
+            if (activeWorkflow != null && onOpenWorkflowCenter != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                com.poxiao.app.ui.workflow.WorkflowActiveSummaryCard(
+                    workflow = activeWorkflow,
+                    onViewDetails = onOpenWorkflowCenter,
+                )
             }
             Spacer(modifier = Modifier.height(homeSectionSpacing(activeSize) - 2.dp))
             if (assistantTools.isNotEmpty()) {

@@ -132,7 +132,8 @@ class AssistantSessionStore(context: Context) {
                     messages[msgIndex] = oldMsg.copy(
                         content = newContent,
                         reasoningContent = newReasoningContent ?: oldMsg.reasoningContent,
-                        timestamp = System.currentTimeMillis()
+                        timestamp = System.currentTimeMillis(),
+                        // actualProvider 保持原值不丢失
                     )
                     conversations[convIndex] = conv.copy(messages = messages, updatedAt = System.currentTimeMillis())
                     saveConversationsInternal(conversations, conversationId)
@@ -166,6 +167,9 @@ class AssistantSessionStore(context: Context) {
                                             content = item.optString("content"),
                                             reasoningContent = item.optString("reasoningContent").takeIf { it.isNotEmpty() },
                                             timestamp = item.optLong("timestamp"),
+                                            actualProvider = item.optString("actualProvider").takeIf { it.isNotEmpty() }?.let {
+                                                runCatching { AssistantProviderType.valueOf(it) }.getOrNull()
+                                            },
                                         ),
                                     )
                                 }
@@ -315,6 +319,9 @@ class AssistantSessionStore(context: Context) {
                                                         put("reasoningContent", message.reasoningContent)
                                                     }
                                                     put("timestamp", message.timestamp)
+                                                    if (message.actualProvider != null) {
+                                                        put("actualProvider", message.actualProvider.name)
+                                                    }
                                                 },
                                             )
                                         }

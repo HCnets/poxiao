@@ -12,6 +12,8 @@ data class ChatMessage(
     val imageUri: String? = null,
     val imageBase64: String? = null,
     val timestamp: Long,
+    /** 实际生成此消息的 provider（用于多智能体路由场景下追踪真实来源） */
+    val actualProvider: AssistantProviderType? = null,
 )
 
 data class AssistantCapability(

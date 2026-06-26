@@ -248,6 +248,7 @@ internal fun HomeScreen(
     onOpenAssistantPermissions: () -> Unit,
     onOpenCourseNotes: (CourseNoteSeed?) -> Unit,
     onOpenVocab: () -> Unit = {},
+    onOpenWorkflowCenter: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -320,6 +321,7 @@ internal fun HomeScreen(
         onOpenReviewPlanner = onOpenReviewPlanner,
         onOpenAssistantPermissions = onOpenAssistantPermissions,
         onOpenVocab = onOpenVocab,
+        onOpenWorkflowCenter = onOpenWorkflowCenter,
     )
 
     // ── 主内容 ──

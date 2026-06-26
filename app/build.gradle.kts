@@ -33,8 +33,8 @@ android {
         applicationId = "com.poxiao.app"
         minSdk = 31
         targetSdk = 36
-        versionCode = 34
-        versionName = "1.18.3"
+        versionCode = 35
+        versionName = "1.19.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -84,6 +84,21 @@ android {
             "String",
             "DEEPSEEK_MODEL",
             projectSecret("DEEPSEEK_MODEL", "deepseek-v4-pro").asBuildConfigValue(),
+        )
+        buildConfigField(
+            "String",
+            "VOLCENGINE_BASE_URL",
+            projectSecret("VOLCENGINE_BASE_URL", "https://agent.hit.edu.cn/api/proxy/api/v1").asBuildConfigValue(),
+        )
+        buildConfigField(
+            "String",
+            "VOLCENGINE_API_KEY",
+            projectSecret("VOLCENGINE_API_KEY", "").asBuildConfigValue(),
+        )
+        buildConfigField(
+            "String",
+            "VOLCENGINE_BOT_ID",
+            projectSecret("VOLCENGINE_BOT_ID", "").asBuildConfigValue(),
         )
     }
 

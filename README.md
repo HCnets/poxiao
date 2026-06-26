@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.18.3_Core_Slimming_&_Contract_Hardening-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.18.3" />
+  <img src="https://img.shields.io/badge/Version-1.19.0_Current-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.19.0 Current" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -22,7 +22,9 @@
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
 
-**v1.18.3 (Core Slimming & Contract Hardening — 行为保持型瘦身重构，收口中)** 当前在 `develop` 分支收口。本轮聚焦核心边界收敛与职责拆分：将 `HomeScreen` 从超级装配文件拆分为薄壳协调器，下沉状态装配、动作分发、事件监听、模块渲染至独立层；将 `sceneEngine` 初始化与启动外提；收敛 `AppEventBus` 使用边界，收拢事件发布与刷新判断；聚合 Home Store 实例入口，下沉典型写路径；拆分 `MultiAgentRouter` 职责，将 provider 选择、prompt 注入、fallback 策略边界收敛至独立 policy 类。此外，本轮还完成了三项高频交互优化：助手持久化降频（草稿保存与结构保存拆分、消息重复解析减负、统一写锁收口竞争风险）；首页刷新粒度治理（从单总开关收敛为 Todo/Focus 语义域分流，排除 `DocumentGenerated`/`MemorySaved`/`SceneTriggered` 的无意义 dashboard 刷新）；Rescue/Vocab 高频交互修补（Rescue 最近查询即时回流、Vocab stats 实时更新、dailyWords 会话稳定快照）。该版本为行为保持型重构，不新增功能，不改变用户可见行为。
+**v1.19.0 (Current / Unified Workflow Center — 自治工作流中心 1.0，已通过用户验收并封板)** 已在 `develop` 分支完成收口。本轮将分散的 Assistant Action 升级为统一的自治工作流能力，以现有动作体系为母体，不破坏 HiAgent 既有 `action:* + JSON` 协议，不新建平行系统。首轮落地统一动作语义层（`CanonicalAction`、`WorkflowStep`、`WorkflowExecution`、`WorkflowStatus`、`WorkflowIntent`、`WorkflowTemplate`）、工作流解释层（基于现有动作链识别多步工作流，首期支持学习准备型、考试冲刺型、文档生产型三类模板）、工作流中心 UI 基线（活跃工作流与历史记录展示、Continue / Skip / Retry 人工接管入口）以及 `CanonicalAction` → 现有执行器的桥接闭环（`WorkflowActionBridge` 复用 `executeAssistantAction`，不另造第二套执行体系）。随后完成了工作流可发现性与首步体验优化：助手卡新增活跃工作流摘要卡片，工作流创建后自动执行第一步（后续步骤保留人工 Continue），`order_food` 在工作流中心补齐可见反馈。最终收口补齐了多智能体真实 provider 追踪、`reasoningContent` 与正文隔离、HiAgent/DeepSeek/Spark 降级链路透明化、工作流文档正文局部回填与 `actualProvider` 全生命周期透传。用户实测确认：思考过程可折叠查看，火山链路在服务异常时可自动降级到 DeepSeek，工作流文档生成首轮正常，多模态在 DeepSeek 不支持时按预期降级。已知非阻断限制是导出到 Word 时 LaTeX 数学公式暂不能原生保真显示。
+
+**v1.18.3 (Bedrock / Core Slimming & Contract Hardening — 行为保持型瘦身重构，收口中)** 当前在 `develop` 分支收口。本轮聚焦核心边界收敛与职责拆分：将 `HomeScreen` 从超级装配文件拆分为薄壳协调器，下沉状态装配、动作分发、事件监听、模块渲染至独立层；将 `sceneEngine` 初始化与启动外提；收敛 `AppEventBus` 使用边界，收拢事件发布与刷新判断；聚合 Home Store 实例入口，下沉典型写路径；拆分 `MultiAgentRouter` 职责，将 provider 选择、prompt 注入、fallback 策略边界收敛至独立 policy 类。此外，本轮还完成了三项高频交互优化：助手持久化降频（草稿保存与结构保存拆分、消息重复解析减负、统一写锁收口竞争风险）；首页刷新粒度治理（从单总开关收敛为 Todo/Focus 语义域分流，排除 `DocumentGenerated`/`MemorySaved`/`SceneTriggered` 的无意义 dashboard 刷新）；Rescue/Vocab 高频交互修补（Rescue 最近查询即时回流、Vocab stats 实时更新、dailyWords 会话稳定快照）。该版本为行为保持型重构，不新增功能，不改变用户可见行为。
 
 **v1.18.2 (Agent Fallback & Context Linkage — 开发候选版)** 已在 `develop` 收口。本轮聚焦多智能体稳定性与首页联动基线：补入 `PreferencesManager` 统一管理 SharedPreferences 入口；在 `MainActivity` 启动时预热偏好存储；为 `MultiAgentRouter` 增加火山 Agent 失败时的自动降级逻辑，优先切到 DeepSeek，再兜底 Spark，并按需注入 `CampusKnowledgeFallback` 的校园知识摘要；新增 `AppEventBus`、`SceneScriptEngine` 与 `HomeContextEngine`，让 AI Action 可以驱动首页数据刷新、晨间场景触发与情境化问候。
 
@@ -99,6 +101,35 @@
 
 ---
 
+## 🏷️ 次版本代号体系
+
+项目对每条 `1.Y.x` 次版本线绑定一个固定英文代号，要求简短、可读，并尽量采用自然界、科学界或工程界意象命名。`Z` 位修订版本默认继承所属 `Y` 位代号，因此文档、README、Tag 注释和版本说明必须保持同一口径，只允许追加，不允许删改历史说明。
+
+| 次版本线 | 英文代号 | 语义锚点 |
+| :--- | :--- | :--- |
+| `v1.0.x` | `Dawn` | 首次成形与工程破晓 |
+| `v1.1.x` | `Bridge` | 全域联动与多产品线桥接 |
+| `v1.2.x` | `Prism` | 多智能体与 Liquid Glass 折射升级 |
+| `v1.3.x` | `Vector` | 数学输入、求解与方向控制 |
+| `v1.4.x` | `Lattice` | 数据网格化与结构化输入 |
+| `v1.5.x` | `Pulse` | 灵动屏、光效与触觉脉冲 |
+| `v1.6.x` | `Catalyst` | CAS 与单位系统催化成形 |
+| `v1.7.x` | `Orbit` | 路由与交互细部收束 |
+| `v1.8.x` | `Quartz` | 渲染硬化、手势修补与稳定化 |
+| `v1.9.x` | `Obsidian` | UI 去噪、黑曜石质感与系统化 |
+| `v1.10.x` | `Beacon` | 多智能体路由与网络灯塔 |
+| `v1.11.x` | `Matrix` | 智能体能力网扩展与本地引擎矩阵 |
+| `v1.12.x` | `Ascent` | 修仙成长与激励爬升 |
+| `v1.13.x` | `Echo` | 校园生活服务与信息回响 |
+| `v1.14.x` | `Halo` | 隐藏成就与庆祝光环 |
+| `v1.15.x` | `Foundry` | 原生文档生成与生产力锻造 |
+| `v1.16.x` | `Lifeline` | 挂科急救与生存导向支持 |
+| `v1.17.x` | `Atlas` | 学术文献理解与知识承载 |
+| `v1.18.x` | `Bedrock` | 内核瘦身、契约硬化与边界收敛 |
+| `v1.19.x` | `Current` | 工作流中心、状态推进与执行流 |
+
+---
+
 ## 🚀 架构演进与时间线
 
 <details>
@@ -141,7 +172,8 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前开发候选 | **v1.18.3** | **Core Slimming & Contract Hardening** | 行为保持型瘦身重构：HomeScreen 薄壳化、sceneEngine 外提、AppEventBus 边界收敛、Home Store 实例入口聚合、典型写路径下沉、MultiAgentRouter 职责拆分（provider 选择 / prompt 注入 / fallback 策略边界收敛）。助手持久化降频（草稿/结构保存拆分、消息解析减负、统一写锁）。首页刷新粒度治理（Todo/Focus 语义域分流、FocusRecordSaved 写入点对齐、排除无意义 dashboard 刷新）。Rescue 最近查询即时回流、Vocab stats 实时更新与 dailyWords 会话稳定。 |
+| 当前封板版本 | **v1.19.0** | **自治工作流中心 1.0 (Unified Workflow Center)** | 以 Assistant Action 体系为母体统一升级：新增 `CanonicalAction` / `WorkflowStep` / `WorkflowExecution` / `WorkflowStatus` / `WorkflowIntent` / `WorkflowTemplate` 统一动作语义层；新增工作流解释层，基于现有动作链识别多步工作流（首期 3 类模板：学习准备 / 考试冲刺 / 文档生产）；新增工作流中心页（活跃工作流与历史记录、Continue / Skip / Retry 人工接管）；新增 `WorkflowActionBridge` 桥接层复用现有 `executeAssistantAction`；助手卡新增活跃工作流摘要卡片提升可发现性；工作流创建后自动执行第一步，后续步骤保留人工控制；`order_food` 在工作流中心补齐可见反馈。最终补齐真实 provider 追踪、`reasoningContent` 折叠展示、透明 fallback 错误链与文档正文局部回填，并通过用户实机验收。 |
+| 历史版本 | **v1.18.3** | **Core Slimming & Contract Hardening** | 行为保持型瘦身重构：HomeScreen 薄壳化、sceneEngine 外提、AppEventBus 边界收敛、Home Store 实例入口聚合、典型写路径下沉、MultiAgentRouter 职责拆分（provider 选择 / prompt 注入 / fallback 策略边界收敛）。助手持久化降频（草稿/结构保存拆分、消息解析减负、统一写锁）。首页刷新粒度治理（Todo/Focus 语义域分流、FocusRecordSaved 写入点对齐、排除无意义 dashboard 刷新）。Rescue 最近查询即时回流、Vocab stats 实时更新与 dailyWords 会话稳定。 |
 | 历史版本 | **v1.18.2** | **Agent Fallback & Context Linkage** | 新增 `PreferencesManager`、`AppEventBus`、`SceneScriptEngine`、`HomeContextEngine`；`MainActivity` 启动时预热偏好存储；`MultiAgentRouter` 支持火山失败后自动降级到 DeepSeek / Spark，并注入校园知识兜底；首页欢迎区接入情境问候与 AI Action 刷新链路。 |
 | 当前稳定版 | **v1.18.1** | **全局 UI/UX 修复与键盘适配 (UI Polish & IME Fix)** | 新增 `PoxiaoPalette.warning` 语义色，替换 6 处硬编码颜色为 palette 适配；修复 4 处暗色主题下 `Color.White` 不可见问题；修复 4 处触摸目标低于 48dp 的无障碍问题；补充 10 处交互图标 `contentDescription`；`requiredHeight` 改 `heightIn` 防裁切；emoji 替换为 Material 图标；修复首页智能体输入框被输入法遮挡（`WindowInsets.ime` 感知）；清理 4 个未使用 import。 |
 | 历史版本 | **v1.18.0** | **四六级/考研单词挑战 (Vocab Challenge)** | 实现白皮书新构想 B：新增"每日单词"功能模块，内置 200 高频词，支持 SM-2 间隔重复算法、闪卡背词、英译中测试、自定义词管理、Gamification 集成。 |
@@ -182,7 +214,7 @@
 | 分支 / 标签 | 状态 | 适用场景 |
 | :--- | :--- | :--- |
 | `main` | **[Stable v1.18.1]** | **当前生产线**：包含四六级/考研单词挑战、全局 UI/UX 修复与键盘适配、学术文献翻译、挂科急救、PPT/Word 生成、隐藏成就、学术反黑话、食堂盲盒、修仙激励引擎、多智能体路由等全部最新能力的稳定版。 |
-| `develop` | **[Candidate v1.18.3]** | **当前开发线**：正在收口 `v1.18.3` 的行为保持型瘦身重构（HomeScreen 薄壳化、Assistant 路由边界收敛），不直接替代 `main` 的稳定版口径。 |
+| `develop` | **[Sealed v1.19.0]** | **当前封板线**：`v1.19.0 Current` 已完成自治工作流中心 1.0 收口并通过用户验收，保留工作流中心、真实 provider 追踪与透明降级链路等最新能力，待继续按发布流程同步稳定口径。 |
 | `archive-monolithic` | **[Legacy]** | **历史归档**：未拆分单文件版镜像。 |
 | `v1.1.0-linkage-stable` | **[Milestone]** | **里程碑锚点**：联动增强阶段的精确记录。 |
 

@@ -29,4 +29,5 @@ public enum class OverlayPage(val label: String) {
     Preferences("界面偏好"),
     AssistantPermissions("智能体权限"),
     Vocab("每日单词"),
+    WorkflowCenter("工作流中心"),
 }

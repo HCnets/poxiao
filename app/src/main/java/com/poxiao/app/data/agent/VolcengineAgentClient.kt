@@ -46,10 +46,10 @@ class VolcengineAgentClient(
     ): Result<String> {
         // 校验配置
         if (apiKey.isBlank()) {
-            return Result.failure(IllegalStateException("火山引擎 API Key 未配置，请在 gradle.properties 中设置 VOLCENGINE_API_KEY"))
+            return Result.failure(IllegalStateException("火山引擎 API Key 未配置，请在 local.properties 或 gradle.properties 中设置 VOLCENGINE_API_KEY"))
         }
         if (botId.isBlank()) {
-            return Result.failure(IllegalStateException("火山引擎 Bot ID 未配置，请在 gradle.properties 中设置 VOLCENGINE_BOT_ID"))
+            return Result.failure(IllegalStateException("火山引擎 Bot ID 未配置，请在 local.properties 或 gradle.properties 中设置 VOLCENGINE_BOT_ID"))
         }
 
         return withContext(Dispatchers.IO) {
@@ -229,17 +229,17 @@ class VolcengineAgentClient(
 
         private fun resolveApiKey(): String {
             return try {
-                BuildConfig::class.java.getField("VOLCENGINE_API_KEY").get(null) as? String ?: "d838mq5g77ds2k2cid10"
+                BuildConfig::class.java.getField("VOLCENGINE_API_KEY").get(null) as? String ?: ""
             } catch (e: Exception) {
-                "d838mq5g77ds2k2cid10"
+                ""
             }
         }
 
         private fun resolveBotId(): String {
             return try {
-                BuildConfig::class.java.getField("VOLCENGINE_BOT_ID").get(null) as? String ?: "d8370atg77ds2k2chibg"
+                BuildConfig::class.java.getField("VOLCENGINE_BOT_ID").get(null) as? String ?: ""
             } catch (e: Exception) {
-                "d8370atg77ds2k2chibg"
+                ""
             }
         }
     }

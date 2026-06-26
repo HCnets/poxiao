@@ -287,6 +287,12 @@ private fun PoxiaoOverlayHost(
                 vocabStore = VocabStore.getInstance(context.getSharedPreferences("vocab_store", Context.MODE_PRIVATE)),
                 onBack = scaffoldState::closeOverlay,
             )
+            OverlayPage.WorkflowCenter -> com.poxiao.app.ui.workflow.WorkflowCenterScreen(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+                onOpenMap = scaffoldState::openCampusMap,
+                onOpenPomodoro = scaffoldState::openPomodoro,
+            )
             null -> Unit
         }
         }
@@ -358,6 +364,7 @@ internal fun PoxiaoSectionHost(
                                 onOpenAssistantPermissions = scaffoldState::openAssistantPermissions,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
                                 onOpenVocab = scaffoldState::openVocab,
+                                onOpenWorkflowCenter = scaffoldState::openWorkflowCenter,
                             )
                             PrimarySection.Schedule -> ScheduleScreen(
                                 repository,

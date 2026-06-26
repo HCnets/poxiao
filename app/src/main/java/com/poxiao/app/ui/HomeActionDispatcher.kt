@@ -122,6 +122,14 @@ internal fun rememberHomeActionDispatcher(
             assistantTools = state.assistantTools,
             capabilities = capabilities,
             isToxicInterviewMode = poxiaoAppUiState.isToxicInterviewMode,
+            // 工作流首步自动执行参数
+            todoPrefs = prefs.todoPrefs,
+            focusPrefs = prefs.focusPrefs,
+            assistantStore = assistantStore,
+            onOpenMap = onOpenMap,
+            onOpenPomodoro = onOpenPomodoro,
+            onShowOrderFoodDialog = { dialogState.showOrderFoodDialog.value = true },
+            onPromptChange = { assistantUiState.prompt.value = it },
         )
     }
 

@@ -2,6 +2,8 @@ package com.poxiao.app.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.poxiao.app.ui.workflow.WorkflowExecutionStore
 
 /**
  * 首页模块渲染提供层：将 renderHomeModule lambda 从 HomeScreen 外提。
@@ -26,7 +28,10 @@ internal fun rememberHomeModuleRenderer(
     onOpenReviewPlanner: () -> Unit,
     onOpenAssistantPermissions: () -> Unit,
     onOpenVocab: () -> Unit,
+    onOpenWorkflowCenter: () -> Unit = {},
 ): @Composable (HomeModule, androidx.compose.ui.Modifier, Boolean) -> Unit {
+    val context = LocalContext.current
+    val workflowStore = remember { WorkflowExecutionStore.getInstance(context) }
     val assistantUiState = state.assistantUiState
     val conversations = assistantUiState.conversations
     val activeConversationId = assistantUiState.activeConversationId.value
@@ -120,7 +125,9 @@ internal fun rememberHomeModuleRenderer(
                 },
                 vocabStore = state.vocabStore,
                 onOpenVocab = onOpenVocab,
-                onVocabWordReviewed = { recordVocabReviewXp(state.gamificationStore) }
+                onVocabWordReviewed = { recordVocabReviewXp(state.gamificationStore) },
+                onOpenWorkflowCenter = onOpenWorkflowCenter,
+                activeWorkflow = workflowStore.activeWorkflows.firstOrNull()
             )
         }
     }

@@ -71,7 +71,7 @@ internal fun executeAssistantAction(
         "generate_document" -> {
             val docTitle = action.payload.optString("title", "未命名文档")
             val docType = action.payload.optString("type", "Word/PPT")
-            val docContent = action.payload.optString("content", "暂无内容，请在提示词中附带详细内容")
+            val docContent = action.payload.optString("content", "").ifBlank { "暂无内容，请在提示词中附带详细内容" }
             val activity = context as? android.app.Activity
             activity?.runOnUiThread {
                 android.widget.Toast.makeText(context, "正在生成 $docType: $docTitle", android.widget.Toast.LENGTH_SHORT).show()
@@ -128,6 +128,11 @@ internal fun executeAssistantAction(
         }
         "order_food" -> {
             onShowOrderFoodDialog()
+            // 工作流中心场景下 dialog 可能无法弹出，提供 toast 兜底反馈
+            val activity = context as? android.app.Activity
+            activity?.runOnUiThread {
+                android.widget.Toast.makeText(context, "已触发点餐动作", android.widget.Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

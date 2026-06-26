@@ -311,6 +311,14 @@ internal fun SideNavigationDrawer(
                 }
                 item {
                     SideNavEntry(
+                        title = "工作流中心",
+                        accent = PoxiaoThemeState.palette.primary,
+                        active = currentOverlay == OverlayPage.WorkflowCenter,
+                        onClick = { onOpenOverlay(OverlayPage.WorkflowCenter) },
+                    )
+                }
+                item {
+                    SideNavEntry(
                         title = "导出中心",
                         accent = PoxiaoThemeState.palette.backgroundTop,
                         active = currentOverlay == OverlayPage.ExportCenter,

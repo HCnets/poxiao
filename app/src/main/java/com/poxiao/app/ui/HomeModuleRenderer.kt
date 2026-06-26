@@ -77,6 +77,8 @@ internal fun HomeModuleRenderer(
     vocabStore: VocabStore? = null,
     onOpenVocab: () -> Unit = {},
     onVocabWordReviewed: () -> Unit = {},
+    onOpenWorkflowCenter: (() -> Unit)? = null,
+    activeWorkflow: com.poxiao.app.ui.workflow.WorkflowExecution? = null,
 ) {
     val moduleSize = moduleSizes[module] ?: defaultHomeModuleSize(module)
     val collapsed = module in collapsedModules && isHomeModuleCollapsible(module)
@@ -193,6 +195,7 @@ internal fun HomeModuleRenderer(
             prompt = prompt,
             assistantBusy = assistantBusy,
             imageUri = imageUri,
+            activeWorkflow = activeWorkflow,
             onToggleCollapsed = { onToggleModuleCollapsed(module) },
             onSelectConversation = onSelectConversation,
             onCreateConversation = onCreateConversation,
@@ -209,6 +212,7 @@ internal fun HomeModuleRenderer(
             onImageUriChange = onImageUriChange,
             onSend = onSend,
             onActionClick = onActionClick,
+            onOpenWorkflowCenter = onOpenWorkflowCenter,
             isToxicInterviewMode = isToxicInterviewMode
         )
     }

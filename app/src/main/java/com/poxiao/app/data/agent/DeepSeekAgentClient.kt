@@ -54,7 +54,7 @@ class DeepSeekAgentClient(
     ): Result<String> {
         // 校验配置
         if (apiKey.isBlank()) {
-            return Result.failure(IllegalStateException("DeepSeek API Key 未配置，请在 gradle.properties 中设置 DEEPSEEK_API_KEY"))
+            return Result.failure(IllegalStateException("DeepSeek API Key 未配置，请在 local.properties 或 gradle.properties 中设置 DEEPSEEK_API_KEY"))
         }
         if (baseUrl.isBlank()) {
             return Result.failure(IllegalStateException("DeepSeek Base URL 未配置"))
