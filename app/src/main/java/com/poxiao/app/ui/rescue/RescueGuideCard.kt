@@ -39,6 +39,7 @@ import com.poxiao.app.ui.HomeModuleSize
 import com.poxiao.app.ui.LiquidGlassCard
 import com.poxiao.app.ui.homeSectionTitleStyle
 import com.poxiao.app.ui.interactions.rememberHapticManager
+import com.poxiao.app.ui.recordRescueCourseQuery
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -96,7 +97,7 @@ internal fun HomeRescueGuideCard(
                 keyboardActions = KeyboardActions(onSearch = {
                     if (searchResults.size == 1) {
                         selectedCourse = searchResults.first()
-                        store.recordQuery(searchResults.first().id)
+                        recordRescueCourseQuery(store, searchResults.first().id)
                         haptic.playLightClick()
                     }
                 }),
@@ -115,7 +116,7 @@ internal fun HomeRescueGuideCard(
                             onClick = {
                                 selectedCourse = course
                                 searchQuery = course.name
-                                store.recordQuery(course.id)
+                                recordRescueCourseQuery(store, course.id)
                                 haptic.playLightClick()
                             },
                             shape = RoundedCornerShape(10.dp),

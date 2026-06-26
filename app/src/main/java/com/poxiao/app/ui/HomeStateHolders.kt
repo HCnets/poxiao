@@ -138,3 +138,15 @@ internal fun rememberHomeWorkbenchUiState(
         )
     }
 }
+
+@Composable
+internal fun rememberHomeDialogState(): HomeDialogState {
+    val showOrderFoodDialog = remember { mutableStateOf(false) }
+    val achievementToShow = remember { mutableStateOf<com.poxiao.app.ui.gamification.Achievement?>(null) }
+    return remember(showOrderFoodDialog, achievementToShow) {
+        HomeDialogState(
+            showOrderFoodDialog = showOrderFoodDialog,
+            achievementToShow = achievementToShow,
+        )
+    }
+}

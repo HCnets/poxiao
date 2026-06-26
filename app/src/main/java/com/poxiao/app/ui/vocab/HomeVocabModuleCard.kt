@@ -51,6 +51,7 @@ import com.poxiao.app.ui.HomeModuleSize
 import com.poxiao.app.ui.LiquidGlassCard
 import com.poxiao.app.ui.homeSectionTitleStyle
 import com.poxiao.app.ui.interactions.rememberHapticManager
+import com.poxiao.app.ui.markWordReviewed
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
@@ -179,7 +180,7 @@ internal fun HomeVocabModuleCard(
                     Surface(
                         onClick = {
                             haptic.playHeavyClick()
-                            vocabStore.markReview(currentWord.id, 1) // 不认识
+                            markWordReviewed(vocabStore, currentWord.id, 1) // 不认识
                             onWordReviewed()
                             isFlipped = false
                             completedCount++
@@ -202,7 +203,7 @@ internal fun HomeVocabModuleCard(
                     Surface(
                         onClick = {
                             haptic.playHeavyClick()
-                            vocabStore.markReview(currentWord.id, 4) // 认识
+                            markWordReviewed(vocabStore, currentWord.id, 4) // 认识
                             onWordReviewed()
                             isFlipped = false
                             completedCount++

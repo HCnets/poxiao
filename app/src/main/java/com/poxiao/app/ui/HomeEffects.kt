@@ -13,6 +13,70 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 import java.util.UUID
 
+/**
+ * 首页助手/学术相关 Effect 收拢层。
+ *
+ * 设计意图：
+ * - 将 HomeScreen 中分散的 5 个 Effect 调用收拢为单一入口
+ * - 每个 Effect 的 key、触发条件、副作用执行顺序完全不变
+ * - HomeScreen 只需调用一次，不再逐个声明
+ */
+@Composable
+internal fun HomeAssistantEffectsGroup(
+    state: HomeScreenState,
+    capabilities: EditionCapabilities,
+    initialAssistantHistoryFocusAt: Long?,
+    onAssistantHistoryFocusConsumed: () -> Unit,
+) {
+    val assistantUiState = state.assistantUiState
+    val conversations = assistantUiState.conversations
+    val activeConversationId = assistantUiState.activeConversationId.value
+    val activeConversation = conversations.firstOrNull { it.id == activeConversationId } ?: conversations.first()
+
+    HomeAssistantGreetingEffect(
+        conversations = conversations,
+        activeConversationId = activeConversationId,
+        assistantSummaries = state.assistantSummaries,
+        onConversationUpdate = { updatedConversation ->
+            val index = conversations.indexOfFirst { it.id == updatedConversation.id }
+            if (index != -1) {
+                conversations[index] = updatedConversation
+                state.stores.assistantStore.saveConversations(conversations, activeConversationId)
+            }
+        }
+    )
+
+    HomeAssistantHistoryFocusEffect(
+        initialAssistantHistoryFocusAt = initialAssistantHistoryFocusAt,
+        onExpandedReviewExecutionAtChange = { assistantUiState.expandedReviewExecutionAt.value = it },
+        onAssistantHistoryFocusConsumed = onAssistantHistoryFocusConsumed,
+    )
+
+    if (capabilities.canShowAcademic) {
+        HomeGradeSearchEffect(
+            searchQuery = state.searchUiState.searchQuery.value,
+            authPrefs = state.prefs.authPrefs,
+            campusPrefs = state.prefs.campusPrefs,
+            onLoadingChange = { state.searchUiState.gradeSearchLoading.value = it },
+            onStatusChange = { state.searchUiState.gradeSearchStatus.value = it },
+            onCardsChange = { state.searchUiState.gradeSearchCards.value = it },
+        )
+    }
+
+    HomeAssistantDraftEffect(
+        activeConversationId = activeConversationId,
+        activeConversation = activeConversation,
+        onPromptChange = { assistantUiState.prompt.value = it },
+    )
+
+    HomeAssistantPersistenceEffect(
+        activeConversationId = activeConversationId,
+        prompt = assistantUiState.prompt.value,
+        conversations = conversations,
+        assistantStore = state.stores.assistantStore,
+    )
+}
+
 @Composable
 internal fun HomeAssistantGreetingEffect(
     conversations: List<AssistantConversation>,

@@ -36,3 +36,26 @@ internal data class HomeModuleActionPack(
     val onImageUriChange: (android.net.Uri?) -> Unit,
     val onSend: () -> Unit,
 )
+
+/**
+ * 首页动作分发器：聚合所有动作 lambda 和动作包。
+ *
+ * 设计意图：
+ * - 将 HomeScreen 中分散的动作定义集中管理
+ * - HomeScreen 只需引用 actionDispatcher.xxx，不再内联业务逻辑
+ * - 不改变任何动作语义和触发条件
+ */
+internal data class HomeActionDispatcher(
+    val toggleCollapsedModule: (HomeModule) -> Unit,
+    val bindReviewFocusAndOpenPomodoro: (ReviewItem) -> Unit,
+    val bindGoalTodoFocusAndOpenPomodoro: (TodoTask) -> Unit,
+    val createAssistantConversationAndActivate: () -> Unit,
+    val toggleExecutionExpandedAt: (Long) -> Unit,
+    val openReviewPlannerSeededFromExecution: (ReviewBridgeExecutionSummary) -> Unit,
+    val undoExecutionAction: (ReviewBridgeExecutionSummary) -> Unit,
+    val replayExecutionAction: (ReviewBridgeExecutionSummary) -> Unit,
+    val sendAssistantPrompt: () -> Unit,
+    val handleAssistantAction: (com.poxiao.app.ui.components.charts.ParsedAction) -> Unit,
+    val moduleActions: HomeModuleActionPack,
+    val contentActions: HomeContentActionPack,
+)

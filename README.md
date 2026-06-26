@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.18.2_Agent_Fallback_&_Context_Linkage-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.18.2" />
+  <img src="https://img.shields.io/badge/Version-1.18.3_Core_Slimming_&_Contract_Hardening-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.18.3" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -22,7 +22,9 @@
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
 
-**v1.18.2 (Agent Fallback & Context Linkage — 开发候选版，收口中)** 当前在 `develop` 分支收口。本轮聚焦多智能体稳定性与首页联动基线：补入 `PreferencesManager` 统一管理 SharedPreferences 入口；在 `MainActivity` 启动时预热偏好存储；为 `MultiAgentRouter` 增加火山 Agent 失败时的自动降级逻辑，优先切到 DeepSeek，再兜底 Spark，并按需注入 `CampusKnowledgeFallback` 的校园知识摘要；新增 `AppEventBus`、`SceneScriptEngine` 与 `HomeContextEngine`，让 AI Action 可以驱动首页数据刷新、晨间场景触发与情境化问候。该版本当前口径为开发候选版，待用户编译验证通过后再进入正式发布流程。
+**v1.18.3 (Core Slimming & Contract Hardening — 行为保持型瘦身重构，收口中)** 当前在 `develop` 分支收口。本轮聚焦核心边界收敛与职责拆分：将 `HomeScreen` 从超级装配文件拆分为薄壳协调器，下沉状态装配、动作分发、事件监听、模块渲染至独立层；将 `sceneEngine` 初始化与启动外提；收敛 `AppEventBus` 使用边界，收拢事件发布与刷新判断；聚合 Home Store 实例入口，下沉典型写路径；拆分 `MultiAgentRouter` 职责，将 provider 选择、prompt 注入、fallback 策略边界收敛至独立 policy 类。该版本为行为保持型重构，不新增功能，不改变用户可见行为。
+
+**v1.18.2 (Agent Fallback & Context Linkage — 开发候选版)** 已在 `develop` 收口。本轮聚焦多智能体稳定性与首页联动基线：补入 `PreferencesManager` 统一管理 SharedPreferences 入口；在 `MainActivity` 启动时预热偏好存储；为 `MultiAgentRouter` 增加火山 Agent 失败时的自动降级逻辑，优先切到 DeepSeek，再兜底 Spark，并按需注入 `CampusKnowledgeFallback` 的校园知识摘要；新增 `AppEventBus`、`SceneScriptEngine` 与 `HomeContextEngine`，让 AI Action 可以驱动首页数据刷新、晨间场景触发与情境化问候。
 
 **v1.18.1 (UI Polish & IME Fix — 全局 UI/UX 修复与键盘适配)** 现已发布。本次更新对全应用进行了系统性 UI/UX 审查与修复。在 `PoxiaoPalette` 中新增 `warning` 语义色（浅色主题棕色 `#9A5B34`、深色主题亮橙 `#FFB74D`），替换课表冲突、登录过期、难度星级等 6 处硬编码颜色为 palette 适配色。修复首页快捷入口、课表日期单元格等 4 处 `Color.White.copy(alpha=...)` 在暗色主题下不可见的问题。修复课表魔法棒按钮 24dp、词库操作按钮 32dp、更多导航行 40dp 等触摸目标低于 Android 推荐 48dp 最小值的问题。为 VocabScreen（6 处）和 HomeVocabModuleCard（4 处）的交互图标补充 `contentDescription` 无障碍描述。将课表单元格 `requiredHeight(108.dp)` 改为 `heightIn(min=108.dp)` 防止大字体模式裁切。将课表魔法棒 emoji 替换为 `AutoAwesome` Material 图标。修复首页智能体输入框被输入法遮挡的问题：为 `ScreenColumn` 的 LazyColumn 底部 padding 添加 `WindowInsets.ime` 感知。清理 VocabScreen（3 个）和 MoreScreenBuilders（1 个）未使用的 import。
 
@@ -139,7 +141,8 @@
 | 39 | **v1.10.2** | **全面屏性能黑洞阻断 (Swipe Stutter Fix)** | 针对 Android 12+ 全面屏手势引发的系统级过渡掉帧，在 UI 底层注入 Window Focus 监听，实现退后台瞬间的 GPU 滤镜物理降级。 |
 | 37 | **v1.9.8** | **空间与情感物理引擎 (Spatial Physics Engine)** | 彻底抛弃旧版死板交互，全面铺装高阶 `bouncyClick` 弹簧物理反馈与 `SharedTransitionLayout`；引入带有自适应主题流转颜色的液态空状态组件 `LiquidEmptyState`，进一步强化交互沉浸感。 |
 | 40 | **v1.11.0** | **底层性能优化与全局网络引擎 (Global Network Engine)** | 彻底重构大模型网络层，引入 `GlobalOkHttpClient` 实现单例连接池共享。在不修改任何现有 UI 布局的前提下，大幅缩减了火山、DeepSeek 等大模型流式响应的握手延迟，消除多智能体并发带来的 OOM 隐患，为未来 25 大扩展功能提供坚如磐石的底层性能支撑。 |
-| 当前开发候选 | **v1.18.2** | **Agent Fallback & Context Linkage** | 新增 `PreferencesManager`、`AppEventBus`、`SceneScriptEngine`、`HomeContextEngine`；`MainActivity` 启动时预热偏好存储；`MultiAgentRouter` 支持火山失败后自动降级到 DeepSeek / Spark，并注入校园知识兜底；首页欢迎区接入情境问候与 AI Action 刷新链路。 |
+| 当前开发候选 | **v1.18.3** | **Core Slimming & Contract Hardening** | 行为保持型瘦身重构：HomeScreen 薄壳化、sceneEngine 外提、AppEventBus 边界收敛、Home Store 实例入口聚合、典型写路径下沉、MultiAgentRouter 职责拆分（provider 选择 / prompt 注入 / fallback 策略边界收敛）。 |
+| 历史版本 | **v1.18.2** | **Agent Fallback & Context Linkage** | 新增 `PreferencesManager`、`AppEventBus`、`SceneScriptEngine`、`HomeContextEngine`；`MainActivity` 启动时预热偏好存储；`MultiAgentRouter` 支持火山失败后自动降级到 DeepSeek / Spark，并注入校园知识兜底；首页欢迎区接入情境问候与 AI Action 刷新链路。 |
 | 当前稳定版 | **v1.18.1** | **全局 UI/UX 修复与键盘适配 (UI Polish & IME Fix)** | 新增 `PoxiaoPalette.warning` 语义色，替换 6 处硬编码颜色为 palette 适配；修复 4 处暗色主题下 `Color.White` 不可见问题；修复 4 处触摸目标低于 48dp 的无障碍问题；补充 10 处交互图标 `contentDescription`；`requiredHeight` 改 `heightIn` 防裁切；emoji 替换为 Material 图标；修复首页智能体输入框被输入法遮挡（`WindowInsets.ime` 感知）；清理 4 个未使用 import。 |
 | 历史版本 | **v1.18.0** | **四六级/考研单词挑战 (Vocab Challenge)** | 实现白皮书新构想 B：新增"每日单词"功能模块，内置 200 高频词，支持 SM-2 间隔重复算法、闪卡背词、英译中测试、自定义词管理、Gamification 集成。 |
 | 历史版本 | **v1.17.0** | **学术文献翻译摘要 (Research Assistant)** | 实现白皮书 Task [17]：新增 RESEARCH_ASSISTANT_SYSTEM_PROMPT，用户粘贴英文论文摘要时 AI 自动输出结构化中文文献分析（研究目的/方法/发现/局限/课程关联）。纯 Prompt 工程。 |
@@ -179,7 +182,7 @@
 | 分支 / 标签 | 状态 | 适用场景 |
 | :--- | :--- | :--- |
 | `main` | **[Stable v1.18.1]** | **当前生产线**：包含四六级/考研单词挑战、全局 UI/UX 修复与键盘适配、学术文献翻译、挂科急救、PPT/Word 生成、隐藏成就、学术反黑话、食堂盲盒、修仙激励引擎、多智能体路由等全部最新能力的稳定版。 |
-| `develop` | **[Candidate v1.18.2]** | **当前开发线**：正在收口 `v1.18.2` 的多智能体降级兜底、首页事件联动与情境感知问候，不直接替代 `main` 的稳定版口径。 |
+| `develop` | **[Candidate v1.18.3]** | **当前开发线**：正在收口 `v1.18.3` 的行为保持型瘦身重构（HomeScreen 薄壳化、Assistant 路由边界收敛），不直接替代 `main` 的稳定版口径。 |
 | `archive-monolithic` | **[Legacy]** | **历史归档**：未拆分单文件版镜像。 |
 | `v1.1.0-linkage-stable` | **[Milestone]** | **里程碑锚点**：联动增强阶段的精确记录。 |
 
