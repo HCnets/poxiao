@@ -1,0 +1,109 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+*/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+Thumbs.db
+.DS_Store
+
+# Android local outputs
+app/release/
+app/debug/
+*.apk
+*.aab
+*.ap_
+
+# Exclude non-Android large historical assets
+system/
+zysjzs/
+作业收集助手/
+
+# Local logs / temp
+*.log
+*.tmp
+*.bak
+
+# Signing files / secrets
+*.jks
+*.keystore
+
+# Data Archives
+*.tar.gz
+*.zip
+*.rar
+*.7z
+*.exe
+
+# Knowledge base data (local only)
+学生自救群里的文件/
+C库隔离区_乱码文件/
+C库隔离区_违规与敏感文件/
+C库隔离区_非白名单格式文件/
+C库隔离区_压缩包与可执行文件/
+上传准备区_C库/
+上传准备区_C库人工审核版/
+上传准备区_需平台OCR解析的原文件/
+上传准备区_C库_非课程安全版/
+培养方案保研综测/
+哈工大深_学生手册与规章制度_Clean.md
+哈工大深_培养方案与课程库_Clean.md
+官方年级群里的文件/
+信息爬取工程/
+数据智能体_文档指南_1778493512.pdf
+
+# One-time utility scripts (knowledge base processing)
+anonymize_files.py
+api_doc_extracted.txt
+build_knowledge_base.py
+build_rules_knowledge_base.py
+check_braces.py
+check_garbled_files.py
+clean_system_files.py
+clean_unsupported_files.py
+enforce_whitelist.py
+extract_safe_c_lib.py
+filter_survival_files.py
+final_check.py
+final_comprehensive_check.py
+find_imbalance.py
+fix_colors.py
+fix_imports.py
+gather_unparsed_files.py
+generate_docx.py
+generate_pptx.py
+isolate_files.py
+pack_to_targz.py
+process_syllabi.py
+rebuild_c_lib.py
+recover_zips_and_exes.py
+refactor1.py
+refactor2.py
+replace_colors.py
+restore_anonymized.py
+result.txt
+revert_colors.py
+rewrite_campus.py
+rewrite_export.py
+sniff_redline_files.py
+test_raw_text.py
+test_regex.kt
+trace_braces.py
+ultimate_recheck.py
+
+# IDE configs
+.trae/
+.claude/
+gradle/gradle-daemon-jvm.properties
+
+# Rescue / migration separation
+submission/
+原始数据/
+知识库输出/
+
+# Local screenshots and ad-hoc assets
+微信图片_*.png

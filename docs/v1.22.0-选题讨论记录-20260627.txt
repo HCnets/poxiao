@@ -1,0 +1,65 @@
+v1.22.0 Reactor 选题讨论记录
+日期：2026-06-27
+记录角色：GPT-5.4（总架构师）
+
+一、为什么现在进入 v1.22.0，而不是继续停留在 v1.21.x
+1. v1.21.0 Fuse 已经完成唯一中枢、统一快照、统一摘要、统一导航收敛。
+2. v1.21.1 Fuse 已经完成首页入口表达与 More 层级精修。
+3. 当前再继续做首页卡片、文案、排列的小修，收益开始变低。
+4. 真正的下一步价值不在“更顺一点”，而在“让系统真正会编排和重排执行”。
+
+二、为什么主题定为 Reactor
+1. Reactor 语义适合表达“能量汇聚、状态驱动、反应链编排”。
+2. 本轮不是单点功能，而是把主动层、工作流层、冲刺层与执行回写链统一成一个反应内核。
+3. 与 v1.21.x Fuse 的“融合/收敛”语义形成连续关系：先 Fuse，再 Reactor。
+
+三、重叠审计结论
+1. 与 Nexus 重叠：
+   - 已有今日简报、风险预警、目标追踪、周报、行动卡。
+   - Reactor 不能再平行新建一套新的作战卡模型。
+   - 必须直接承接 AgentBriefing / AgentAlert / AgentGoal / AgentWeeklyReport / StructuredActionPlan。
+
+2. 与 Current 重叠：
+   - 已有 WorkflowExecution / WorkflowStep / WorkflowActionBridge / Continue / Skip / Retry。
+   - Reactor 不能再新建第二套步骤状态机和第二套执行器。
+   - 动态作战序列必须落在既有工作流主链上，或与之兼容。
+
+3. 与 ReviewPlanner 重叠：
+   - 已有智能重排、考试周冲刺、模板化排序、写入待办、绑定冲刺专注、提交冲刺上下文。
+   - 这些能力如果继续原地发展，会与 Reactor 的动态重排、战役模式完全平行。
+   - 结论：跨域作战编排必须上收，ReviewPlanner 只保留复习域单责。
+
+4. 与 Todo / Pomodoro 重叠：
+   - 已有真实执行和真实回写。
+   - Reactor 不能单独维护一份“作战完成记录表”。
+   - 它只能做编排，最终结果仍写回 TodoTask / FocusRecord / ReviewItem / WorkflowExecution。
+
+5. 与首页重叠：
+   - 首页不允许重新变成计划面板。
+   - Reactor 只允许首页显示轻提示，不允许上浮编排。
+
+四、版本核心判断
+1. v1.22.0 Reactor 的正确做法：
+   - 收拢已有能力
+   - 新增动态重排和救火模式
+   - 强化执行接续
+2. v1.22.0 Reactor 的错误做法：
+   - 新建第二个“日计划中心”
+   - 保留旧作战卡同时再做新作战卡
+   - 让 ReviewPlanner 继续保留独立冲刺编排器
+   - 让首页再次承担“今天先做什么”
+
+五、最终主题
+v1.22.0 Reactor / Personal Execution OS
+中文主题：个人执行操作系统 1.0
+
+六、当前建议实施顺序
+1. 先定 Reactor 核心模型与并入清单。
+2. 再让 WorkflowCenter 接管动态作战编排。
+3. 再上收 ReviewPlanner 的跨域冲刺和重排链。
+4. 最后做真实回写闭环和旧残留清理。
+
+七、后续文档
+1. 项目书
+2. Mimo 实现提示词
+3. DeepSeek 验收提示词
