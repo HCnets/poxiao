@@ -632,7 +632,7 @@ private fun TodoHero(
                 Spacer(Modifier.width(4.dp))
                 Box(modifier = Modifier.width(110.dp).height(120.dp)) {
                     Image(
-                        painter = painterResource(R.drawable.home_mascot),
+                        painter = painterResource(R.drawable.todo_mascot),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit,
@@ -1253,7 +1253,7 @@ private fun TodoEditorHeader(title: String, onBack: () -> Unit) {
             )
         }
         Image(
-            painter = painterResource(R.drawable.home_mascot),
+            painter = painterResource(R.drawable.todo_mascot),
             contentDescription = null,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp, bottom = 0.dp).width(110.dp).height(120.dp),
             contentScale = ContentScale.Fit,
@@ -1418,7 +1418,7 @@ private fun CampusTodoFocusPage(
                     Text("绑定是行动的开始，时间会给你答案。", modifier = Modifier.padding(start = 16.dp), style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TSoft))
                 }
                 Image(
-                    painter = painterResource(R.drawable.home_mascot),
+                    painter = painterResource(R.drawable.pomodoro_mascot),
                     contentDescription = null,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 8.dp).width(120.dp).height(130.dp),
                     contentScale = ContentScale.Fit,

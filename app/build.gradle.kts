@@ -142,6 +142,11 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // 现代 Android 12+ 设备与 MuMu x86_64 都只需 64 位 ABI；
+            // 去掉 x86/armeabi-v7a 的重复 OCR 原生库，控制发布包体积。
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
             // 启用 R8 优化（在 release 模式下极致内联和死代码消除）
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

@@ -462,7 +462,7 @@ private fun PomodoroHero() {
                 Spacer(Modifier.weight(1f))
                 Box(modifier = Modifier.width(130.dp).height(150.dp)) {
                     Image(
-                        painter = painterResource(R.drawable.home_mascot),
+                        painter = painterResource(R.drawable.pomodoro_mascot),
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit,
@@ -702,20 +702,22 @@ private fun SoundCard(
     modifier: Modifier = Modifier,
 ) {
     val sounds = listOf(
-        "校园白噪" to Color(0xFF7FB8F8),
-        "海浪声" to Color(0xFF65C9C0),
-        "森林声" to Color(0xFF8BCB9A),
-        "轻音乐" to Color(0xFFB5A4F0),
+        Triple("校园白噪", R.drawable.sound_campus_white, Color(0xFF7FB8F8)),
+        Triple("海浪声", R.drawable.sound_ocean, Color(0xFF65C9C0)),
+        Triple("森林声", R.drawable.sound_forest, Color(0xFF8BCB9A)),
+        Triple("轻音乐", R.drawable.sound_light_music, Color(0xFFB5A4F0)),
     )
     Column(
         modifier = modifier.clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("♪ 环境声", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PInk), modifier = Modifier.weight(1f))
+            Text("›", style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = PSoft))
         }
         Spacer(Modifier.height(7.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            sounds.forEach { (label, color) ->
+            sounds.forEach { (label, res, color) ->
+                val selected = label == current
                 Column(
                     modifier = Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).clickable { onPick(label) },
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -723,15 +725,35 @@ private fun SoundCard(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(34.dp)
+                            .height(44.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (label == current) Brush.verticalGradient(listOf(color, color.copy(alpha = 0.6f))) else Brush.verticalGradient(listOf(Color(0xFFEFF4FB), Color(0xFFF8FBFF)))),
-                        contentAlignment = Alignment.Center,
+                            .background(color.copy(alpha = 0.22f)),
                     ) {
-                        Text(if (label == current) "♫" else "♪", style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = if (label == current) Color.White else PSoft))
+                        Image(
+                            painter = painterResource(res),
+                            contentDescription = label,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            alpha = if (selected) 1f else 0.82f,
+                        )
+                        if (selected) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(color.copy(alpha = 0.16f)),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(3.dp))
-                    Text(label, style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = if (label == current) PBlueDeep else PSoft), maxLines = 1)
+                    Text(
+                        label,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 7.sp,
+                            color = if (selected) PBlueDeep else PSoft,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                        ),
+                        maxLines = 1,
+                    )
                 }
             }
         }
