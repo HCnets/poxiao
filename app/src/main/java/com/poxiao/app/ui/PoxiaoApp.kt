@@ -5,6 +5,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalOverscrollConfiguration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,6 +44,7 @@ import com.poxiao.app.ui.rendercore.RenderTierDetector
 import com.poxiao.app.ui.rendercore.RenderTierOverride
 import com.poxiao.app.ui.rendercore.SharedBackdropHost
 import com.poxiao.app.ui.theme.PoxiaoTheme
+import com.poxiao.app.ui.theme.PoxiaoThemeState
 import com.poxiao.app.ui.interactions.rememberHapticManager
 import com.poxiao.app.ui.EditionCapabilities
 import com.poxiao.app.ui.editionCapabilitiesFromBuildConfig
@@ -140,6 +142,8 @@ fun PoxiaoApp() {
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
+                                // 状态栏区域由根背景填充；否则透明状态栏会露出 AppCompat 的灰色 windowBackground。
+                                .background(PoxiaoThemeState.palette.backgroundTop)
                                 .windowInsetsPadding(WindowInsets.statusBars)
                                 .windowInsetsPadding(WindowInsets.navigationBars)
                         ) {

@@ -97,6 +97,7 @@ internal fun buildMoreNavigationContent(
     onOpenExportCenter: () -> Unit,
     onOpenPreferences: () -> Unit,
     onOpenVocab: () -> Unit,
+    onOpenZhijing: () -> Unit,
     capabilities: EditionCapabilities,
 ): MoreNavigationContent {
     return MoreNavigationContent(
@@ -113,6 +114,16 @@ internal fun buildMoreNavigationContent(
                     )
                 )
             }
+            add(
+                MoreNavigationItem(
+                    title = "日课",
+                    subtitle = "今天该复习什么",
+                    icon = Icons.Rounded.School,
+                    accent = palette.primary,
+                    actionLabel = "进入",
+                    onClick = onOpenZhijing,
+                )
+            )
             add(
                 MoreNavigationItem(
                     title = "课程笔记",

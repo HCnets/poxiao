@@ -123,6 +123,11 @@ class ZhijingServiceTest {
             if (idx >= 0) plan[idx] = item
         }
 
+        override suspend fun updatePlanDate(itemId: String, date: LocalDate) {
+            val idx = plan.indexOfFirst { it.id == itemId }
+            if (idx >= 0) plan[idx] = plan[idx].copy(planDate = date)
+        }
+
         override suspend fun clearAll() {
             cards.clear(); questions.clear(); states.clear(); answers.clear()
             targets.clear(); points.clear(); plan.clear()

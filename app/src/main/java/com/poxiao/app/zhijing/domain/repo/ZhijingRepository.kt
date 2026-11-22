@@ -53,6 +53,7 @@ interface ZhijingRepository {
     suspend fun planFor(date: LocalDate): List<PlanItem>
     suspend fun plansFrom(date: LocalDate): List<PlanItem>
     suspend fun updatePlanItem(item: PlanItem)
+    suspend fun updatePlanDate(itemId: String, date: LocalDate)
 
     // ---- 维护 ----
     suspend fun clearAll()

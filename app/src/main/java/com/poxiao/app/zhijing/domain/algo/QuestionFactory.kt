@@ -81,7 +81,7 @@ class QuestionFactory(
         now: Long,
     ): List<Question> {
         val out = mutableListOf<Question>()
-        val trueStem = "「${card.title}」：${card.summary}"
+        val trueStem = card.summary
         out += Question(
             id = idOf(card, QuestionType.TRUE_FALSE, 0),
             cardId = card.id,

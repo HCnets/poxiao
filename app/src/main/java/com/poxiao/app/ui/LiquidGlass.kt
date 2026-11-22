@@ -227,10 +227,10 @@ enum class LiquidGlassStylePreset(
         subtitle = "冷白纯净，顶部高光和边缘切光最强，质感如冰晶般硬朗。",
         blurScale = 0.4f,
         refractionScale = 0.6f,
-        tintScale = 0f,
-        glowScale = 0.01f,
-        edgeScale = 0.15f,
-        whiteSheenScale = 0.15f,
+        tintScale = 1.0f,
+        glowScale = 0.25f,
+        edgeScale = 1.0f,
+        whiteSheenScale = 0.35f,
         chromaticAberration = false,
     ),
     Obsidian(
@@ -781,7 +781,7 @@ fun LiquidGlassSurface(
     val tierAdjustedBlur = finalBlurWithFrost * renderTier.blurScale
     val tierAdjustedRefraction = finalRefractionAmount * renderTier.refractionScale
     
-    val styledTint = tint.copy(alpha = (tint.alpha * stylePreset.tintScale * glassStrength.cardAlpha * customAlphaVal).coerceIn(0f, 1f))
+    val styledTint = tint.copy(alpha = (tint.alpha * stylePreset.tintScale * glassStrength.cardAlpha * customAlphaVal).coerceIn(0f, 0.86f))
     val styledGlow = glowColor.copy(alpha = (glowColor.alpha * stylePreset.glowScale * glassStrength.glowScale * customGlowVal).coerceIn(0f, 1f))
     val styledBorder = borderColor.copy(alpha = (borderColor.alpha * stylePreset.edgeScale).coerceIn(0f, 1f))
     
@@ -929,8 +929,8 @@ fun LiquidGlassSurface(
                         drawRect(brush = fallbackBrush)
                     }
                     drawRect(brush = surfaceBackgroundBrush)
+                    drawRect(color = styledTint)
                     drawContent()
-                    drawGlassFrontOverlay()
                 }
             }
             .border(width = 1.dp, color = finalStyledBorder, shape = shape)
@@ -968,9 +968,7 @@ fun LiquidGlassSurface(
                         stylePreset = stylePreset,
                         palette = palette,
                     )
-                },
-                onDrawFront = {
-                    drawGlassFrontOverlay()
+                    drawRect(color = styledTint)
                 }
             )
             .background(

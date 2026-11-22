@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
@@ -43,6 +44,7 @@ import com.poxiao.app.ui.interactions.rememberHapticManager
 import com.poxiao.app.ui.reactor.ChangePropagator
 import com.poxiao.app.ui.reactor.SnapshotChangeDomain
 import com.poxiao.app.ui.reactor.SnapshotChangeEvent
+import com.poxiao.app.zhijing.integration.writeBackTodoCompletion
 import com.poxiao.app.ui.rendercore.LocalMotionMode
 import com.poxiao.app.ui.rendercore.RenderSurfaceRole
 import com.poxiao.app.ui.theme.PoxiaoThemeState
@@ -52,10 +54,12 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun PomodoroScreen(active: Boolean) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val palette = PoxiaoThemeState.palette
     val focusPrefs = remember { context.getSharedPreferences("focus_bridge", android.content.Context.MODE_PRIVATE) }
     val todoPrefs = remember { context.getSharedPreferences("todo_board", android.content.Context.MODE_PRIVATE) }
@@ -203,11 +207,15 @@ internal fun PomodoroScreen(active: Boolean) {
                         }
                         // 如果任务达成目标，自动将其标记为已完成（可选行为，但增强了联动）
                         if (!updatedTask.done) {
-                            val newTasks = todoTasks.map { if (it.id == updatedTask.id) it.copy(done = true) else it }
+                            val completed = updatedTask.copy(done = true)
+                            val newTasks = todoTasks.map { if (it.id == updatedTask.id) completed else it }
                             todoTasks.clear()
                             todoTasks.addAll(newTasks)
                             saveTodoTasks(todoPrefs, newTasks)
                             sessionHint = "任务 ${updatedTask.title} 专注目标达成，已自动标记完成！"
+                            scope.launch {
+                                writeBackTodoCompletion(context.applicationContext, completed)
+                            }
                         }
                     } else {
                         sessionHint = "任务 ${updatedTask.title} 专注进度 +1 轮"

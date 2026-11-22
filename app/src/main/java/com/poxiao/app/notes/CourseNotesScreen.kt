@@ -38,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,8 +67,10 @@ import com.poxiao.app.notes.challenge.NoteChallengeStats
 import com.poxiao.app.notes.challenge.NoteChallengeMistake
 import com.poxiao.app.notes.challenge.NoteChallengeReportAssembler
 import com.poxiao.app.notes.challenge.NoteChallengeSessionPanel
+import com.poxiao.app.zhijing.integration.generateCardsFromNote
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
@@ -878,6 +881,7 @@ fun CourseNotesScreen(
 ) {
     val context = LocalContext.current
     val store = remember { CourseNoteStore(context) }
+    val scope = rememberCoroutineScope()
     val palette = PoxiaoThemeState.palette
     val notes = remember { mutableStateListOf<CourseNote>().apply { addAll(store.loadNotes()) } }
     var selectedCourse by remember { mutableStateOf(initialSeed?.courseName.orEmpty()) }
@@ -923,6 +927,7 @@ fun CourseNotesScreen(
     var showReport by remember { mutableStateOf(false) }
     var reportContent by remember { mutableStateOf("") }
     var statusText by remember { mutableStateOf("课程笔记会保存在本地，后续可直接接入 hoa.moe。") }
+    var memoryCardBusy by remember { mutableStateOf(false) } // 日课：记忆卡生成进行中
     var draftSaveStatus by remember { mutableStateOf("") } // B4: 草稿状态提示
     var draftRestored by remember { mutableStateOf(false) } // B4-FIX-01
 
@@ -1588,6 +1593,47 @@ fun CourseNotesScreen(
                     if (editingNoteId != null) {
                         ActionPill("删除笔记", palette.secondary, onClick = ::deleteEditing)
                     }
+                    // D6: 唯一入口——把当前笔记交给日课，一次生成 5–12 张记忆卡与配套题目
+                    ActionPill(
+                        text = if (memoryCardBusy) "生成记忆卡中…" else "生成记忆卡",
+                        background = palette.primary,
+                        onClick = {
+                            if (memoryCardBusy) return@ActionPill
+                            if (draftTitle.isBlank() || draftContent.isBlank()) {
+                                statusText = "请先填写笔记标题和正文，再生成记忆卡。"
+                                return@ActionPill
+                            }
+                            // 未保存笔记也使用稳定 id，后续保存会复用同一条 noteId。
+                            val noteId = editingNoteId ?: draftNoteId
+                                ?: UUID.randomUUID().toString().also { draftNoteId = it }
+                            val courseNote = CourseNote(
+                                id = noteId,
+                                courseName = draftCourseName.trim(),
+                                title = draftTitle.trim(),
+                                content = draftContent.trim(),
+                                teacher = draftTeacher.trim(),
+                                classroom = draftClassroom.trim(),
+                                courseLabel = draftCourseLabel.trim(),
+                                tags = currentDraftTags,
+                                knowledgePoints = parsedDraftKnowledgePoints,
+                                attachments = draftAttachments,
+                                createdAt = System.currentTimeMillis(),
+                                updatedAt = System.currentTimeMillis(),
+                                groupId = draftGroupId,
+                                groupName = draftGroupName,
+                            )
+                            memoryCardBusy = true
+                            statusText = "正在从《${courseNote.title}》生成记忆卡…"
+                            scope.launch {
+                                generateCardsFromNote(context, courseNote)
+                                    .onSuccess { statusText = it.message }
+                                    .onFailure { error ->
+                                        statusText = "生成记忆卡失败：${error.message ?: "请稍后重试。"}"
+                                    }
+                                memoryCardBusy = false
+                            }
+                        },
+                    )
                     // B7: 闯关生成
                     ActionPill("生成闯关", palette.secondary, onClick = {
                         val noteId = editingNoteId ?: draftNoteId

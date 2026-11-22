@@ -174,6 +174,18 @@ class KnowledgeCardExtractor {
         return null
     }
 
+    /** 标题优先取第一个逗号前的完整短语，避免把句子截成半个词。 */
+    private fun shortTitle(text: String): String {
+        val clean = text.trim().trimEnd('。', '；', ';')
+        val firstClause = clean.split('，', ',', '；', ';').firstOrNull()?.trim().orEmpty()
+        val base = firstClause.takeIf { it.length in 4..24 } ?: clean
+        return if (base.length <= 24) {
+            base
+        } else {
+            base.take(24).trimEnd('、', '，', ',') + "…"
+        }
+    }
+
     private fun toCandidate(sentence: Sentence, fullText: String): SentenceCandidate? {
         val text = sentence.text.trim().trimEnd('。', '；', ';', '，', ',')
         if (text.length < MIN_SENTENCE_LENGTH) return null
@@ -195,9 +207,9 @@ class KnowledgeCardExtractor {
             ?.takeIf { it.length in 1..30 && it.lastOrNull() !in BAD_TERM_ENDINGS }
             ?.trim('，', ',', '。', '：', ':')
         val title = when {
-            term != null -> term
-            isHeading -> text.take(24)
-            else -> text.take(18).trimEnd('，', ',', '。')
+            term != null -> shortTitle(term)
+            isHeading -> shortTitle(headingOf(sentence.text) ?: text)
+            else -> shortTitle(text)
         }.ifBlank { text.take(12) }
 
         val importance = when {

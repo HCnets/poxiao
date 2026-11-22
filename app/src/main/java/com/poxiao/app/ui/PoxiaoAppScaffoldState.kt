@@ -47,6 +47,8 @@ internal class PoxiaoAppScaffoldState(
     var scheduleEntryMode by scheduleEntryModeState
     var scheduleEntryWorkbench by scheduleEntryWorkbenchState
     var todoEntryFilter by todoEntryFilterState
+    /** 子页面返回目标：例如从日课进入计划看板，返回时回到日课而不是首页。 */
+    var overlayParent: OverlayPage? = null
 }
 
 @Composable

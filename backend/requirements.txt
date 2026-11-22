@@ -1,0 +1,7 @@
+# 运行时
+fastapi==0.139.2
+uvicorn==0.51.0
+pydantic==2.12.3
+# 测试（TestClient 依赖 httpx）
+httpx==0.28.1
+pytest==9.1.1

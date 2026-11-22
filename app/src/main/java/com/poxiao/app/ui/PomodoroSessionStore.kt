@@ -2,6 +2,7 @@ package com.poxiao.app.ui
 
 import android.content.SharedPreferences
 import org.json.JSONObject
+import java.time.LocalDate
 
 private const val PomodoroSessionKey = "pomodoro_session_v1"
 
@@ -36,6 +37,10 @@ internal fun loadPomodoroSession(prefs: SharedPreferences): PomodoroSession? {
             customMinutes = item.optInt("customMinutes", 25),
             customSeconds = item.optInt("customSeconds"),
             onlyPendingGoalTasks = item.optBoolean("onlyPendingGoalTasks", true),
+            sourceItemId = item.optString("sourceItemId"),
+            sourcePlanDate = item.optString("sourcePlanDate")
+                .takeIf { it.isNotBlank() }
+                ?.let { raw -> runCatching { LocalDate.parse(raw) }.getOrNull() },
         )
     }.getOrNull()
 }
@@ -44,6 +49,23 @@ internal fun savePomodoroSession(
     prefs: SharedPreferences,
     session: PomodoroSession,
 ) {
+    // PomodoroScreen 自身保存时不会回填日课溯源字段；同一绑定任务下沿用旧溯源，
+    // 避免普通保存把"从日课启动"的信息冲掉。切换任务时按新会话处理。
+    val preservedSource = if (session.sourceItemId.isNotBlank()) {
+        session.sourceItemId to session.sourcePlanDate
+    } else {
+        runCatching {
+            val previous = JSONObject(prefs.getString(PomodoroSessionKey, "").orEmpty())
+            val sameTask = previous.optString("boundTask") == session.boundTask
+            if (sameTask) {
+                previous.optString("sourceItemId") to previous.optString("sourcePlanDate")
+                    .takeIf { it.isNotBlank() }
+                    ?.let { raw -> runCatching { LocalDate.parse(raw) }.getOrNull() }
+            } else {
+                "" to null
+            }
+        }.getOrDefault("" to null)
+    }
     prefs.edit()
         .putString(
             PomodoroSessionKey,
@@ -63,6 +85,8 @@ internal fun savePomodoroSession(
                 put("customMinutes", session.customMinutes)
                 put("customSeconds", session.customSeconds)
                 put("onlyPendingGoalTasks", session.onlyPendingGoalTasks)
+                put("sourceItemId", preservedSource.first)
+                put("sourcePlanDate", preservedSource.second?.toString().orEmpty())
                 put("savedAt", System.currentTimeMillis())
             }.toString(),
         )

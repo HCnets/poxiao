@@ -85,22 +85,22 @@ data class PoxiaoPalette(
 )
 
 private val ForestPalette = PoxiaoPalette(
-    backgroundTop = WarmMist,
-    backgroundBottom = Color(0xFFE7F1E7),
-    ambientGlow = Color(0x22A3D9AE),
+    backgroundTop = Color(0xFFF5F9FF),
+    backgroundBottom = Color(0xFFEAF2FF),
+    ambientGlow = Color(0x333B7DF8),
     card = Color.White,
-    cardBorder = Color(0x1A000000),
-    cardGlow = Color(0x0A000000),
-    dock = Color(0xD81C3027),
-    dockBorder = Color.White.copy(alpha = 0.08f),
-    primary = ForestGreen,
-    secondary = Ginkgo,
-    ink = PineInk,
-    softText = Color(0x99000000),
-    pillOn = CloudWhite,
-    islandStart = Color(0xDA182921),
-    islandEnd = Color(0xF31C3329),
-    warning = Color(0xFF9A5B34),
+    cardBorder = Color(0xFFE6EDF7),
+    cardGlow = Color(0x0F3B7DF8),
+    dock = Color(0xF2FFFFFF),
+    dockBorder = Color(0xFFE6EDF7),
+    primary = Color(0xFF3B7DF8),
+    secondary = Color(0xFF8B6FD6),
+    ink = Color(0xFF17233A),
+    softText = Color(0xFF6B7890),
+    pillOn = Color.White,
+    islandStart = Color(0xF21F5FE0),
+    islandEnd = Color(0xF23B7DF8),
+    warning = Color(0xFFE05A5A),
 )
 
 private val AeroPalette = PoxiaoPalette(
@@ -254,7 +254,15 @@ fun PoxiaoTheme(
             surface = animatedCard,
             onSurface = animatedInk,
             surfaceVariant = animatedCardGlow,
-            outline = animatedCardBorder,
+            onSurfaceVariant = palette.softText,
+            outline = Color(0x33FFFFFF),
+            outlineVariant = Color(0x1FFFFFFF),
+            surfaceContainerLowest = Color(0xFF0A0F0C),
+            surfaceContainerLow = Color(0xFF161C18),
+            surfaceContainer = Color(0xFF1B221D),
+            surfaceContainerHigh = Color(0xFF232B25),
+            surfaceContainerHighest = Color(0xFF2C362F),
+            error = Color(0xFFF2B8B5),
         )
     } else {
         lightColorScheme(
@@ -269,7 +277,15 @@ fun PoxiaoTheme(
             surface = animatedCard,
             onSurface = animatedInk,
             surfaceVariant = animatedCardGlow,
-            outline = animatedCardBorder,
+            onSurfaceVariant = palette.softText,
+            outline = animatedInk.copy(alpha = 0.30f),
+            outlineVariant = animatedCardBorder.copy(alpha = 0.70f),
+            surfaceContainerLowest = Color(0xFFFDFBF3),
+            surfaceContainerLow = Color(0xFFF8F4E9),
+            surfaceContainer = animatedCard,
+            surfaceContainerHigh = animatedCard,
+            surfaceContainerHighest = animatedCardGlow,
+            error = Color(0xFFB3261E),
         )
     }
 

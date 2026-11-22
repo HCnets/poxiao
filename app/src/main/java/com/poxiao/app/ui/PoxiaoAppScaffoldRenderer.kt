@@ -301,6 +301,57 @@ private fun PoxiaoOverlayHost(
                 onOpenVocabPage = { scaffoldState.openOverlayReplacingCurrent(OverlayPage.Vocab) },
                 onOpenExportCenter = scaffoldState::openExportCenter,
             )
+            OverlayPage.Zhijing -> com.poxiao.app.zhijing.ui.CampusZhijingScreen(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+                onOpenPlanBoard = scaffoldState::openPlanBoard,
+                onOpenPaperLibrary = scaffoldState::openPaperLibrary,
+                onOpenPomodoro = { scaffoldState.openSectionFromOverlay(PrimarySection.Pomodoro) },
+            )
+            OverlayPage.PlanBoard -> com.poxiao.app.zhijing.ui.plan.CampusPlanBoardScreen(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+            )
+            OverlayPage.PaperLibrary -> {
+                var paperRoute by remember { mutableStateOf<PaperUiRoute>(PaperUiRoute.Library) }
+                when (val current = paperRoute) {
+                    PaperUiRoute.Library -> com.poxiao.app.zhijing.ui.paper.CampusPaperLibraryScreen(
+                        modifier = Modifier.fillMaxSize(),
+                        onBack = scaffoldState::closeOverlay,
+                        onOpenPaper = { paperRoute = PaperUiRoute.Detail(it) },
+                        onOpenCoverage = { paperRoute = PaperUiRoute.Coverage(it) },
+                        onOpenMock = { paperRoute = PaperUiRoute.Mock(it) },
+                    )
+                    is PaperUiRoute.Detail -> com.poxiao.app.zhijing.ui.paper.CampusPaperDetailScreen(
+                        paperId = current.paperId,
+                        modifier = Modifier.fillMaxSize(),
+                        onBack = { paperRoute = PaperUiRoute.Library },
+                        onOpenCoverage = { paperRoute = PaperUiRoute.Coverage(it) },
+                    )
+                    is PaperUiRoute.Coverage -> com.poxiao.app.zhijing.ui.paper.CampusPaperCoverageScreen(
+                        paperId = current.paperId,
+                        modifier = Modifier.fillMaxSize(),
+                        onBack = { paperRoute = PaperUiRoute.Library },
+                    )
+                    is PaperUiRoute.Mock -> com.poxiao.app.zhijing.ui.paper.CampusMockPaperScreen(
+                        mockPaperId = current.mockPaperId,
+                        modifier = Modifier.fillMaxSize(),
+                        onBack = { paperRoute = PaperUiRoute.Library },
+                    )
+                }
+            }
+            OverlayPage.DailyReport -> com.poxiao.app.zhijing.ui.report.DailyReportScreen(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+            )
+            OverlayPage.Classroom -> com.poxiao.app.zhijing.ui.classroom.ClassroomEntry(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+            )
+            OverlayPage.Backup -> com.poxiao.app.zhijing.ui.platform.BackupScreen(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+            )
             OverlayPage.EmptyClassrooms -> if (capabilities.canShowCampus) {
                 com.poxiao.app.campus.EmptyClassroomScreen(
                     modifier = Modifier.fillMaxSize(),
@@ -356,28 +407,27 @@ internal fun PoxiaoSectionHost(
                                 onOpenCampusServices = scaffoldState::openCampusServices,
                                 onOpenTodoPending = { scaffoldState.openTodoPending(it) },
                                 onOpenPomodoro = scaffoldState::openPomodoro,
+                                onOpenZhijing = scaffoldState::openZhijing,
                                 onOpenReviewPlanner = scaffoldState::openReviewPlanner,
                                 onOpenAssistantPermissions = scaffoldState::openAssistantPermissions,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
                                 onOpenVocab = scaffoldState::openVocab,
                                 onOpenWorkflowCenter = scaffoldState::openWorkflowCenter,
                             )
-                            PrimarySection.Schedule -> ScheduleScreen(
-                                repository,
-                                active = active,
-                                initialMode = scheduleEntryMode,
-                                initialWorkbench = scheduleEntryWorkbench,
+                            PrimarySection.Schedule -> com.poxiao.app.ui.schedule.CampusScheduleScreen(
+                                repository = repository,
                                 onOpenAcademicAccount = scaffoldState::openAcademicAccount,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
+                                onOpenEmptyClassrooms = scaffoldState::openEmptyClassrooms,
                             )
-                            PrimarySection.Todo -> TodoScreen(
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope,
+                            PrimarySection.Todo -> CampusTodoScreen(
                                 active = active,
-                                initialFilter = todoEntryFilter,
                                 onOpenPomodoro = { section = PrimarySection.Pomodoro },
                             )
-                            PrimarySection.Pomodoro -> PomodoroScreen(active = active)
+                            PrimarySection.Pomodoro -> CampusPomodoroScreen(
+                                active = active,
+                                onOpenTodo = { section = PrimarySection.Todo },
+                            )
                             PrimarySection.More -> MoreScreen(
                                 repository = repository,
                                 active = active,
@@ -391,6 +441,7 @@ internal fun PoxiaoSectionHost(
                                 onOpenExportCenter = scaffoldState::openExportCenter,
                                 onOpenPreferences = scaffoldState::openPreferences,
                                 onOpenVocab = scaffoldState::openVocab,
+                                onOpenZhijing = scaffoldState::openZhijing,
                             )
                         }
                     }
@@ -417,4 +468,12 @@ internal fun PoxiaoSectionHost(
             }
         }
     }
+}
+
+
+private sealed interface PaperUiRoute {
+    data object Library : PaperUiRoute
+    data class Detail(val paperId: String) : PaperUiRoute
+    data class Coverage(val paperId: String) : PaperUiRoute
+    data class Mock(val mockPaperId: String) : PaperUiRoute
 }

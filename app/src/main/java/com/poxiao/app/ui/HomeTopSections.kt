@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 
 import androidx.compose.animation.core.Spring
@@ -38,6 +40,14 @@ import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.theme.CloudWhite
 import com.poxiao.app.ui.theme.PoxiaoThemeState
+
+private data class QuickEntrySpec(
+    val title: String,
+    val subtitle: String,
+    val accent: Color,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+)
 
 @Composable
 internal fun HomeWelcomeCard(
@@ -53,6 +63,7 @@ internal fun HomeWelcomeCard(
     onOpenTodoPending: (TodoFilter) -> Unit,
     onOpenReviewPlanner: () -> Unit,
     onOpenPomodoro: () -> Unit,
+    onOpenZhijing: () -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
     isToxicInterviewMode: Boolean = false,
 ) {
@@ -62,23 +73,24 @@ internal fun HomeWelcomeCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text("破晓", style = MaterialTheme.typography.headlineLarge, color = PoxiaoThemeState.palette.ink)
-                Text(
-                    "$todayLabel · $contextGreeting",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
-                )
-            }
+            Text("破晓", style = MaterialTheme.typography.headlineLarge, color = PoxiaoThemeState.palette.ink)
             ActionPill(
                 text = if (homeEditMode) "完成编辑" else "编辑工作台",
                 background = if (homeEditMode) PoxiaoThemeState.palette.primary else PoxiaoThemeState.palette.backgroundTop,
                 onClick = onToggleEditMode,
             )
         }
+        Text(
+            todayLabel,
+            style = MaterialTheme.typography.labelSmall,
+            color = PoxiaoThemeState.palette.softText,
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            contextGreeting,
+            style = MaterialTheme.typography.bodyMedium,
+            color = PoxiaoThemeState.palette.softText,
+        )
         Spacer(modifier = Modifier.height(12.dp))
         if (homeEditMode) {
             Text(
@@ -90,40 +102,64 @@ internal fun HomeWelcomeCard(
         } else {
             Spacer(modifier = Modifier.height(4.dp))
         }
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        val quickEntries = buildList {
             if (capabilities.canShowSchedule) {
-                HomeQuickEntry(
-                    title = "今日课表",
-                    subtitle = nextCourseSubtitle,
-                    accent = PoxiaoThemeState.palette.primary,
-                    icon = PrimarySection.Schedule.icon,
-                    onClick = onOpenScheduleDay,
+                add(
+                    QuickEntrySpec(
+                        title = "今日课表",
+                        subtitle = nextCourseSubtitle,
+                        accent = PoxiaoThemeState.palette.primary,
+                        icon = PrimarySection.Schedule.icon,
+                        onClick = onOpenScheduleDay,
+                    ),
                 )
             }
-            HomeQuickEntry(
-                title = "待办清单",
-                subtitle = priorityTodoTitle,
-                accent = PoxiaoThemeState.palette.islandEnd,
-                icon = PrimarySection.Todo.icon,
-                onClick = { onOpenTodoPending(TodoFilter.All) },
+            add(
+                QuickEntrySpec(
+                    title = "待办清单",
+                    subtitle = priorityTodoTitle,
+                    accent = PoxiaoThemeState.palette.primary,
+                    icon = PrimarySection.Todo.icon,
+                    onClick = { onOpenTodoPending(TodoFilter.All) },
+                ),
             )
-            HomeQuickEntry(
-                title = "复习计划",
-                subtitle = urgentReviewTitle,
-                accent = PoxiaoThemeState.palette.ambientGlow,
-                icon = Icons.Rounded.AutoAwesome,
-                onClick = onOpenReviewPlanner,
+            add(
+                QuickEntrySpec(
+                    title = "日课",
+                    subtitle = "今天该复习什么",
+                    accent = PoxiaoThemeState.palette.primary,
+                    icon = Icons.Rounded.AutoAwesome,
+                    onClick = onOpenZhijing,
+                ),
             )
-            HomeQuickEntry(
-                title = "番茄钟",
-                subtitle = pomodoroSubtitle,
-                accent = PoxiaoThemeState.palette.secondary,
-                icon = PrimarySection.Pomodoro.icon,
-                onClick = onOpenPomodoro,
+            add(
+                QuickEntrySpec(
+                    title = "番茄钟",
+                    subtitle = pomodoroSubtitle,
+                    accent = PoxiaoThemeState.palette.secondary,
+                    icon = PrimarySection.Pomodoro.icon,
+                    onClick = onOpenPomodoro,
+                ),
             )
+        }
+        quickEntries.chunked(2).forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                row.forEach { entry ->
+                    HomeQuickEntry(
+                        title = entry.title,
+                        subtitle = entry.subtitle,
+                        accent = entry.accent,
+                        icon = entry.icon,
+                        onClick = entry.onClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (row.size == 1) Spacer(modifier = Modifier.weight(1f))
+            }
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 }
@@ -145,45 +181,51 @@ internal fun HomeSearchPanel(
     onResultClick: (HomeSearchResult) -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
 ) {
-    GlassCard {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Bottom,
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text("快速检索", style = MaterialTheme.typography.titleLarge, color = PoxiaoThemeState.palette.ink)
-                Text(
-                    if (capabilities.canShowAcademic) "课程、待办、成绩和教学楼统一搜索，不用再来回翻页面。" else "待办、笔记和楼栋统一搜索，高效定位任务。",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
-                )
-            }
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = heroAccent.copy(alpha = 0.14f),
-                border = BorderStroke(1.dp, heroAccent.copy(alpha = 0.24f)),
-            ) {
-                Text(
-                    text = if (searchQuery.isBlank()) "就绪" else "${(localSearchResults.size + (if (capabilities.canShowAcademic) gradeSearchResults.size else 0)).coerceAtMost(8)} 条",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = heroAccent,
-                )
-            }
+            Text(
+                "搜索",
+                style = com.poxiao.app.ui.dawn.Dawn.section,
+                color = com.poxiao.app.ui.dawn.Dawn.Ink,
+            )
+            Text(
+                if (searchQuery.isBlank()) {
+                    if (capabilities.canShowAcademic) "课程 · 待办 · 成绩" else "待办 · 笔记 · 楼栋"
+                } else {
+                    "命中 ${(localSearchResults.size + (if (capabilities.canShowAcademic) gradeSearchResults.size else 0)).coerceAtMost(8)} 条"
+                },
+                style = com.poxiao.app.ui.dawn.Dawn.label.copy(
+                    color = com.poxiao.app.ui.dawn.Dawn.InkSoft,
+                ),
+            )
         }
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+        com.poxiao.app.ui.dawn.DawnHairline()
+        Spacer(modifier = Modifier.height(12.dp))
         OutlinedTextField(
             value = searchQuery,
             onValueChange = onSearchQueryChange,
-            label = { Text(if (capabilities.canShowAcademic) "搜索课程、待办、成绩、教学楼" else "搜索待办、笔记、教学楼") },
-            shape = RoundedCornerShape(22.dp),
+            placeholder = {
+                Text(
+                    if (capabilities.canShowAcademic) "搜索课程、待办、成绩、教学楼" else "搜索待办、笔记、教学楼",
+                    style = com.poxiao.app.ui.dawn.Dawn.bodySoft.copy(fontSize = 14.sp),
+                )
+            },
+            shape = RoundedCornerShape(2.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = com.poxiao.app.ui.dawn.Dawn.Jade,
+                unfocusedBorderColor = com.poxiao.app.ui.dawn.Dawn.HairlineStrong,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                cursorColor = com.poxiao.app.ui.dawn.Dawn.Jade,
+            ),
             modifier = Modifier.fillMaxWidth(),
         )
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         if (searchQuery.isBlank()) {
             if (searchHistory.isNotEmpty()) {
                 Text("最近搜索", style = MaterialTheme.typography.titleMedium, color = PoxiaoThemeState.palette.ink)

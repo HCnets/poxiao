@@ -49,8 +49,8 @@ internal fun HomeSnapshotCard(
             Column {
                 Text(
                     "今日概览",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
                     color = palette.ink,
                 )
                 Text(
@@ -137,7 +137,7 @@ private fun StatTile(stat: HomeSnapshotStat) {
         )
         Text(
             "${stat.label}${stat.unit}",
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelMedium,
             color = palette.softText,
         )
     }

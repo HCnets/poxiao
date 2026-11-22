@@ -10,6 +10,7 @@ import com.poxiao.app.ui.gamification.xpForTask
 import com.poxiao.app.ui.reactor.ChangePropagator
 import com.poxiao.app.ui.reactor.SnapshotChangeDomain
 import com.poxiao.app.ui.reactor.SnapshotChangeEvent
+import com.poxiao.app.zhijing.integration.writeBackTodoCompletion
 
 internal fun submitTodoEditor(
     tasks: MutableList<TodoTask>,
@@ -56,7 +57,7 @@ internal fun clearCompletedTodoTasks(
     return "已清空 ${before - tasks.size} 条已完成任务。"
 }
 
-internal fun toggleTodoTaskAction(
+internal suspend fun toggleTodoTaskAction(
     context: Context,
     tasks: MutableList<TodoTask>,
     prefs: SharedPreferences,
@@ -87,6 +88,9 @@ internal fun toggleTodoTaskAction(
     }
 
     saveTodoTasks(prefs, tasks)
+    if (!oldDone && newDone) {
+        writeBackTodoCompletion(context.applicationContext, tasks[taskIndex])
+    }
     // v1.26.0 Flux：待办域写入后传播变化
     ChangePropagator.propagate(context, SnapshotChangeEvent(
         domain = SnapshotChangeDomain.Todo,

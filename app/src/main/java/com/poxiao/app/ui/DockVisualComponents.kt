@@ -12,6 +12,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,24 +79,12 @@ internal fun BottomDock(
     val densityPreset = LocalUiDensityPreset.current
     val palette = PoxiaoThemeState.palette
     val stylePreset = LocalLiquidGlassStylePreset.current
-    val dockHeight = 80.dp
-    val dockCorner = 40.dp
-    val selectionCorner = 32.dp
-    val dockTint = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.16f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.025f)
-        LiquidGlassStylePreset.Obsidian -> palette.primary.copy(alpha = 0.1f)
-    }
-    val dockBorder = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.24f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.34f)
-        LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.24f)
-    }
-    val dockGlow = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.03f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.025f)
-        LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.1f)
-    }
+    val dockHeight = 64.dp
+    val dockCorner = 22.dp
+    val selectionCorner = 14.dp
+    val dockTint = Color.White
+    val dockBorder = Color(0xFFE6EDF7)
+    val dockGlow = Color.Transparent
     
     var visualCurrent by remember { mutableStateOf(current) }
     var transitionFrom by remember { mutableStateOf(current) }
@@ -120,12 +110,13 @@ internal fun BottomDock(
     LiquidGlassSurface(
         modifier = modifier
             .fillMaxWidth()
-            .height(dockHeight * densityPreset.scale),
+            .height(dockHeight * densityPreset.scale)
+            .background(Color.White, RoundedCornerShape(dockCorner * densityPreset.scale)),
         cornerRadius = dockCorner * densityPreset.scale,
         shapeOverride = CircleShape,
         contentPadding = PaddingValues(
             horizontal = 8.dp * densityPreset.scale,
-            vertical = 8.dp * densityPreset.scale,
+            vertical = 6.dp * densityPreset.scale,
         ),
         tint = dockTint,
         borderColor = dockBorder,
@@ -163,48 +154,18 @@ internal fun BottomDock(
                 slotWidths[leadingIndex] +
                     (slotWidths[trailingIndex] - slotWidths[leadingIndex]) * travelFraction +
                     (12.dp * densityPreset.scale) * turnArch
-            val pillGlow = when (stylePreset) {
-                LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.08f + turnArch * 0.05f)
-                LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.1f + turnArch * 0.06f)
-                LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.18f + turnArch * 0.12f)
-            }
+            val pillGlow = Color.Transparent
 
             Box(modifier = Modifier.fillMaxSize()) {
-                LiquidGlassSurface(
+                Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .fillMaxHeight()
                         .offset(x = pillLeft)
-                        .requiredWidth(pillWidth),
-                    cornerRadius = selectionCorner * densityPreset.scale,
-                    shapeOverride = CircleShape,
-                    contentPadding = PaddingValues(0.dp),
-                    tint = palette.card.copy(
-                        alpha = when (stylePreset) {
-                            LiquidGlassStylePreset.Aura -> 0.18f
-                            LiquidGlassStylePreset.Glacier -> 0.06f
-                            LiquidGlassStylePreset.Obsidian -> 0.2f
-                        },
-                    ),
-                    borderColor = when (stylePreset) {
-                        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.2f + turnArch * 0.04f)
-                        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.28f + turnArch * 0.08f)
-                        LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.2f + turnArch * 0.08f)
-                    },
-                    glowColor = pillGlow,
-                    blurRadius = when (stylePreset) {
-                        LiquidGlassStylePreset.Aura -> 11.dp
-                        LiquidGlassStylePreset.Glacier -> 13.dp
-                        LiquidGlassStylePreset.Obsidian -> 12.dp
-                    },
-                    refractionHeight = 8.dp,
-                    refractionAmount = when (stylePreset) {
-                        LiquidGlassStylePreset.Aura -> 7.dp + 3.dp * turnArch
-                        LiquidGlassStylePreset.Glacier -> 9.dp + 5.dp * turnArch
-                        LiquidGlassStylePreset.Obsidian -> 10.dp + 6.dp * turnArch
-                    },
-                    surfaceRole = RenderSurfaceRole.DockPill,
-                ) {}
+                        .requiredWidth(pillWidth)
+                        .clip(RoundedCornerShape(selectionCorner * densityPreset.scale))
+                        .background(Color.Transparent),
+                )
 
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -266,13 +227,9 @@ internal fun DockNavItem(
     val contentScale = if (emphasized) 1.02f + 0.12f * selectedProgress else 1f + 0.07f * selectedProgress
     val iconScale = if (emphasized) 1.02f + 0.16f * selectedProgress else 1f + 0.1f * selectedProgress
     val contentOffset = (-1.5f).dp * selectedProgress * densityPreset.scale
-    val baseTint = if (emphasized) {
-        palette.pillOn.copy(alpha = 0.95f)
-    } else {
-        palette.pillOn.copy(alpha = 0.8f)
-    }
-    val contentTint = lerpColor(baseTint, Color.White, selectedProgress)
-    val captionAlpha = if (emphasized) 0.96f else 0.78f + 0.22f * selectedProgress
+    val baseTint = Color(0xFF8A97AD)
+    val contentTint = lerpColor(baseTint, Color(0xFF3B7DF8), selectedProgress)
+    val captionAlpha = if (emphasized) 1f else 0.82f + 0.18f * selectedProgress
     val emphasisGlow = when (stylePreset) {
         LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.92f)
         LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.9f)

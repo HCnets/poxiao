@@ -36,7 +36,9 @@ internal fun PoxiaoAppScaffoldState.selectBottomSection(target: PrimarySection) 
 }
 
 internal fun PoxiaoAppScaffoldState.closeOverlay() {
-    overlayPage = null
+    val parent = overlayParent
+    overlayParent = null
+    overlayPage = parent
 }
 
 /**
@@ -54,6 +56,7 @@ internal fun PoxiaoAppScaffoldState.openSectionFromOverlay(target: PrimarySectio
  * 用于 overlay 内部跳转到另一个 overlay 的场景。
  */
 internal fun PoxiaoAppScaffoldState.openOverlayReplacingCurrent(target: OverlayPage) {
+    overlayParent = null
     overlayPage = target
 }
 
@@ -109,6 +112,36 @@ internal fun PoxiaoAppScaffoldState.openVocab() {
 
 internal fun PoxiaoAppScaffoldState.openWorkflowCenter() {
     overlayPage = OverlayPage.WorkflowCenter
+}
+
+internal fun PoxiaoAppScaffoldState.openZhijing() {
+    overlayParent = null
+    overlayPage = OverlayPage.Zhijing
+}
+
+internal fun PoxiaoAppScaffoldState.openPlanBoard() {
+    overlayParent = overlayPage.takeIf { it == OverlayPage.Zhijing }
+    overlayPage = OverlayPage.PlanBoard
+}
+
+internal fun PoxiaoAppScaffoldState.openPaperLibrary() {
+    overlayParent = overlayPage.takeIf { it == OverlayPage.Zhijing }
+    overlayPage = OverlayPage.PaperLibrary
+}
+
+internal fun PoxiaoAppScaffoldState.openDailyReport() {
+    overlayParent = null
+    overlayPage = OverlayPage.DailyReport
+}
+
+internal fun PoxiaoAppScaffoldState.openClassroom() {
+    overlayParent = null
+    overlayPage = OverlayPage.Classroom
+}
+
+internal fun PoxiaoAppScaffoldState.openBackup() {
+    overlayParent = null
+    overlayPage = OverlayPage.Backup
 }
 
 internal fun PoxiaoAppScaffoldState.openScheduleDay() {

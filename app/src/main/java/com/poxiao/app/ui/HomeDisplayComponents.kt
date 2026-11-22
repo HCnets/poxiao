@@ -71,14 +71,13 @@ internal fun HomeQuickEntry(
     accent: Color,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = Modifier
-            .width(156.dp)
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        color = PoxiaoThemeState.palette.card.copy(alpha = 0.34f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.2f)),
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        color = PoxiaoThemeState.palette.card,
+        border = BorderStroke(1.dp, PoxiaoThemeState.palette.cardBorder),
     ) {
         Column(
             modifier = Modifier
@@ -108,7 +107,7 @@ internal fun HomeQuickEntry(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = PoxiaoThemeState.palette.ink.copy(alpha = 0.68f),
+                    color = PoxiaoThemeState.palette.softText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )

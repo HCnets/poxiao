@@ -56,6 +56,7 @@ class FsrsScheduler(
             lapses = if (grade == ReviewGrade.AGAIN) 1 else 0,
             mastery = masteryAfter.coerceIn(0.0, 1.0),
             updatedAt = now,
+            schedulerVersion = SCHEDULER_VERSION,
         )
     }
 
@@ -90,6 +91,7 @@ class FsrsScheduler(
             lapses = state.lapses + if (grade == ReviewGrade.AGAIN) 1 else 0,
             mastery = masteryAfter.coerceIn(0.0, 1.0),
             updatedAt = now,
+            schedulerVersion = SCHEDULER_VERSION,
         )
     }
 
@@ -176,6 +178,8 @@ class FsrsScheduler(
         const val DAY_MILLIS: Long = 86_400_000L
         const val MAX_INTERVAL_DAYS: Int = 365
         const val MAX_STABILITY: Double = 36_500.0
+        /** 旧版调度器生成的状态标记，避免与 FSRS-6 状态混淆。 */
+        const val SCHEDULER_VERSION: String = "fsrs45-v1"
         /** FSRS 的衰减常量：R(t,S) = (1 + F·t/S)^(-0.5)。 */
         const val DECAY: Double = -0.5
         /** F = 19/81，使 R(S,S) ≈ 0.9。 */

@@ -34,8 +34,8 @@ android {
         applicationId = "com.poxiao.app"
         minSdk = 31
         targetSdk = 36
-        versionCode = 46
-        versionName = "1.30.0"
+        versionCode = 50
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -112,7 +112,7 @@ android {
             buildConfigField("boolean", "ENABLE_CAMPUS_SERVICES", "true")
             buildConfigField("boolean", "ENABLE_CAMPUS_MAP", "true")
             buildConfigField("boolean", "ENABLE_GRADE_SEARCH", "true")
-            resValue("string", "app_name", "南工破晓 (HITSZ)")
+            resValue("string", "app_name", "南工破晓")
         }
         create("academic") {
             dimension = "edition"
@@ -147,6 +147,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+            // 发布包不内嵌任何模型密钥：AI 能力在运行时由用户配置或走代理。
+            buildConfigField("String", "SPARK_ASSISTANT_APP_ID", "\"\"")
+            buildConfigField("String", "SPARK_ASSISTANT_API_KEY", "\"\"")
+            buildConfigField("String", "SPARK_ASSISTANT_API_SECRET", "\"\"")
+            buildConfigField("String", "DEEPSEEK_API_KEY", "\"\"")
+            buildConfigField("String", "VOLCENGINE_API_KEY", "\"\"")
             signingConfig = signingConfigs.getByName("debug")
             
             // 可选：启用基准配置文件 (Baseline Profiles) 的编译策略
@@ -213,6 +219,10 @@ dependencies {
     implementation("org.apache.poi:poi:5.2.5")
     implementation("org.apache.poi:poi-ooxml:5.2.5")
     implementation("org.apache.xmlbeans:xmlbeans:5.2.0")
+
+    // 真题导入：PDF 文本层 + 端侧中文 OCR（离线模型）
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 
     // Room - 笔记闯关系统数据底座 (v1.31.0 Forge)
     val roomVersion = "2.7.1"

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>南工破晓 · 班级工作台</title>
+<style>
+  :root {
+    --forest: #123D2E;
+    --forest-soft: #1E5340;
+    --cream: #F6F2E7;
+    --cream-deep: #EDE6D4;
+    --gold: #C8A24A;
+    --gold-deep: #A77E2E;
+    --ink: #1C2A24;
+    --muted: #69786F;
+    --line: rgba(18, 61, 46, .14);
+    --danger: #A63D2F;
+    --radius: 16px;
+    --shadow: 0 18px 40px rgba(18, 61, 46, .10);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 8%, rgba(200, 162, 74, .16), transparent 28rem),
+      radial-gradient(circle at 88% 92%, rgba(18, 61, 46, .10), transparent 32rem),
+      var(--cream);
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4, .serif {
+    font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+    letter-spacing: .02em;
+  }
+  .hidden { display: none !important; }
+  .muted { color: var(--muted); }
+  .eyebrow {
+    margin: 0 0 4px; color: var(--gold-deep); font-size: 12px;
+    letter-spacing: .18em; font-weight: 700;
+  }
+  .btn {
+    appearance: none; border: 1px solid transparent; border-radius: 999px;
+    padding: 9px 18px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    background: transparent; color: var(--forest);
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity: .55; cursor: wait; transform: none; }
+  .btn.primary { background: var(--forest); color: var(--cream); box-shadow: 0 8px 18px rgba(18, 61, 46, .18); }
+  .btn.primary:hover { background: var(--forest-soft); }
+  .btn.ghost { border-color: rgba(246, 242, 231, .35); color: var(--cream); }
+  .btn.ghost:hover { background: rgba(246, 242, 231, .12); }
+  .btn.slim { padding: 7px 15px; font-size: 13px; }
+  .btn.tiny { padding: 4px 10px; font-size: 12px; border-color: var(--line); background: #fff; }
+  input {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px;
+    padding: 11px 14px; font: inherit; color: var(--ink); background: #fff;
+    outline: none; transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200, 162, 74, .18); }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--forest); }
+  label input { margin-top: 6px; }
+
+  /* 登录 */
+  .login-shell {
+    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+  }
+  .login-card {
+    width: min(420px, 100%); background: rgba(255, 255, 255, .82);
+    border: 1px solid rgba(255, 255, 255, .8); border-radius: 24px;
+    padding: 38px 34px 30px; box-shadow: var(--shadow); backdrop-filter: blur(10px);
+    position: relative; overflow: hidden;
+  }
+  .login-card::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 7px;
+    background: linear-gradient(90deg, var(--forest), var(--gold), var(--forest));
+  }
+  .seal {
+    width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--forest); color: var(--gold); font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 26px; font-weight: 700; box-shadow: inset 0 0 0 2px rgba(200, 162, 74, .55);
+  }
+  .login-card h1 { margin: 16px 0 2px; font-size: 30px; color: var(--forest); }
+  .login-card .subtitle { margin: 0 0 26px; color: var(--muted); font-size: 14px; }
+  .login-card form { display: grid; gap: 15px; }
+  .login-card .btn { margin-top: 4px; padding: 12px 18px; }
+  .error { min-height: 22px; margin: 2px 0 0; color: var(--danger); font-size: 13px; }
+  .hint { margin: 20px 0 0; font-size: 12px; color: var(--muted); }
+  .hint code { background: var(--cream-deep); padding: 1px 5px; border-radius: 5px; }
+
+  /* 顶栏与容器 */
+  .topbar {
+    background: var(--forest); color: var(--cream);
+    padding: 16px clamp(20px, 5vw, 48px);
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    box-shadow: 0 10px 30px rgba(18, 61, 46, .16);
+  }
+  .brand-row { display: flex; align-items: center; gap: 14px; }
+  .brand-row .seal { width: 44px; height: 44px; font-size: 21px; background: rgba(246, 242, 231, .08); }
+  .brand-row h1 { margin: 0; font-size: 21px; line-height: 1.2; }
+  .brand-row p { margin: 1px 0 0; font-size: 12px; color: rgba(246, 242, 231, .68); letter-spacing: .12em; }
+  .userbox { display: flex; align-items: center; gap: 14px; font-size: 14px; }
+  .userbox .role {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid rgba(200, 162, 74, .55); color: var(--gold); margin-left: 6px;
+  }
+  .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 70px; }
+  .hero h2 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); color: var(--forest); }
+  .hero p { margin: 0 0 28px; color: var(--muted); }
+  .panel {
+    background: rgba(255, 255, 255, .74); border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px;
+    margin-bottom: 24px;
+  }
+  .panel-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 18px;
+  }
+  .panel-head h3 { margin: 0; font-size: 20px; color: var(--forest); }
+  .panel-head .muted { margin: 0; font-size: 13px; }
+  .create-form { display: flex; gap: 8px; flex-wrap: wrap; }
+  .create-form input { width: 200px; padding: 8px 12px; }
+  .create-form .btn { padding: 8px 16px; }
+
+  /* 班级卡片 */
+  .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .class-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; gap: 10px; min-height: 158px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .class-card::before {
+    content: ""; position: absolute; inset: 0 auto 0 0; width: 5px;
+    background: linear-gradient(180deg, var(--forest), var(--gold));
+    opacity: .55;
+  }
+  .class-card.active { border-color: rgba(200, 162, 74, .7); box-shadow: 0 10px 26px rgba(200, 162, 74, .18); }
+  .class-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-left: 6px; }
+  .class-head h4 { margin: 0; font-size: 17px; color: var(--forest); flex: 1 1 100%; }
+  .class-card p { margin: 0; font-size: 13px; padding-left: 6px; }
+  .code {
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    background: var(--cream); border: 1px dashed var(--gold);
+    color: var(--forest); letter-spacing: .18em; font-size: 13px; font-weight: 700;
+    padding: 3px 9px; border-radius: 7px;
+  }
+  .class-card .btn.slim { align-self: flex-start; margin-left: 6px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  .notice {
+    margin-bottom: 14px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(200, 162, 74, .13); border: 1px solid rgba(200, 162, 74, .35);
+    color: #6d5722; font-size: 13px;
+  }
+
+  /* 周报 */
+  .week-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .week-nav .btn { border-color: var(--line); background: #fff; padding: 7px 13px; font-size: 13px; }
+  .week-nav .btn:hover { border-color: var(--gold); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .stat {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; position: relative; overflow: hidden;
+  }
+  .stat::after {
+    content: ""; position: absolute; right: -18px; top: -18px; width: 52px; height: 52px;
+    border-radius: 50%; background: rgba(200, 162, 74, .13);
+  }
+  .stat-label { margin: 0; font-size: 12px; color: var(--muted); }
+  .stat-value {
+    margin: 2px 0 0; font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 28px; font-weight: 700; color: var(--forest); line-height: 1.2;
+  }
+  .stat-unit { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+  .chart-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 18px 12px; margin-bottom: 18px;
+  }
+  .chart-card h4, .table-wrap h4 { margin: 0 0 14px; font-size: 15px; color: var(--forest); }
+  .chart { display: flex; align-items: flex-end; gap: clamp(6px, 2vw, 18px); padding: 6px 2px 0; }
+  .bar-col { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+  .bar-value { font-size: 11px; font-weight: 700; color: var(--gold-deep); height: 16px; }
+  .bar-track {
+    width: min(44px, 100%); height: 138px; border-radius: 8px;
+    background: linear-gradient(180deg, rgba(18, 61, 46, .04), rgba(18, 61, 46, .09));
+    display: flex; align-items: flex-end; overflow: hidden;
+  }
+  .bar {
+    width: 100%; border-radius: 7px 7px 0 0; height: 0;
+    background: linear-gradient(180deg, var(--gold), var(--gold-deep));
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .22);
+    transition: height .45s cubic-bezier(.22, .8, .3, 1);
+  }
+  .bar-label { font-size: 11px; color: var(--ink); text-align: center; white-space: nowrap; }
+  .bar-active { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .privacy {
+    padding: 14px 18px; border-radius: 12px; margin-bottom: 16px;
+    border: 1px solid rgba(200, 162, 74, .45); background: rgba(200, 162, 74, .12);
+    color: #6d5722; font-size: 13px;
+  }
+  .table-wrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; font-size: 12px; color: var(--muted); font-weight: 600;
+    border-bottom: 1px solid var(--line); padding: 9px 10px; white-space: nowrap;
+  }
+  td { padding: 11px 10px; border-bottom: 1px solid rgba(18, 61, 46, .07); }
+  tbody tr:hover { background: var(--cream); }
+  td.num { font-variant-numeric: tabular-nums; color: var(--forest); }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+    background: var(--forest); color: var(--cream); padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; box-shadow: 0 14px 30px rgba(18, 61, 46, .28);
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; z-index: 30;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 680px) {
+    .topbar { padding: 13px 18px; }
+    .brand-row p { display: none; }
+    .userbox { font-size: 13px; }
+    .wrap { width: calc(100% - 28px); padding-top: 26px; }
+    .panel { padding: 18px; }
+    .create-form input { width: 100%; }
+    .chart { gap: 4px; }
+    .bar-active { display: none; }
+    .bar-label { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+  <main id="login-view" class="login-shell">
+    <section class="login-card">
+      <div class="seal" aria-hidden="true">破</div>
+      <h1>南工破晓</h1>
+      <p class="subtitle">班级学习数据 · 教师工作台</p>
+      <form id="login-form">
+        <label>邮箱
+          <input id="email" type="email" autocomplete="username" required
+                 placeholder="teacher1@poxiao.demo" />
+        </label>
+        <label>密码
+          <input id="password" type="password" autocomplete="current-password"
+                 required placeholder="请输入密码" />
+        </label>
+        <button class="btn primary" type="submit">登录</button>
+        <p id="login-error" class="error" role="alert"></p>
+      </form>
+      <p class="hint">演示账号由 <code>demo_seed.py</code> 生成，运行后见终端输出。<br />
+        请通过 <code>http://localhost:8000</code> 打开本页，而非直接双击文件。</p>
+    </section>
+  </main>
+
+  <div id="dash-view" class="hidden">
+    <header class="topbar">
+      <div class="brand-row">
+        <span class="seal" aria-hidden="true">破</span>
+        <div>
+          <h1>南工破晓</h1>
+          <p>班级工作台 · POXIAO</p>
+        </div>
+      </div>
+      <div class="userbox">
+        <span id="user-name"></span><span id="user-role" class="role"></span>
+        <button id="logout" class="btn ghost" type="button">退出</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h2>你好，<span id="greet-name"></span></h2>
+        <p>查看班级本周的学习投入与复习情况。所有明细仅展示聚合计数，不含笔记或题目内容。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">CLASSES</p>
+            <h3>我的班级</h3>
+          </div>
+          <form id="create-form" class="create-form">
+            <input id="class-name" maxlength="60" placeholder="新班级名称，如 高一(1)班" />
+            <button class="btn primary" type="submit">创建班级</button>
+          </form>
+        </div>
+        <div id="role-note" class="notice hidden">
+          当前为学生账号。教师端仅展示教师管理的班级；学习数据请在 App 内同步。
+        </div>
+        <div id="class-grid" class="class-grid"></div>
+        <p id="class-empty" class="empty hidden">还没有班级。创建班级后会生成 6 位加入码，学生在 App 内输入即可入班。</p>
+      </section>
+
+      <section id="report-panel" class="panel hidden">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">WEEKLY REPORT</p>
+            <h3 id="report-title"></h3>
+            <p id="report-range" class="muted"></p>
+          </div>
+          <div class="week-nav">
+            <button id="prev-week" class="btn" type="button">上一周</button>
+            <button id="this-week" class="btn" type="button">本周</button>
+            <button id="next-week" class="btn" type="button">下一周</button>
+          </div>
+        </div>
+        <div id="stats" class="stats"></div>
+        <div class="chart-card">
+          <h4>每日学习时长（分钟）</h4>
+          <div id="chart" class="chart" aria-label="每日学习时长柱状图"></div>
+        </div>
+        <div id="privacy" class="privacy hidden" role="status"></div>
+        <div id="roster-wrap" class="table-wrap hidden">
+          <h4>学生明细</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>学生</th><th>本周时长</th><th>活跃天数</th><th>复习卡片</th><th>正确率</th>
+              </tr>
+            </thead>
+            <tbody id="roster-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var $ = function (selector) { return document.querySelector(selector); };
+  var state = {
+    token: sessionStorage.getItem("poxiao_token"),
+    user: null,
+    classes: [],
+    currentClassId: null,
+    weekStart: mondayISO(new Date())
+  };
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function toISO(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function fromISO(iso) {
+    var parts = iso.split("-").map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  function addDays(iso, days) {
+    var d = fromISO(iso);
+    d.setDate(d.getDate() + days);
+    return toISO(d);
+  }
+  function mondayISO(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return toISO(x);
+  }
+  var WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+  function weekdayLabel(iso) { return WEEKDAYS[fromISO(iso).getDay()]; }
+
+  var toastTimer = null;
+  function toast(message) {
+    var el = $("#toast");
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2800);
+  }
+
+  async function api(path, options) {
+    options = options || {};
+    var headers = {};
+    if (options.body !== undefined) headers["Content-Type"] = "application/json";
+    if (state.token) headers["Authorization"] = "Bearer " + state.token;
+    var response;
+    try {
+      response = await fetch(path, {
+        method: options.method || "GET",
+        headers: headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+      });
+    } catch (error) {
+      throw new Error("无法连接服务，请确认后端已启动");
+    }
+    var data = {};
+    try { data = await response.json(); } catch (error) { /* 空响应 */ }
+    if (response.status === 401 && !options.allow401) {
+      logout();
+      throw new Error("登录已过期，请重新登录");
+    }
+    if (!response.ok) {
+      if (typeof data.detail === "string") throw new Error(data.detail);
+      if (Array.isArray(data.detail)) throw new Error("输入格式不正确，请检查后重试");
+      throw new Error("请求失败（" + response.status + "）");
+    }
+    return data;
+  }
+
+  function showLogin() {
+    $("#dash-view").classList.add("hidden");
+    $("#login-view").classList.remove("hidden");
+    $("#password").value = "";
+  }
+  function showDashboard() {
+    $("#login-view").classList.add("hidden");
+    $("#dash-view").classList.remove("hidden");
+  }
+  function logout() {
+    state.token = null;
+    state.user = null;
+    state.classes = [];
+    state.currentClassId = null;
+    sessionStorage.removeItem("poxiao_token");
+    $("#report-panel").classList.add("hidden");
+    showLogin();
+  }
+
+  function renderUser() {
+    $("#user-name").textContent = state.user.display_name;
+    $("#greet-name").textContent = state.user.display_name;
+    $("#user-role").textContent = state.user.role === "teacher" ? "教师" : "学生";
+    $("#role-note").classList.toggle("hidden", state.user.role === "teacher");
+    $("#create-form").classList.toggle("hidden", state.user.role !== "teacher");
+  }
+
+  function renderClasses() {
+    var grid = $("#class-grid");
+    grid.replaceChildren();
+    $("#class-empty").classList.toggle("hidden", state.classes.length > 0);
+    state.classes.forEach(function (cls) {
+      var card = document.createElement("article");
+      card.className = "class-card" + (cls.id === state.currentClassId ? " active" : "");
+
+      var head = document.createElement("div");
+      head.className = "class-head";
+      var title = document.createElement("h4");
+      title.textContent = cls.name;
+      head.append(title);
+
+      if (state.user.role === "teacher") {
+        var code = document.createElement("span");
+        code.className = "code";
+        code.textContent = cls.join_code || "";
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "btn tiny";
+        copy.textContent = "复制加入码";
+        copy.addEventListener("click", function (event) {
+          event.stopPropagation();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cls.join_code).then(function () {
+              toast("加入码 " + cls.join_code + " 已复制");
+            }).catch(function () { toast("加入码：" + cls.join_code); });
+          } else {
+            toast("加入码：" + cls.join_code);
+          }
+        });
+        head.append(code, copy);
+      }
+
+      var meta = document.createElement("p");
+      meta.className = "muted";
+      meta.textContent = cls.member_count + " 名学生" +
+        (cls.teacher_name ? " · 任课教师 " + cls.teacher_name : "");
+
+      card.append(head, meta);
+
+      if (state.user.role === "teacher") {
+        var view = document.createElement("button");
+        view.type = "button";
+        view.className = "btn primary slim";
+        view.textContent = cls.id === state.currentClassId ? "正在查看周报" : "查看周报";
+        view.addEventListener("click", function () {
+          state.currentClassId = cls.id;
+          renderClasses();
+          loadReport();
+          $("#report-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        card.append(view);
+      }
+      grid.append(card);
+    });
+  }
+
+  function renderStats(report) {
+    var stats = [
+      ["班级人数", report.total_students, "人"],
+      ["活跃学生", report.active_students, "人"],
+      ["总学习时长", report.total_minutes, "分钟"],
+      ["人均时长", report.avg_minutes_per_active_student, "分钟 / 活跃学生"],
+      ["复习正确率", (report.review_accuracy * 100).toFixed(1),
+        "%（" + report.correct_count + "/" + report.cards_reviewed + " 张卡）"]
+    ];
+    var wrap = $("#stats");
+    wrap.replaceChildren();
+    stats.forEach(function (item) {
+      var card = document.createElement("div");
+      card.className = "stat";
+      var label = document.createElement("p");
+      label.className = "stat-label";
+      label.textContent = item[0];
+      var value = document.createElement("p");
+      value.className = "stat-value";
+      value.textContent = item[1];
+      var unit = document.createElement("p");
+      unit.className = "stat-unit";
+      unit.textContent = item[2];
+      card.append(label, value, unit);
+      wrap.append(card);
+    });
+  }
+
+  function renderChart(daily) {
+    var chart = $("#chart");
+    chart.replaceChildren();
+    var max = Math.max.apply(null, [1].concat(daily.map(function (point) { return point.minutes; })));
+    daily.forEach(function (point) {
+      var col = document.createElement("div");
+      col.className = "bar-col";
+
+      var value = document.createElement("span");
+      value.className = "bar-value";
+      value.textContent = point.minutes;
+
+      var track = document.createElement("div");
+      track.className = "bar-track";
+      track.title = point.date + "：" + point.minutes + " 分钟，" +
+        point.active_students + " 名学生有学习记录";
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = point.minutes === 0 ? "0" :
+        Math.max(4, Math.round(point.minutes / max * 100)) + "%";
+      track.append(bar);
+
+      var label = document.createElement("span");
+      label.className = "bar-label";
+      label.textContent = point.date.slice(5) + " " + weekdayLabel(point.date);
+      var active = document.createElement("span");
+      active.className = "bar-active";
+      active.textContent = point.active_students + " 人活跃";
+
+      col.append(value, track, label, active);
+      chart.append(col);
+    });
+  }
+
+  function renderRoster(report) {
+    var privacy = $("#privacy");
+    var wrap = $("#roster-wrap");
+    if (report.suppressed) {
+      privacy.textContent = "隐私保护：" + report.reason;
+      privacy.classList.remove("hidden");
+      wrap.classList.add("hidden");
+      return;
+    }
+    privacy.classList.add("hidden");
+    wrap.classList.remove("hidden");
+
+    var body = $("#roster-body");
+    body.replaceChildren();
+    if (!report.students.length) {
+      var emptyRow = document.createElement("tr");
+      var emptyCell = document.createElement("td");
+      emptyCell.colSpan = 5;
+      emptyCell.className = "empty";
+      emptyCell.textContent = "本周暂无学习记录";
+      emptyRow.append(emptyCell);
+      body.append(emptyRow);
+      return;
+    }
+    report.students.forEach(function (student) {
+      var row = document.createElement("tr");
+      [student.display_name,
+       student.minutes + " 分钟",
+       student.active_days + " 天",
+       student.cards_reviewed + " 张",
+       (student.accuracy * 100).toFixed(1) + "%"
+      ].forEach(function (text, index) {
+        var cell = document.createElement("td");
+        cell.textContent = text;
+        if (index > 0) cell.className = "num";
+        row.append(cell);
+      });
+      body.append(row);
+    });
+  }
+
+  function renderReport(report) {
+    $("#report-title").textContent = report.class_name;
+    $("#report-range").textContent = "统计周期：" + report.week_start + " 至 " + report.week_end;
+    renderStats(report);
+    renderChart(report.daily);
+    renderRoster(report);
+  }
+
+  async function loadReport() {
+    var cls = state.classes.find(function (item) { return item.id === state.currentClassId; });
+    if (!cls || !state.user || state.user.role !== "teacher") return;
+    $("#report-panel").classList.remove("hidden");
+    $("#report-title").textContent = cls.name;
+    $("#report-range").textContent = "统计周期：" + state.weekStart + " 至 " + addDays(state.weekStart, 6);
+    try {
+      var report = await api("/api/classes/" + cls.id +
+        "/weekly-report?week_start=" + encodeURIComponent(state.weekStart));
+      renderReport(report);
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  async function loadClasses() {
+    try {
+      state.classes = await api("/api/classes");
+    } catch (error) {
+      state.classes = [];
+      toast(error.message);
+    }
+    var exists = state.classes.some(function (item) { return item.id === state.currentClassId; });
+    if (!exists) state.currentClassId = state.classes.length ? state.classes[0].id : null;
+    renderClasses();
+    if (state.user.role === "teacher" && state.currentClassId) {
+      await loadReport();
+    } else {
+      $("#report-panel").classList.add("hidden");
+    }
+  }
+
+  async function boot() {
+    if (!state.token) { showLogin(); return; }
+    try {
+      state.user = await api("/api/me");
+      showDashboard();
+      renderUser();
+      await loadClasses();
+    } catch (error) {
+      showLogin();
+    }
+  }
+
+  $("#login-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    $("#login-error").textContent = "";
+    var button = $("#login-form").querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+      var data = await api("/api/auth/login", {
+        method: "POST",
+        allow401: true,
+        body: {
+          email: $("#email").value.trim(),
+          password: $("#password").value
+        }
+      });
+      state.token = data.token;
+      state.user = data.user;
+      sessionStorage.setItem("poxiao_token", data.token);
+      showDashboard();
+      renderUser();
+      await loadClasses();
+    } catch (error) {
+      $("#login-error").textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#logout").addEventListener("click", function () {
+    logout();
+    toast("已退出登录");
+  });
+
+  $("#create-form").addEventListener("submit", async function (event) {
+    event.preventDefault();
+    var input = $("#class-name");
+    var name = input.value.trim();
+    if (!name) return;
+    try {
+      var created = await api("/api/classes", { method: "POST", body: { name: name } });
+      input.value = "";
+      state.currentClassId = created.id;
+      toast("班级已创建，加入码：" + created.join_code);
+      await loadClasses();
+      $("#report-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+
+  $("#prev-week").addEventListener("click", function () {
+    state.weekStart = addDays(state.weekStart, -7);
+    loadReport();
+  });
+  $("#next-week").addEventListener("click", function () {
+    state.weekStart = addDays(state.weekStart, 7);
+    loadReport();
+  });
+  $("#this-week").addEventListener("click", function () {
+    state.weekStart = mondayISO(new Date());
+    loadReport();
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

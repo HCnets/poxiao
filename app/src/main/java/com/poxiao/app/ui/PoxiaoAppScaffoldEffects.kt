@@ -62,7 +62,7 @@ internal fun PoxiaoAppScaffoldEffects(
                 }
 
                 overlayPage != null -> {
-                    overlayPage = null
+                    closeOverlay()
                 }
 
                 section != PrimarySection.Home -> {

@@ -101,6 +101,14 @@ data class MemoryState(
     val lapses: Int,
     val mastery: Double,
     val updatedAt: Long,
+    /**
+     * 生成该状态的调度器版本。
+     * - "fsrs6-v1"：FSRS-6（默认）；
+     * - "fsrs45-v1"：旧版 FSRS-4.5 兼容实现。
+     *
+     * 只做审计与迁移提示，不参与公式计算。
+     */
+    val schedulerVersion: String = "fsrs6-v1",
 ) {
     init {
         require(cardId.isNotBlank()) { "cardId must not be blank" }
@@ -167,6 +175,8 @@ data class AnswerRecord(
     val correct: Boolean,
     val latencyMs: Long,
     val answeredAt: Long = System.currentTimeMillis(),
+    /** 本次作答写入的调度器版本；老数据为 null，读取方按 FSRS-4.5 兼容解释。 */
+    val schedulerVersion: String? = null,
 ) {
     init {
         require(latencyMs >= 0) { "latencyMs must be >= 0" }
@@ -203,6 +213,20 @@ data class DailyPlan(
     val totalMinutes: Int,
     val overloaded: Boolean,
     val summary: String = "",
+    /** 预留的缓冲分钟数；60 分钟基线默认留 10%–15%。 */
+    val bufferMinutes: Int = 0,
+    /** 新学分钟数，供 UI 展示三类时间分配。 */
+    val newMinutes: Int = 0,
+    /** 到期复习分钟数。 */
+    val reviewMinutes: Int = 0,
+    /** 刷题/模拟分钟数。 */
+    val practiceMinutes: Int = 0,
+    /** 到期复习积压占每日预算的比例；>0.5 时新学暂停。 */
+    val backlogRatio: Double = 0.0,
+    /** 是否为 5 分钟最低版计划。 */
+    val minimumMode: Boolean = false,
+    /** 因预算不足被顺延的到期卡数量。 */
+    val deferredReviews: Int = 0,
 )
 
 /** 单卡证据快照。 */

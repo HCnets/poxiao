@@ -4,15 +4,31 @@ package com.poxiao.app.ui
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.poxiao.app.ui.dawn.DawnBackground
+import com.poxiao.app.ui.dawn.DawnMasthead
+import com.poxiao.app.ui.dawn.DawnTodaySection
 import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.review.ReviewPlannerSeed
 import com.poxiao.app.ui.theme.PoxiaoThemeState
+import com.poxiao.app.ui.home.CampusHomeScreen
 
 import com.poxiao.app.ui.unified.HomeSnapshotSummary
 
@@ -45,6 +61,7 @@ internal fun HomeScreenContent(
     onOpenTodoPending: (TodoFilter) -> Unit,
     onOpenReviewPlanner: () -> Unit,
     onOpenPomodoro: () -> Unit,
+    onOpenZhijing: () -> Unit,
     onOpenScheduleExamWeek: () -> Unit,
     onOpenWorkflowCenter: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -60,88 +77,19 @@ internal fun HomeScreenContent(
     onSelectModuleSize: (HomeModule, HomeModuleSize) -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
     isToxicInterviewMode: Boolean = false,
-) {
-    ScreenColumn {
-        item {
-            HomeWelcomeCard(
-                todayLabel = todayLabel,
-                contextGreeting = contextGreeting,
-                homeEditMode = homeEditMode,
-                nextCourseSubtitle = welcomeSummary.nextCourseSubtitle,
-                priorityTodoTitle = welcomeSummary.priorityTodoTitle,
-                urgentReviewTitle = welcomeSummary.urgentReviewTitle,
-                pomodoroSubtitle = welcomeSummary.pomodoroSubtitle,
-                onToggleEditMode = onToggleEditMode,
-                onOpenScheduleDay = onOpenScheduleDay,
-                onOpenTodoPending = onOpenTodoPending,
-                onOpenReviewPlanner = onOpenReviewPlanner,
-                onOpenPomodoro = onOpenPomodoro,
-                capabilities = capabilities,
-                isToxicInterviewMode = isToxicInterviewMode,
-            )
-        }
-        item {
-            HomeSnapshotCard(
-                summary = snapshotSummary,
-                onOpenWorkflowCenter = onOpenWorkflowCenter,
-            )
-        }
-        item {
-            HomeSearchPanel(
-                searchQuery = searchQuery,
-                heroAccent = PoxiaoThemeState.palette.primary,
-                searchHistory = searchHistory,
-                quickKeywords = quickKeywords,
-                localSearchResults = localSearchResults,
-                gradeSearchResults = gradeSearchResults,
-                gradeSearchLoading = gradeSearchLoading,
-                gradeSearchStatus = gradeSearchStatus,
-                onSearchQueryChange = onSearchQueryChange,
-                onSelectHistory = onSelectHistory,
-                onClearHistory = onClearHistory,
-                onSelectKeyword = onSelectKeyword,
-                onResultClick = onSearchResultClick,
-                capabilities = capabilities,
-            )
-        }
-        item {
-            HomeWorkbenchHeader(
-                homeEditMode = homeEditMode,
-                visibleModulesCount = visibleModules.size,
-            )
-        }
-        if (homeEditMode) item {
-            HomeWorkbenchEditorCard(
-                visibleModules = visibleModules,
-                moduleSizes = moduleSizes,
-                draggingModule = draggingModule,
-                dragOffsetY = dragOffsetY,
-                dragSwapThreshold = dragSwapThreshold,
-                onToggleModuleVisibility = onToggleModuleVisibility,
-                onDragStart = onDragStart,
-                onDragCancel = onDragCancel,
-                onDragEnd = onDragEnd,
-                onDragMove = onDragMove,
-                onSelectModuleSize = onSelectModuleSize,
-            )
-        }
-        
-        // 性能优化：将单个 item 包裹所有模块改为 items 遍历，实现 LazyColumn 的按需渲染和节点复用
-        items(
-            count = moduleRows.size,
-            key = { index -> moduleRows[index].joinToString { it.name } },
-            contentType = { "HomeModuleRow" }
-        ) { index ->
-            val rowModules = moduleRows[index]
-            HomeModuleRow(
-                rowModules = rowModules,
-                globalIndex = index,
-                renderHomeModule = renderHomeModule
-            )
-        }
-        
-        item {
-            Spacer(modifier = Modifier.height(24.dp)) // 为底部留出呼吸空间
-        }
-    }
+ ) {
+    val shortGreeting = contextGreeting
+        .substringBefore('，')
+        .substringBefore(',')
+        .ifBlank { "你好" }
+        .let { if (it.endsWith("好")) "$it！" else it }
+    CampusHomeScreen(
+        todayLabel = todayLabel,
+        greeting = shortGreeting,
+        onOpenScheduleDay = onOpenScheduleDay,
+        onOpenTodoPending = { onOpenTodoPending(TodoFilter.All) },
+        onOpenZhijing = onOpenZhijing,
+        onOpenPomodoro = onOpenPomodoro,
+    )
 }
+

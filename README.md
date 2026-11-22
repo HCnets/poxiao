@@ -364,6 +364,32 @@
 - `录入入口补齐`：补齐复习页、课表页等自定义项目录入入口，提升真实数据进入主链的效率。
 - `执行能力升级`：继续强化工作流中心、动态重排、行动编排与闭环执行能力。
 
+---
+
+## 知径 D7：备份、恢复与交接文档
+
+知径（日课）模块新增了独立的商业化底座 `com.poxiao.app.zhijing.platform`：
+
+- 版本化 JSON 备份/恢复/导出/删除，覆盖 `zhijing.db` 的 19 张表；
+- 恢复前做版本、重复 ID、唯一键、真题库外键校验，事务内全量替换；
+- 只操作 `zhijing.db`，不触碰主库笔记、待办、课表与教师端数据库。
+
+文档入口：
+
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)：分层、包结构、备份链路与边界
+- [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md)：19 张表逐列说明与备份 JSON 映射
+- [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md)：导出/恢复/删除、迁移到新设备、常见错误
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md)：构建测试、教师端启动、备份运维、迁移排障
+- [`docs/ACCESSIBILITY_375_DARK_CHECKLIST.md`](docs/ACCESSIBILITY_375_DARK_CHECKLIST.md)：逐屏无障碍/375dp/深色审计与精确 Compose 改动
+- [`docs/PERFORMANCE_CHECKLIST.md`](docs/PERFORMANCE_CHECKLIST.md)：JVM 宽上限证据与真机冷启动/帧率清单
+
+测试：
+
+```bat
+gradlew.bat :app:testHitszDebugUnitTest --tests "com.poxiao.app.zhijing.platform.*"
+```
+
+
 <br>
 <div align="center">
   <sub>Built with ❤️ by AI & Human pair programming. Let the campus app breathe.</sub>

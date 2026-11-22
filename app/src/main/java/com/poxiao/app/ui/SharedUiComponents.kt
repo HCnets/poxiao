@@ -1,5 +1,6 @@
 package com.poxiao.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -76,19 +77,18 @@ internal fun GlassCard(
 ) {
     val palette = PoxiaoThemeState.palette
     val densityPreset = LocalUiDensityPreset.current
-    LiquidGlassCard(
+    Surface(
         modifier = modifier.fillMaxWidth(),
-        cornerRadius = 24.dp * densityPreset.scale,
-        contentPadding = PaddingValues(24.dp * densityPreset.scale),
-        tint = palette.card,
-        borderColor = palette.cardBorder,
-        glowColor = palette.cardGlow,
-        blurRadius = 6.dp,
-        refractionHeight = 6.dp,
-        refractionAmount = 8.dp,
-        highlightAlpha = 0.5f,
-        content = content,
-    )
+        shape = RoundedCornerShape(24.dp * densityPreset.scale),
+        color = palette.card,
+        border = BorderStroke(1.dp, palette.cardBorder),
+        shadowElevation = 1.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp * densityPreset.scale),
+            content = content,
+        )
+    }
 }
 
 @Composable

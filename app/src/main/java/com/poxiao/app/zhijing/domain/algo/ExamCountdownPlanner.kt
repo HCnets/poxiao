@@ -9,6 +9,8 @@ import com.poxiao.app.zhijing.domain.model.PlanItemKind
 import com.poxiao.app.zhijing.domain.model.PlanItemStatus
 import com.poxiao.app.zhijing.domain.model.ReviewGrade
 import com.poxiao.app.zhijing.domain.model.ZhijingConfig
+import com.poxiao.app.zhijing.domain.plan.PlanItemV2
+import com.poxiao.app.zhijing.domain.plan.PlanSourceType
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.max
@@ -99,6 +101,41 @@ class ExamCountdownPlanner(
     ): DailyPlan = plan(today, target, cards, now).plans.firstOrNull()
         ?: DailyPlan(today, emptyList(), 0, false, "暂无计划")
 
+    /**
+     * D3 兼容：把旧计划项转换为 v2 计划项，供课表空档/容量重排接管。
+     *
+     * 旧 [PlanItem] 没有真实时间片，这里按调用方给定的开始分钟打包，
+     * 稳定 id 与 [PlanItemV2.stableId] 一致，不改变旧数据。
+     */
+    fun toPlanItemV2(
+        item: PlanItem,
+        targetId: String,
+        startMinute: Int,
+        sourceType: PlanSourceType = PlanSourceType.AUTO,
+        sortKey: Long = 0L,
+    ): PlanItemV2 {
+        require(targetId.isNotBlank()) { "targetId must not be blank" }
+        val minutes = item.minutes.coerceIn(1, 1440)
+        val start = startMinute.coerceIn(0, 1440 - minutes)
+        return PlanItemV2(
+            id = PlanItemV2.stableId(targetId, item.cardId),
+            targetId = targetId,
+            sourceId = item.cardId,
+            planDate = item.planDate,
+            startMinute = start,
+            endMinute = start + minutes,
+            locked = false,
+            sourceType = sourceType,
+            originDate = item.planDate,
+            sortKey = sortKey,
+            courseName = "",
+            kind = item.kind,
+            status = item.status,
+            reason = item.reason,
+            priority = item.priority,
+        )
+    }
+
     private fun planDay(
         date: LocalDate,
         target: ExamTarget,
@@ -122,6 +159,7 @@ class ExamCountdownPlanner(
                 .thenBy { it.first.card.id })
 
         val items = mutableListOf<PlanItem>()
+        val courseCount = cards.map { it.card.courseName }.distinct().size
         val courseMinutes = mutableMapOf<String, Int>()
         var totalMinutes = 0
         var newMinutes = 0
@@ -136,8 +174,10 @@ class ExamCountdownPlanner(
 
             if (!dueItem) {
                 if (totalMinutes + minutes > capacity) return
-                if (courseUsed + minutes > (capacity * config.maxCourseSharePerDay).roundToInt()) return
-                if (isNew && newMinutes + minutes > (capacity * config.maxNewCardShare).roundToInt()) return
+                // 单课程时不做“单课程占比”限制，否则一门课永远排不进一天。
+                if (courseCount > 1 && courseUsed + minutes > (capacity * config.maxCourseSharePerDay).roundToInt()) return
+                // 第一张新卡必须放行：否则 20 分钟/天的新用户会被“新卡占比”卡成 0 项。
+                if (isNew && newMinutes > 0 && newMinutes + minutes > (capacity * config.maxNewCardShare).roundToInt()) return
             }
 
             items += PlanItem(
@@ -219,6 +259,8 @@ class ExamCountdownPlanner(
         val card = pair.card
         val mastery = pair.state?.mastery
         return when {
+            pair.state == null && pair.examWeight >= 1.5 ->
+                "新卡练习：真题高频考点，先建立第一遍记忆"
             pair.state == null -> "新卡练习：先建立第一遍记忆"
             sprint && pair.examWeight >= 1.5 -> "考前模拟：${daysLeft} 天后考试，优先高频考点"
             pair.lastGrade == ReviewGrade.AGAIN -> "错题回炉：上次答错，今天再试一次"

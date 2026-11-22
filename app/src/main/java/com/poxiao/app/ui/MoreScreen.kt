@@ -64,6 +64,7 @@ internal fun MoreScreen(
     onOpenExportCenter: () -> Unit,
     onOpenPreferences: () -> Unit,
     onOpenVocab: () -> Unit = {},
+    onOpenZhijing: () -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val palette = PoxiaoThemeState.palette
@@ -91,6 +92,7 @@ internal fun MoreScreen(
         onOpenExportCenter,
         onOpenPreferences,
         onOpenVocab,
+        onOpenZhijing,
         capabilities,
     ) {
         buildMoreNavigationContent(
@@ -104,6 +106,7 @@ internal fun MoreScreen(
             onOpenExportCenter = onOpenExportCenter,
             onOpenPreferences = onOpenPreferences,
             onOpenVocab = onOpenVocab,
+            onOpenZhijing = onOpenZhijing,
             capabilities = capabilities,
         )
     }
@@ -193,7 +196,7 @@ internal fun MoreScreen(
                 .statusBarsPadding()
                 .padding(top = (20.dp * densityPreset.scale) * (1f - headerCollapseFraction))
                 .padding(horizontal = 18.dp * densityPreset.scale)
-                .background(palette.card.copy(alpha = 0.85f * headerCollapseFraction))
+                .background(palette.card)
                 .height(headerHeight),
             verticalArrangement = Arrangement.Bottom,
         ) {
@@ -201,6 +204,7 @@ internal fun MoreScreen(
                 "更多",
                 style = MaterialTheme.typography.headlineMedium,
                 color = palette.ink.copy(alpha = 1f - headerCollapseFraction * 0.2f),
+                modifier = Modifier.padding(start = 48.dp * densityPreset.scale),
             )
         }
     }

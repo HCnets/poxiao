@@ -6,7 +6,8 @@ rem Poxiao poster generator launcher
 rem Edit API_KEY only, then double click this bat.
 rem ============================================================
 
-set "API_KEY=sk-HSUnkAxIZ3ruJg8yDzS7syG78cUJ5vcWWmLsnmBUQo4wimSZ"
+set "API_KEY=%POXIAO_IMAGE_API_KEY%"
+if "%API_KEY%"=="" set "API_KEY=PUT_YOUR_API_KEY_HERE"
 set "BASE_URL=https://api.xiaomeihua.cn"
 set "API_PATH=/v1/chat/completions"
 set "MODEL=gpt-image-2"

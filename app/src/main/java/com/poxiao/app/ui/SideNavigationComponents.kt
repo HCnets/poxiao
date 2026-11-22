@@ -89,21 +89,21 @@ internal fun SideNavToggleButton(
     val palette = PoxiaoThemeState.palette
     val stylePreset = LocalLiquidGlassStylePreset.current
     val tint = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.2f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.025f)
+        LiquidGlassStylePreset.Aura -> palette.card
+        LiquidGlassStylePreset.Glacier -> palette.card
         LiquidGlassStylePreset.Obsidian -> palette.primary.copy(alpha = 0.14f)
     }
     val border = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.24f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.34f)
+        LiquidGlassStylePreset.Aura -> palette.ink.copy(alpha = 0.16f)
+        LiquidGlassStylePreset.Glacier -> palette.ink.copy(alpha = 0.16f)
         LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.28f)
     }
     val glow = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.04f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.03f)
+        LiquidGlassStylePreset.Aura -> Color.Transparent
+        LiquidGlassStylePreset.Glacier -> Color.Transparent
         LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.12f)
     }
-    val lineColor = if (expanded) palette.primary else palette.pillOn
+    val lineColor = if (expanded) palette.primary else palette.ink.copy(alpha = 0.82f)
     val interactionSource = remember { MutableInteractionSource() }
 
     LiquidGlassSurface(
@@ -186,21 +186,6 @@ internal fun SideNavigationDrawer(
     val scrimAlpha = 0.28f * progress
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val panelTint = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.2f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.03f)
-        LiquidGlassStylePreset.Obsidian -> palette.primary.copy(alpha = 0.12f)
-    }
-    val panelBorder = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.24f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.34f)
-        LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.28f)
-    }
-    val panelGlow = when (stylePreset) {
-        LiquidGlassStylePreset.Aura -> Color.White.copy(alpha = 0.04f)
-        LiquidGlassStylePreset.Glacier -> Color.White.copy(alpha = 0.025f)
-        LiquidGlassStylePreset.Obsidian -> palette.secondary.copy(alpha = 0.14f)
-    }
     Box(
         modifier = modifier.drawWithContent {
             if (progress > 0.001f) {
@@ -239,18 +224,12 @@ internal fun SideNavigationDrawer(
                 ),
         )
 
-        LiquidGlassSurface(
+        Surface(
             modifier = panelModifier,
-            cornerRadius = 0.dp,
-            shapeOverride = RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp),
-            contentPadding = PaddingValues(0.dp),
-            tint = panelTint,
-            borderColor = panelBorder,
-            glowColor = panelGlow,
-            blurRadius = 32.dp,
-            refractionHeight = 16.dp,
-            refractionAmount = 24.dp,
-            surfaceRole = RenderSurfaceRole.SidePanel,
+            shape = RoundedCornerShape(topEnd = 32.dp, bottomEnd = 32.dp),
+            color = Color.White,
+            border = BorderStroke(1.dp, Color(0xFFE6EDF7)),
+            shadowElevation = 18.dp,
         ) {
             LazyColumn(
                 modifier = Modifier
@@ -261,7 +240,7 @@ internal fun SideNavigationDrawer(
                         start = 16.dp,
                         end = 16.dp
                     ),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 item {
                     SideNavHeader(
@@ -300,6 +279,38 @@ internal fun SideNavigationDrawer(
                         accent = PoxiaoThemeState.palette.ambientGlow,
                         active = currentOverlay == OverlayPage.ReviewPlanner,
                         onClick = { onOpenOverlay(OverlayPage.ReviewPlanner) },
+                    )
+                }
+                item {
+                    SideNavEntry(
+                        title = "日课",
+                        accent = PoxiaoThemeState.palette.primary,
+                        active = currentOverlay == OverlayPage.Zhijing,
+                        onClick = { onOpenOverlay(OverlayPage.Zhijing) },
+                    )
+                }
+                item {
+                    SideNavEntry(
+                        title = "学习日报",
+                        accent = PoxiaoThemeState.palette.secondary,
+                        active = currentOverlay == OverlayPage.DailyReport,
+                        onClick = { onOpenOverlay(OverlayPage.DailyReport) },
+                    )
+                }
+                item {
+                    SideNavEntry(
+                        title = "班级共学",
+                        accent = PoxiaoThemeState.palette.islandEnd,
+                        active = currentOverlay == OverlayPage.Classroom,
+                        onClick = { onOpenOverlay(OverlayPage.Classroom) },
+                    )
+                }
+                item {
+                    SideNavEntry(
+                        title = "数据与备份",
+                        accent = PoxiaoThemeState.palette.softText,
+                        active = currentOverlay == OverlayPage.Backup,
+                        onClick = { onOpenOverlay(OverlayPage.Backup) },
                     )
                 }
                 if (capabilities.canShowInsights) {
@@ -544,7 +555,7 @@ private fun SideNavEntry(
     icon: ImageVector? = null,
 ) {
     val palette = PoxiaoThemeState.palette
-    val shape = RoundedCornerShape(26.dp)
+    val shape = RoundedCornerShape(20.dp)
     val backgroundBrush = if (active) {
         SolidColor(accent.copy(alpha = 0.12f))
     } else {
@@ -564,8 +575,8 @@ private fun SideNavEntry(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
@@ -575,23 +586,23 @@ private fun SideNavEntry(
                     border = BorderStroke(1.dp, accent.copy(alpha = if (active) 0.32f else 0.2f)),
                 ) {
                     Box(
-                        modifier = Modifier.size(if (active) 42.dp else 38.dp),
+                        modifier = Modifier.size(if (active) 36.dp else 32.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
                             tint = if (active) accent else palette.ink.copy(alpha = 0.88f),
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
             } else {
                 Box(
                     modifier = Modifier
-                        .width(14.dp)
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .width(10.dp)
+                        .height(26.dp)
+                        .clip(RoundedCornerShape(6.dp))
                         .background(
                             Brush.verticalGradient(
                                 listOf(
@@ -604,11 +615,11 @@ private fun SideNavEntry(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = palette.ink,
                 )
                 if (subtitle.isNotBlank()) {
