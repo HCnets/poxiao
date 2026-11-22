@@ -123,7 +123,7 @@ private val tShortDate = DateTimeFormatter.ofPattern("M月d日")
 private val tWeekday = arrayOf("周一", "周二", "周三", "周四", "周五", "周六", "周日")
 
 private enum class TodoRoute { List, Editor, Focus }
-private enum class TodoFilterDialog { QUADRANT, LIST, GOAL, TAG, DATE }
+private enum class TodoFilterDialog { QUADRANT, LIST, GOAL, TAG, DATE, MORE }
 private enum class TodoEditorPicker { DUE, REMINDER, REPEAT, LIST }
 private enum class TodoListFilter(val label: String) {
     TODAY("今天"),
@@ -151,6 +151,8 @@ internal fun CampusTodoScreen(
     var filterGoal by remember { mutableStateOf("全部") }
     var filterTag by remember { mutableStateOf<String?>(null) }
     var filterDate by remember { mutableStateOf("全部") }
+    var filterPriority by remember { mutableStateOf<TodoPriority?>(null) }
+    var filterStatus by remember { mutableStateOf("全部") }
     val scope = rememberCoroutineScope()
 
     fun reload() {
@@ -212,7 +214,8 @@ internal fun CampusTodoScreen(
     }
 
     val filtered = remember(
-        tasks.toList(), filter, filterQuadrant, filterList, filterGoal, filterTag, filterDate, now,
+        tasks.toList(), filter, filterQuadrant, filterList, filterGoal, filterTag, filterDate,
+        filterPriority, filterStatus, now,
     ) {
         tasks.toList()
             .filter { task ->
@@ -237,6 +240,14 @@ internal fun CampusTodoScreen(
                 }
             }
             .filter { task -> filterTag == null || filterTag in task.tags }
+            .filter { task -> filterPriority == null || task.priority == filterPriority }
+            .filter { task ->
+                when (filterStatus) {
+                    "未完成" -> !task.done
+                    "已完成" -> task.done
+                    else -> true
+                }
+            }
             .filter { task ->
                 when (filterDate) {
                     "今天" -> {
@@ -346,6 +357,8 @@ internal fun CampusTodoScreen(
             goal = filterGoal,
             tag = filterTag,
             date = filterDate,
+            priority = filterPriority,
+            status = filterStatus,
             allTags = allTags,
             allLists = allLists,
             resultCount = filtered.size,
@@ -354,10 +367,13 @@ internal fun CampusTodoScreen(
             onGoal = { filterGoal = it },
             onTag = { filterTag = it },
             onDate = { filterDate = it },
+            onPriority = { filterPriority = it },
+            onStatus = { filterStatus = it },
             onApply = {
                 showFilter = false
                 if (filterDate != "全部" || filterQuadrant != null || filterList != null ||
-                    filterTag != null || filterGoal != "全部"
+                    filterTag != null || filterGoal != "全部" || filterPriority != null ||
+                    filterStatus != "全部"
                 ) {
                     filter = TodoListFilter.ALL
                 }
@@ -1621,6 +1637,8 @@ private fun CampusTodoFilterSheet(
     goal: String,
     tag: String?,
     date: String,
+    priority: TodoPriority?,
+    status: String,
     allTags: List<String>,
     allLists: List<String>,
     resultCount: Int,
@@ -1629,6 +1647,8 @@ private fun CampusTodoFilterSheet(
     onGoal: (String) -> Unit,
     onTag: (String?) -> Unit,
     onDate: (String) -> Unit,
+    onPriority: (TodoPriority?) -> Unit,
+    onStatus: (String) -> Unit,
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -1651,6 +1671,7 @@ private fun CampusTodoFilterSheet(
                     "↻ 重置",
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.White).clickable {
                         onQuadrant(null); onList(null); onGoal("全部"); onTag(null); onDate("全部")
+                        onPriority(null); onStatus("全部")
                     }.padding(horizontal = 8.dp, vertical = 5.dp),
                     style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TSoft),
                 )
@@ -1670,8 +1691,13 @@ private fun CampusTodoFilterSheet(
             FilterSheetRow(Icons.Outlined.EditCalendar, "日历", "按日期范围筛选", date) {
                 dialog = TodoFilterDialog.DATE
             }
-            FilterSheetRow(Icons.Outlined.Tune, "更多筛选", "优先级、状态、学科等", "展开") {
-                onDate(cycle(date, listOf("全部", "今天", "本周", "逾期")))
+            FilterSheetRow(
+                Icons.Outlined.Tune,
+                "更多筛选",
+                "优先级、状态、学科等",
+                listOfNotNull(priority?.title, status.takeIf { it != "全部" }).joinToString(" · ").ifBlank { "展开" },
+            ) {
+                dialog = TodoFilterDialog.MORE
             }
             Text("常用组合", style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TInk))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -1698,6 +1724,7 @@ private fun CampusTodoFilterSheet(
                     TodoFilterDialog.GOAL -> "专注目标"
                     TodoFilterDialog.TAG -> "标签"
                     TodoFilterDialog.DATE -> "日历"
+                    TodoFilterDialog.MORE -> "更多筛选"
                 }
                 val options: List<Pair<String, () -> Unit>> = when (activeDialog) {
                     TodoFilterDialog.QUADRANT -> buildList {
@@ -1718,6 +1745,13 @@ private fun CampusTodoFilterSheet(
                     TodoFilterDialog.DATE -> listOf("全部", "今天", "本周", "逾期").map { item ->
                         item to { onDate(item); dialog = null }
                     }
+                    TodoFilterDialog.MORE -> buildList {
+                        add("全部优先级" to { onPriority(null); dialog = null })
+                        TodoPriority.entries.forEach { p -> add(p.title to { onPriority(p); dialog = null }) }
+                        add("全部状态" to { onStatus("全部"); dialog = null })
+                        add("未完成" to { onStatus("未完成"); dialog = null })
+                        add("已完成" to { onStatus("已完成"); dialog = null })
+                    }
                 }
                 val selectedValue = when (activeDialog) {
                     TodoFilterDialog.QUADRANT -> quadrant?.title ?: "全部"
@@ -1725,6 +1759,7 @@ private fun CampusTodoFilterSheet(
                     TodoFilterDialog.GOAL -> goal
                     TodoFilterDialog.TAG -> tag ?: "全部"
                     TodoFilterDialog.DATE -> date
+                    TodoFilterDialog.MORE -> priority?.title ?: status
                 }
                 AlertDialog(
                     onDismissRequest = { dialog = null },
