@@ -24,6 +24,7 @@ internal fun BoxScope.PoxiaoAppScaffoldControls(
         if (section != PrimarySection.Home &&
             section != PrimarySection.Schedule &&
             section != PrimarySection.Todo &&
+            section != PrimarySection.Paper &&
             section != PrimarySection.Pomodoro
         ) {
             SideNavToggleButton(
@@ -53,10 +54,12 @@ internal fun BoxScope.PoxiaoAppScaffoldControls(
                 .zIndex(4f),
         )
 
+        val dockSections = sectionOrder.filter { it != PrimarySection.Pomodoro }
+        val dockCurrent = if (section == PrimarySection.Pomodoro) PrimarySection.Todo else section
         BottomDock(
-            current = section,
+            current = dockCurrent,
             onSelect = controlActions.onSelectBottomSection,
-            items = sectionOrder,
+            items = dockSections,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(

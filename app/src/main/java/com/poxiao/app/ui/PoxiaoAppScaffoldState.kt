@@ -62,6 +62,7 @@ internal fun rememberPoxiaoAppScaffoldState(
                 add(PrimarySection.Schedule)
             }
             add(PrimarySection.Todo)
+            add(PrimarySection.Paper)
             add(PrimarySection.Pomodoro)
             add(PrimarySection.More)
         }

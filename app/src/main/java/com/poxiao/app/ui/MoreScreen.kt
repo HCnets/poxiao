@@ -201,7 +201,7 @@ internal fun MoreScreen(
             verticalArrangement = Arrangement.Bottom,
         ) {
             Text(
-                "更多",
+                "我的",
                 style = MaterialTheme.typography.headlineMedium,
                 color = palette.ink.copy(alpha = 1f - headerCollapseFraction * 0.2f),
                 modifier = Modifier.padding(start = 48.dp * densityPreset.scale),

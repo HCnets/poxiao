@@ -424,6 +424,9 @@ internal fun PoxiaoSectionHost(
                                 active = active,
                                 onOpenPomodoro = { section = PrimarySection.Pomodoro },
                             )
+                            PrimarySection.Paper -> com.poxiao.app.zhijing.ui.paper.CampusPaperTabScreen(
+                                modifier = Modifier.fillMaxSize(),
+                            )
                             PrimarySection.Pomodoro -> CampusPomodoroScreen(
                                 active = active,
                                 onOpenTodo = { section = PrimarySection.Todo },

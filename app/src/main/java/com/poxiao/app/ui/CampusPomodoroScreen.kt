@@ -324,6 +324,7 @@ internal fun CampusPomodoroScreen(
     if (showBind) {
         PomodoroBindSheet(
             onDismiss = { showBind = false },
+            onAddTask = { showBind = false; onOpenTodo() },
             initialTask = boundTask,
             onConfirm = { task, goal, auto, reminder, done, screen ->
                 boundTask = task?.title ?: boundTask
@@ -795,6 +796,7 @@ private fun PTile(
 @Composable
 private fun PomodoroBindSheet(
     onDismiss: () -> Unit,
+    onAddTask: () -> Unit,
     initialTask: String,
     onConfirm: (TodoTask?, Int, Boolean, Boolean, Boolean, Boolean) -> Unit,
 ) {
@@ -881,6 +883,19 @@ private fun PomodoroBindSheet(
                         modifier = Modifier.size(24.dp),
                     ) { Icon(Icons.Rounded.Add, contentDescription = null, tint = PBlue, modifier = Modifier.size(14.dp)) }
                 }
+            }
+            Surface(
+                onClick = onAddTask,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                color = PBlueSoft,
+            ) {
+                Text(
+                    "+ 添加新任务",
+                    modifier = Modifier.padding(vertical = 9.dp),
+                    textAlign = TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = PBlueDeep),
+                )
             }
             Text("更多设置", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = PInk))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

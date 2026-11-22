@@ -101,6 +101,7 @@ fun CampusPaperLibraryScreen(
     onOpenPaper: (String) -> Unit,
     onOpenCoverage: (String) -> Unit,
     onOpenMock: (String) -> Unit = {},
+    showBack: Boolean = true,
     viewModel: PaperViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsState()
@@ -151,7 +152,7 @@ fun CampusPaperLibraryScreen(
         contentPadding = PaddingValues(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { CampusPaperHeader(onBack = onBack) }
+        item { CampusPaperHeader(onBack = onBack, showBack = showBack) }
         item {
             CampusImportHero(
                 importing = state.importing,
@@ -357,7 +358,7 @@ fun CampusPaperLibraryScreen(
 }
 
 @Composable
-private fun CampusPaperHeader(onBack: () -> Unit) {
+private fun CampusPaperHeader(onBack: () -> Unit, showBack: Boolean = true) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -386,10 +387,12 @@ private fun CampusPaperHeader(onBack: () -> Unit) {
                 .padding(horizontal = 12.dp, vertical = 8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = PaperInk)
+                if (showBack) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = PaperInk)
+                    }
                 }
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 6.dp)) {
                     Text(
                         "真题库",
                         style = androidx.compose.ui.text.TextStyle(

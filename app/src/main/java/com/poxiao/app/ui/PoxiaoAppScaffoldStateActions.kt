@@ -125,8 +125,9 @@ internal fun PoxiaoAppScaffoldState.openPlanBoard() {
 }
 
 internal fun PoxiaoAppScaffoldState.openPaperLibrary() {
-    overlayParent = overlayPage.takeIf { it == OverlayPage.Zhijing }
-    overlayPage = OverlayPage.PaperLibrary
+    overlayParent = null
+    overlayPage = null
+    section = PrimarySection.Paper
 }
 
 internal fun PoxiaoAppScaffoldState.openDailyReport() {

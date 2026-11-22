@@ -66,7 +66,7 @@ import com.poxiao.app.security.SecurePrefs
 
 internal fun sectionDisplayTitle(section: PrimarySection): String =
     when (section) {
-        PrimarySection.Home -> "智能体"
+        PrimarySection.Home -> "首页"
         else -> section.label
     }
 
@@ -76,6 +76,7 @@ internal fun sideNavAccentForSection(section: PrimarySection): Color =
         PrimarySection.Home -> PoxiaoThemeState.palette.primary
         PrimarySection.Schedule -> PoxiaoThemeState.palette.ambientGlow
         PrimarySection.Todo -> PoxiaoThemeState.palette.backgroundTop
+        PrimarySection.Paper -> PoxiaoThemeState.palette.secondary
         PrimarySection.Pomodoro -> PoxiaoThemeState.palette.islandEnd
         PrimarySection.More -> BambooGlass
     }

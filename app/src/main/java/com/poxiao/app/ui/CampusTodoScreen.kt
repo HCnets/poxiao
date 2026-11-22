@@ -307,6 +307,7 @@ internal fun CampusTodoScreen(
             tasks = tasks.filter { !it.done },
             initialTaskId = focusTaskId,
             onBack = { route = TodoRoute.List; focusTaskId = null },
+            onAddTask = { focusTaskId = null; editingId = null; route = TodoRoute.Editor },
             onStart = { task, minutes, strict, ambient ->
                 val focusPrefs = context.getSharedPreferences("focus_bridge", Context.MODE_PRIVATE)
                 bindTodoTaskToPomodoro(focusPrefs, task)
@@ -405,9 +406,11 @@ private fun CampusTodoListPage(
                 overdue = overdueCount,
             )
         }
-        if (overdueTask != null) {
-            item {
+        item {
+            if (overdueTask != null) {
                 OverdueBanner(count = overdueCount, task = overdueTask, onClick = onOpenFilter)
+            } else {
+                NoOverdueBanner()
             }
         }
         item {
@@ -742,6 +745,31 @@ private fun OverdueBanner(count: Int, task: TodoTask, onClick: () -> Unit) {
 }
 
 @Composable
+private fun NoOverdueBanner() {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(TGreenSoft.copy(alpha = 0.7f))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(30.dp).clip(CircleShape).background(TGreen),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text("暂无逾期任务", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TGreen))
+            Text("节奏很好，继续保持今天的安排。", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = TSoft))
+        }
+    }
+}
+
+@Composable
 private fun TodoFilterRow(
     filter: TodoListFilter,
     allCount: Int,
@@ -1009,6 +1037,7 @@ private fun CampusTodoEditorPage(
                     onChange = { title = it.take(50) },
                     placeholder = "请输入任务标题，如：高等数学真题一套",
                     required = true,
+                    maxLength = 50,
                 )
                 EditorField(
                     icon = Icons.Outlined.Checklist,
@@ -1017,6 +1046,7 @@ private fun CampusTodoEditorPage(
                     onChange = { note = it.take(300) },
                     placeholder = "记录任务详情、目标或需要注意的事项...",
                     minLines = 2,
+                    maxLength = 300,
                 )
             }
         }
@@ -1254,15 +1284,25 @@ private fun EditorField(
     placeholder: String,
     required: Boolean = false,
     minLines: Int = 1,
+    maxLength: Int? = null,
 ) {
     Row(verticalAlignment = Alignment.Top) {
         Icon(icon, contentDescription = null, tint = TBlue, modifier = Modifier.padding(top = 12.dp).size(16.dp))
         Spacer(Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                if (required) "$label *" else label,
-                style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TInk),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (required) "$label *" else label,
+                    modifier = Modifier.weight(1f),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TInk),
+                )
+                if (maxLength != null) {
+                    Text(
+                        "${value.length}/$maxLength",
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = TSoft),
+                    )
+                }
+            }
             OutlinedTextField(
                 value = value,
                 onValueChange = onChange,
@@ -1339,6 +1379,7 @@ private fun CampusTodoFocusPage(
     tasks: List<TodoTask>,
     initialTaskId: String?,
     onBack: () -> Unit,
+    onAddTask: () -> Unit,
     onStart: (TodoTask, Int, Boolean, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1398,6 +1439,21 @@ private fun CampusTodoFocusPage(
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 24.dp),
                     style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, color = TSoft),
                 )
+            }
+            item {
+                Surface(
+                    onClick = onAddTask,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = TBlueSoft,
+                ) {
+                    Text(
+                        "+ 添加新任务",
+                        modifier = Modifier.padding(vertical = 10.dp),
+                        textAlign = TextAlign.Center,
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TBlueDeep),
+                    )
+                }
             }
         } else {
             items(tasks, key = { "focus_${it.id}" }) { task ->
