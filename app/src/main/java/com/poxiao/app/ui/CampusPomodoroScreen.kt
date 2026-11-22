@@ -326,12 +326,14 @@ internal fun CampusPomodoroScreen(
             onDismiss = { showBind = false },
             onAddTask = { showBind = false; onOpenTodo() },
             initialTask = boundTask,
-            onConfirm = { task, goal, auto, reminder, done, screen ->
+            onConfirm = { task, goal, auto, reminder, done, screen, strict, ambient ->
                 boundTask = task?.title ?: boundTask
                 autoNext = auto
                 taskReminder = reminder
                 markTaskDone = done
                 screenOn = screen
+                strictMode = strict
+                ambientOn = ambient
                 if (task != null && goal > 0) {
                     val tasks = loadTodoTasks(todoPrefs).toMutableList()
                     val index = tasks.indexOfFirst { it.id == task.id }
@@ -555,6 +557,19 @@ private fun PomodoroTimerCard(
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onBind)
+                    .padding(horizontal = 7.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.Tune, contentDescription = null, tint = PBlue, modifier = Modifier.size(12.dp))
+                Spacer(Modifier.width(3.dp))
+                Text("专注设置", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PBlueDeep))
+            }
+        }
         Box(contentAlignment = Alignment.Center) {
             val progress = if (totalSeconds <= 0) 0f else (totalSeconds - leftSeconds).toFloat() / totalSeconds
             val animated by animateFloatAsState(progress.coerceIn(0f, 1f), label = "timer")
@@ -820,7 +835,7 @@ private fun PomodoroBindSheet(
     onDismiss: () -> Unit,
     onAddTask: () -> Unit,
     initialTask: String,
-    onConfirm: (TodoTask?, Int, Boolean, Boolean, Boolean, Boolean) -> Unit,
+    onConfirm: (TodoTask?, Int, Boolean, Boolean, Boolean, Boolean, Boolean, Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("todo_board", Context.MODE_PRIVATE) }
@@ -833,6 +848,8 @@ private fun PomodoroBindSheet(
     var reminder by remember { mutableStateOf(true) }
     var markDone by remember { mutableStateOf(true) }
     var keepScreen by remember { mutableStateOf(false) }
+    var strict by remember { mutableStateOf(false) }
+    var ambient by remember { mutableStateOf(true) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     fun saveRounds(task: TodoTask, goalRounds: Int) {
@@ -929,6 +946,10 @@ private fun PomodoroBindSheet(
                 BindSwitch("屏幕常亮", keepScreen, Modifier.weight(1f)) { keepScreen = it }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                BindSwitch("专注模式", strict, Modifier.weight(1f)) { strict = it }
+                BindSwitch("白噪音", ambient, Modifier.weight(1f)) { ambient = it }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f).height(44.dp),
@@ -938,7 +959,7 @@ private fun PomodoroBindSheet(
                 Button(
                     onClick = {
                         val selected = tasks.firstOrNull { it.id == selectedId }
-                        onConfirm(selected, selected?.focusGoal ?: 1, autoBreak, reminder, markDone, keepScreen)
+                        onConfirm(selected, selected?.focusGoal ?: 1, autoBreak, reminder, markDone, keepScreen, strict, ambient)
                     },
                     modifier = Modifier.weight(1.4f).height(44.dp),
                     shape = RoundedCornerShape(12.dp),
@@ -973,6 +994,9 @@ private fun PomodoroStatsPage(
     modifier: Modifier = Modifier,
 ) {
     var tab by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val goalPrefs = remember { context.getSharedPreferences("focus_goal", Context.MODE_PRIVATE) }
+    var weeklyGoal by remember { mutableIntStateOf(goalPrefs.getInt("weekly_goal", 500)) }
     LazyColumn(
         modifier = modifier.fillMaxSize().background(PBg),
         contentPadding = PaddingValues(bottom = 128.dp),
@@ -1022,6 +1046,7 @@ private fun PomodoroStatsPage(
             }
         }
         item {
+            if (tab == 0 || tab == 2) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("本周专注", style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = PInk), modifier = Modifier.weight(1f))
@@ -1042,15 +1067,19 @@ private fun PomodoroStatsPage(
                     PStat("${stats.efficiency}%", "专注效率", "保持状态", PGreen, Modifier.weight(1f))
                 }
             }
-        }
-        item {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
-                Text("每日专注时长", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
-                Spacer(Modifier.height(10.dp))
-                WeeklyBars(stats.dailyMinutes)
             }
         }
         item {
+            if (tab == 0 || tab == 2 || tab == 3) {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
+                Text(if (tab == 3) "专注日历 · 每日时长" else "每日专注时长", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
+                Spacer(Modifier.height(10.dp))
+                WeeklyBars(stats.dailyMinutes)
+            }
+            }
+        }
+        item {
+            if (tab == 0) {
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp)) {
                     Text("专注时段分布", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
@@ -1058,15 +1087,29 @@ private fun PomodoroStatsPage(
                     TimeDistribution(stats)
                 }
                 Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("专注目标达成", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("专注目标达成", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
+                        Text(
+                            "设置目标",
+                            modifier = Modifier.clickable {
+                                val options = listOf(300, 500, 800, 1000)
+                                val index = options.indexOf(weeklyGoal).coerceAtLeast(0)
+                                weeklyGoal = options[(index + 1) % options.size]
+                                goalPrefs.edit().putInt("weekly_goal", weeklyGoal).apply()
+                            },
+                            style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft),
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
-                    GoalRing(progress = (stats.weekMinutes / 500f).coerceIn(0f, 1f))
-                    Text("${(stats.weekMinutes / 500f * 100).toInt().coerceIn(0, 100)}%", style = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = PBlueDeep))
-                    Text("本周 ${stats.weekMinutes}/500 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+                    GoalRing(progress = (stats.weekMinutes / weeklyGoal.toFloat()).coerceIn(0f, 1f))
+                    Text("${(stats.weekMinutes / weeklyGoal.toFloat() * 100).toInt().coerceIn(0, 100)}%", style = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = PBlueDeep))
+                    Text("本周 ${stats.weekMinutes}/$weeklyGoal 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
                 }
+            }
             }
         }
         item {
+            if (tab == 0 || tab == 1) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(PCard).padding(14.dp)) {
                 Text("任务专注排行", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
                 Spacer(Modifier.height(8.dp))
@@ -1085,6 +1128,7 @@ private fun PomodoroStatsPage(
                 if (stats.taskRanking.isEmpty()) {
                     Text("完成一轮专注后，这里会出现任务排行。", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PSoft))
                 }
+            }
             }
         }
         item {

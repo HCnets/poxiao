@@ -124,6 +124,7 @@ private val tWeekday = arrayOf("周一", "周二", "周三", "周四", "周五",
 
 private enum class TodoRoute { List, Editor, Focus }
 private enum class TodoFilterDialog { QUADRANT, LIST, GOAL, TAG, DATE }
+private enum class TodoEditorPicker { DUE, REMINDER, REPEAT, LIST }
 private enum class TodoListFilter(val label: String) {
     TODAY("今天"),
     ALL("全部"),
@@ -1019,6 +1020,7 @@ private fun CampusTodoEditorPage(
     val tags = remember(task?.id) { mutableStateListOf<String>().apply { addAll(task?.tags.orEmpty()) } }
     var subtaskDraft by remember { mutableStateOf("") }
     val subtasks = remember(task?.id) { mutableStateListOf<TodoSubtask>().apply { addAll(task?.subtasks.orEmpty()) } }
+    var picker by remember { mutableStateOf<TodoEditorPicker?>(null) }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().background(TBg).imePadding(),
@@ -1053,16 +1055,16 @@ private fun CampusTodoEditorPage(
         item {
             TodoFormCard {
                 CycleRow(Icons.Outlined.CalendarMonth, "截止时间", dueText) {
-                    dueText = cycle(dueText, listOf("今天 10:00", "今天 14:00", "今天 18:00", "今天 22:00", "明天 09:00"))
+                    picker = TodoEditorPicker.DUE
                 }
                 CycleRow(Icons.Outlined.Notifications, "提醒", reminder) {
-                    reminder = cycle(reminder, listOf("不提醒", "提前 10 分钟", "提前 30 分钟"))
+                    picker = TodoEditorPicker.REMINDER
                 }
                 CycleRow(Icons.Outlined.Repeat, "重复", repeat) {
-                    repeat = cycle(repeat, listOf("不重复", "每天", "每周"))
+                    picker = TodoEditorPicker.REPEAT
                 }
                 CycleRow(Icons.Outlined.List, "清单", listName) {
-                    listName = cycle(listName, listOf("知径日课", "学习", "生活", "收集箱"))
+                    picker = TodoEditorPicker.LIST
                 }
             }
         }
@@ -1225,6 +1227,55 @@ private fun CampusTodoEditorPage(
                 ) { Text("删除任务", color = TRed, fontSize = 11.sp) }
             }
         }
+    }
+    val activePicker = picker
+    if (activePicker != null) {
+        val title = when (activePicker) {
+            TodoEditorPicker.DUE -> "截止时间"
+            TodoEditorPicker.REMINDER -> "提醒"
+            TodoEditorPicker.REPEAT -> "重复"
+            TodoEditorPicker.LIST -> "清单"
+        }
+        val options = when (activePicker) {
+            TodoEditorPicker.DUE -> listOf("今天 10:00", "今天 14:00", "今天 18:00", "今天 22:00", "明天 09:00")
+            TodoEditorPicker.REMINDER -> listOf("不提醒", "提前 10 分钟", "提前 30 分钟")
+            TodoEditorPicker.REPEAT -> listOf("不重复", "每天", "每周")
+            TodoEditorPicker.LIST -> listOf("知径日课", "学习", "生活", "收集箱")
+        }
+        val selectedValue = when (activePicker) {
+            TodoEditorPicker.DUE -> dueText
+            TodoEditorPicker.REMINDER -> reminder
+            TodoEditorPicker.REPEAT -> repeat
+            TodoEditorPicker.LIST -> listName
+        }
+        AlertDialog(
+            onDismissRequest = { picker = null },
+            title = { Text(title) },
+            text = {
+                Column {
+                    options.forEach { option ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                when (activePicker) {
+                                    TodoEditorPicker.DUE -> dueText = option
+                                    TodoEditorPicker.REMINDER -> reminder = option
+                                    TodoEditorPicker.REPEAT -> repeat = option
+                                    TodoEditorPicker.LIST -> listName = option
+                                }
+                                picker = null
+                            }.padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(option, modifier = Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = TInk))
+                            if (option == selectedValue) {
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = TBlue, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { picker = null }) { Text("关闭") } },
+        )
     }
 }
 
