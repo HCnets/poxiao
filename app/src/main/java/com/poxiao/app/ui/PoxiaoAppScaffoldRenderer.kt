@@ -219,7 +219,7 @@ private fun PoxiaoOverlayHost(
                 modifier = Modifier.fillMaxSize(),
                 onBack = scaffoldState::closeOverlay,
             )
-            OverlayPage.CourseNotes -> CourseNotesScreen(
+            OverlayPage.CourseNotes -> CampusNotesHost(
                 modifier = Modifier.fillMaxSize(),
                 initialSeed = courseNoteSeed,
                 onBack = scaffoldState::closeOverlay,
