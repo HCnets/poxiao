@@ -1,7 +1,10 @@
 package com.poxiao.app.ui
 
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AccessTime
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Checklist
@@ -50,11 +55,13 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,6 +70,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -78,6 +86,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -153,6 +162,7 @@ internal fun CampusTodoScreen(
     var filterDate by remember { mutableStateOf("全部") }
     var filterPriority by remember { mutableStateOf<TodoPriority?>(null) }
     var filterStatus by remember { mutableStateOf("全部") }
+    var editMode by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     fun reload() {
@@ -166,7 +176,10 @@ internal fun CampusTodoScreen(
     fun toggle(task: TodoTask) {
         val index = tasks.indexOfFirst { it.id == task.id }
         if (index < 0) return
-        val updated = tasks[index].copy(done = !tasks[index].done)
+        val updated = tasks[index].copy(
+            done = !tasks[index].done,
+            completedAt = if (!tasks[index].done) todoCompletionStamp() else "",
+        )
         tasks[index] = updated
         persist()
         if (updated.done) {
@@ -183,6 +196,10 @@ internal fun CampusTodoScreen(
     }
 
     fun postpone(task: TodoTask) {
+        if (!task.allowPostpone) {
+            Toast.makeText(context, "这条任务已设为不可顺延", Toast.LENGTH_SHORT).show()
+            return
+        }
         val index = tasks.indexOfFirst { it.id == task.id }
         if (index < 0) return
         postponeTodoTask(tasks, index)
@@ -266,6 +283,7 @@ internal fun CampusTodoScreen(
                     else -> true
                 }
             }
+            .sortedWith(compareByDescending<TodoTask> { it.pinned })
     }
 
     val allTags = tasks.flatMap { it.tags }.distinct().sorted()
@@ -304,6 +322,8 @@ internal fun CampusTodoScreen(
                 focusTaskId = null
                 route = TodoRoute.Focus
             },
+            editMode = editMode,
+            onToggleEditMode = { editMode = !editMode },
             modifier = modifier,
         )
 
@@ -320,7 +340,7 @@ internal fun CampusTodoScreen(
             initialTaskId = focusTaskId,
             onBack = { route = TodoRoute.List; focusTaskId = null },
             onAddTask = { focusTaskId = null; editingId = null; route = TodoRoute.Editor },
-            onStart = { task, minutes, strict, ambient ->
+            onStart = { task, minutes, strict, ambient, autoNext, taskReminder ->
                 val focusPrefs = context.getSharedPreferences("focus_bridge", Context.MODE_PRIVATE)
                 bindTodoTaskToPomodoro(focusPrefs, task)
                 val sessionPrefs = context.getSharedPreferences("pomodoro_session", Context.MODE_PRIVATE)
@@ -332,16 +352,19 @@ internal fun CampusTodoScreen(
                         presetSeconds = minutes * 60,
                         leftSeconds = minutes * 60,
                         running = true,
-                        autoNext = true,
+                        autoNext = autoNext,
                         strictMode = strict,
                         boundTask = task.title,
-                        sound = "山风",
+                        sound = "校园白噪",
                         ambientOn = ambient,
                         focusMinutes = 125,
                         cycles = 4,
                         customMinutes = minutes,
                         customSeconds = 0,
                         onlyPendingGoalTasks = true,
+                        taskReminder = taskReminder,
+                        markTaskDone = true,
+                        screenOn = false,
                     ),
                 )
                 onOpenPomodoro()
@@ -407,6 +430,8 @@ private fun CampusTodoListPage(
     onDelete: (TodoTask) -> Unit,
     onAdd: () -> Unit,
     onFocus: () -> Unit,
+    editMode: Boolean,
+    onToggleEditMode: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -421,6 +446,8 @@ private fun CampusTodoListPage(
                 done = doneCount,
                 inProgress = inProgress,
                 overdue = overdueCount,
+                editMode = editMode,
+                onToggleEditMode = onToggleEditMode,
             )
         }
         item {
@@ -462,6 +489,7 @@ private fun CampusTodoListPage(
                     items(group, key = { it.id + "_" + quadrant.name }) { task ->
                         CampusTodoTaskCard(
                             task = task,
+                            editMode = editMode,
                             onToggle = { onToggle(task) },
                             onEdit = { onEdit(task) },
                             onPostpone = { onPostpone(task) },
@@ -475,6 +503,7 @@ private fun CampusTodoListPage(
             items(tasks, key = { it.id }) { task ->
                 CampusTodoTaskCard(
                     task = task,
+                    editMode = editMode,
                     onToggle = { onToggle(task) },
                     onEdit = { onEdit(task) },
                     onPostpone = { onPostpone(task) },
@@ -553,6 +582,8 @@ private fun TodoHero(
     done: Int,
     inProgress: Int,
     overdue: Int,
+    editMode: Boolean,
+    onToggleEditMode: () -> Unit,
 ) {
     Box(modifier = Modifier.fillMaxWidth().height(292.dp)) {
         Image(
@@ -608,6 +639,33 @@ private fun TodoHero(
                             textAlign = TextAlign.End,
                         ),
                     )
+                    Spacer(Modifier.height(6.dp))
+                    Surface(
+                        onClick = onToggleEditMode,
+                        shape = RoundedCornerShape(9.dp),
+                        color = Color.White.copy(alpha = 0.86f),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                if (editMode) Icons.Rounded.Check else Icons.Rounded.Edit,
+                                contentDescription = null,
+                                tint = TBlueDeep,
+                                modifier = Modifier.size(12.dp),
+                            )
+                            Spacer(Modifier.width(3.dp))
+                            Text(
+                                if (editMode) "完成编辑" else "切换为编辑",
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TBlueDeep,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -834,6 +892,7 @@ private fun TodoFilterRow(
 @Composable
 private fun CampusTodoTaskCard(
     task: TodoTask,
+    editMode: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     onPostpone: () -> Unit,
@@ -842,6 +901,7 @@ private fun CampusTodoTaskCard(
 ) {
     var menu by remember { mutableStateOf(false) }
     val (tagColor, tagBg) = quadrantColors(task.quadrant)
+    val colorTag = todoColorTag(task.colorTag)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -852,6 +912,14 @@ private fun CampusTodoTaskCard(
             .padding(12.dp),
         verticalAlignment = Alignment.Top,
     ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 3.dp, end = 8.dp)
+                .width(3.dp)
+                .height(42.dp)
+                .clip(CircleShape)
+                .background(colorTag.color),
+        )
         Box(
             modifier = Modifier
                 .padding(top = 2.dp)
@@ -876,16 +944,27 @@ private fun CampusTodoTaskCard(
         }
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                task.title,
-                style = androidx.compose.ui.text.TextStyle(
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (task.done) TSoft else TInk,
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    task.title,
+                    modifier = Modifier.weight(1f),
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (task.done) TSoft else TInk,
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (task.pinned) {
+                    Icon(
+                        Icons.Outlined.Flag,
+                        contentDescription = "已置顶",
+                        tint = colorTag.color,
+                        modifier = Modifier.size(13.dp),
+                    )
+                }
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 task.quadrant.title,
@@ -899,6 +978,22 @@ private fun CampusTodoTaskCard(
                     color = tagColor,
                 ),
             )
+            if (task.attachments.isNotEmpty()) {
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Outlined.AttachFile,
+                        contentDescription = null,
+                        tint = TSoft,
+                        modifier = Modifier.size(10.dp),
+                    )
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        "${task.attachments.size} 个附件",
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = TSoft),
+                    )
+                }
+            }
             if (task.note.isNotBlank()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -929,6 +1024,16 @@ private fun CampusTodoTaskCard(
                 Text(
                     if (task.focusGoal > 0) "${task.focusCount}/${task.focusGoal}" else "${task.focusCount}",
                     style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TSoft),
+                )
+            }
+        }
+        if (editMode) {
+            IconButton(onClick = onEdit, modifier = Modifier.size(24.dp)) {
+                Icon(
+                    Icons.Rounded.Edit,
+                    contentDescription = "编辑任务",
+                    tint = TBlue,
+                    modifier = Modifier.size(16.dp),
                 )
             }
         }
@@ -1028,7 +1133,7 @@ private fun CampusTodoEditorPage(
     var dueText by remember(task?.id) { mutableStateOf(task?.dueText ?: "今天 18:00") }
     var reminder by remember(task?.id) { mutableStateOf(task?.reminderText?.ifBlank { "不提醒" } ?: "不提醒") }
     var repeat by remember(task?.id) { mutableStateOf(task?.repeatText ?: "不重复") }
-    var listName by remember(task?.id) { mutableStateOf(task?.listName ?: "知径日课") }
+    var listName by remember(task?.id) { mutableStateOf(task?.listName ?: "学习计划") }
     var quadrant by remember(task?.id) { mutableStateOf(task?.quadrant ?: TodoQuadrant.ImportantUrgent) }
     var priority by remember(task?.id) { mutableStateOf(task?.priority ?: TodoPriority.Medium) }
     var focusGoal by remember(task?.id) { mutableIntStateOf(task?.focusGoal ?: 1) }
@@ -1037,6 +1142,25 @@ private fun CampusTodoEditorPage(
     var subtaskDraft by remember { mutableStateOf("") }
     val subtasks = remember(task?.id) { mutableStateListOf<TodoSubtask>().apply { addAll(task?.subtasks.orEmpty()) } }
     var picker by remember { mutableStateOf<TodoEditorPicker?>(null) }
+    var showMore by remember { mutableStateOf(false) }
+    var colorTag by remember(task?.id) { mutableStateOf(task?.colorTag ?: "blue") }
+    var pinned by remember(task?.id) { mutableStateOf(task?.pinned ?: false) }
+    var allowPostpone by remember(task?.id) { mutableStateOf(task?.allowPostpone ?: true) }
+    val attachments = remember(task?.id) {
+        mutableStateListOf<String>().apply { addAll(task?.attachments.orEmpty()) }
+    }
+    val attachmentLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            }
+            val raw = uri.toString()
+            if (raw !in attachments) attachments += raw
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().background(TBg).imePadding(),
@@ -1116,6 +1240,93 @@ private fun CampusTodoEditorPage(
                     (0..5).forEach { value ->
                         EditorChip(if (value == 0) "不设" else "$value 轮", focusGoal == value) { focusGoal = value }
                     }
+                }
+            }
+        }
+        item {
+            TodoFormCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { showMore = !showMore },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Outlined.Tune, contentDescription = null, tint = TBlue, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "更多设置",
+                        modifier = Modifier.weight(1f),
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TInk),
+                    )
+                    Text(
+                        "颜色 · 附件 · 高级",
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = TSoft),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        Icons.Rounded.ChevronRight,
+                        contentDescription = null,
+                        tint = TSoft,
+                        modifier = Modifier.size(16.dp).rotate(if (showMore) 90f else 0f),
+                    )
+                }
+                if (showMore) {
+                    Spacer(Modifier.height(12.dp))
+                    LabelRow(Icons.Outlined.Tune, "任务颜色")
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                        TodoColorTags.forEach { tag ->
+                            TodoColorChip(tag = tag, selected = colorTag == tag.key) { colorTag = tag.key }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    LabelRow(Icons.Outlined.AttachFile, "附件")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (attachments.isEmpty()) "未添加附件" else "已添加 ${attachments.size} 个附件",
+                            modifier = Modifier.weight(1f),
+                            style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TSoft),
+                        )
+                        Surface(
+                            onClick = { attachmentLauncher.launch(arrayOf("*/*")) },
+                            shape = RoundedCornerShape(9.dp),
+                            color = TBlueSoft,
+                        ) {
+                            Text(
+                                "+ 添加附件",
+                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
+                                style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = TBlueDeep),
+                            )
+                        }
+                    }
+                    attachments.forEach { raw ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(Color(0xFFF7F9FD))
+                                .clickable { openTodoAttachment(context, raw) }
+                                .padding(horizontal = 9.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Outlined.AttachFile, contentDescription = null, tint = TBlue, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                todoAttachmentLabel(context, raw),
+                                modifier = Modifier.weight(1f),
+                                style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TInk),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = "移除附件",
+                                tint = TSoft,
+                                modifier = Modifier.size(14.dp).clickable { attachments.remove(raw) },
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    LabelRow(Icons.Outlined.Flag, "高级")
+                    TodoSwitchRow("置顶任务", "置顶后排在列表最前", pinned) { pinned = it }
+                    TodoSwitchRow("允许顺延", "关闭后不能顺延到明天", allowPostpone) { allowPostpone = it }
                 }
             }
         }
@@ -1225,6 +1436,10 @@ private fun CampusTodoEditorPage(
                                 focusCount = task?.focusCount ?: 0,
                                 focusGoal = focusGoal,
                                 done = task?.done ?: false,
+                                colorTag = colorTag,
+                                pinned = pinned,
+                                allowPostpone = allowPostpone,
+                                attachments = attachments.toList(),
                             )
                             onSave(newTask, !isEditing)
                         }
@@ -1256,7 +1471,7 @@ private fun CampusTodoEditorPage(
             TodoEditorPicker.DUE -> listOf("今天 10:00", "今天 14:00", "今天 18:00", "今天 22:00", "明天 09:00")
             TodoEditorPicker.REMINDER -> listOf("不提醒", "提前 10 分钟", "提前 30 分钟")
             TodoEditorPicker.REPEAT -> listOf("不重复", "每天", "每周")
-            TodoEditorPicker.LIST -> listOf("知径日课", "学习", "生活", "收集箱")
+            TodoEditorPicker.LIST -> listOf("学习计划", "学习", "生活", "收集箱")
         }
         val selectedValue = when (activePicker) {
             TodoEditorPicker.DUE -> dueText
@@ -1442,12 +1657,59 @@ private fun EditorChip(
 }
 
 @Composable
+private fun RowScope.TodoColorChip(tag: TodoColorTag, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .clip(RoundedCornerShape(9.dp))
+            .background(if (selected) tag.soft else Color(0xFFF5F7FB))
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(16.dp)
+                .clip(CircleShape)
+                .background(tag.color),
+        )
+        Spacer(Modifier.height(3.dp))
+        Text(
+            tag.label,
+            style = androidx.compose.ui.text.TextStyle(
+                fontSize = 8.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = if (selected) tag.color else TSoft,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun TodoSwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFFF7F9FD))
+            .padding(horizontal = 10.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = TInk))
+            Text(subtitle, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = TSoft))
+        }
+        Switch(checked = checked, onCheckedChange = onChange, modifier = Modifier.height(24.dp))
+    }
+}
+
+@Composable
 private fun CampusTodoFocusPage(
     tasks: List<TodoTask>,
     initialTaskId: String?,
     onBack: () -> Unit,
     onAddTask: () -> Unit,
-    onStart: (TodoTask, Int, Boolean, Boolean) -> Unit,
+    onStart: (TodoTask, Int, Boolean, Boolean, Boolean, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -1455,6 +1717,8 @@ private fun CampusTodoFocusPage(
     var minutes by remember { mutableIntStateOf(25) }
     var strict by remember { mutableStateOf(false) }
     var ambient by remember { mutableStateOf(true) }
+    var autoNext by remember { mutableStateOf(true) }
+    var taskReminder by remember { mutableStateOf(true) }
     val selected = tasks.firstOrNull { it.id == selectedId }
 
     LazyColumn(
@@ -1580,6 +1844,11 @@ private fun CampusTodoFocusPage(
                     FocusSetting("专注白噪音", if (ambient) "已开启" else "已关闭", Icons.Outlined.Tune, Modifier.weight(1f)) { ambient = !ambient }
                     FocusSetting("专注模式", if (strict) "严格模式" else "普通模式", Icons.Outlined.CheckCircle, Modifier.weight(1f)) { strict = !strict }
                 }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    FocusSetting("自动休息", if (autoNext) "专注后短休" else "手动切换", Icons.Outlined.Timer, Modifier.weight(1f)) { autoNext = !autoNext }
+                    FocusSetting("任务提醒", if (taskReminder) "完成时提醒" else "静默完成", Icons.Outlined.Notifications, Modifier.weight(1f)) { taskReminder = !taskReminder }
+                }
             }
         }
         item {
@@ -1589,7 +1858,7 @@ private fun CampusTodoFocusPage(
                     if (target == null) {
                         Toast.makeText(context, "请选择一条待办", Toast.LENGTH_SHORT).show()
                     } else {
-                        onStart(target, minutes, strict, ambient)
+                        onStart(target, minutes, strict, ambient, autoNext, taskReminder)
                     }
                 },
                 enabled = selected != null,
@@ -1652,6 +1921,10 @@ private fun CampusTodoFilterSheet(
     onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val comboPrefs = remember { context.getSharedPreferences("todo_filter", Context.MODE_PRIVATE) }
+    var enabledCombos by remember { mutableStateOf(loadTodoQuickCombos(comboPrefs)) }
+    var showComboEditor by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<TodoFilterDialog?>(null) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1699,14 +1972,53 @@ private fun CampusTodoFilterSheet(
             ) {
                 dialog = TodoFilterDialog.MORE
             }
-            Text("常用组合", style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TInk))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilterCombo("今天的任务", Icons.Outlined.CalendarMonth, Modifier.weight(1f)) { onDate("今天") }
-                FilterCombo("逾期任务", Icons.Outlined.Warning, Modifier.weight(1f)) { onDate("逾期") }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "常用组合",
+                    modifier = Modifier.weight(1f),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TInk),
+                )
+                Text(
+                    "编辑",
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.White)
+                        .clickable { showComboEditor = true }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TBlueDeep),
+                )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                FilterCombo("进行中的任务", Icons.Outlined.PlayArrow, Modifier.weight(1f)) { onGoal("有目标") }
-                FilterCombo("尚未开始", Icons.Outlined.Timer, Modifier.weight(1f)) { onGoal("未达成") }
+            val visibleCombos = TodoQuickCombo.entries.filter { it.key in enabledCombos }
+            if (visibleCombos.isEmpty()) {
+                Text(
+                    "暂无常用组合，点“编辑”添加。",
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = TSoft),
+                )
+            } else {
+                visibleCombos.chunked(2).forEach { rowCombos ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        rowCombos.forEach { combo ->
+                            FilterCombo(
+                                combo.title,
+                                when (combo) {
+                                    TodoQuickCombo.Today -> Icons.Outlined.CalendarMonth
+                                    TodoQuickCombo.Overdue -> Icons.Outlined.Warning
+                                    TodoQuickCombo.InProgress -> Icons.Outlined.PlayArrow
+                                    TodoQuickCombo.NotStarted -> Icons.Outlined.Timer
+                                },
+                                Modifier.weight(1f),
+                            ) {
+                                when (combo) {
+                                    TodoQuickCombo.Today -> onDate("今天")
+                                    TodoQuickCombo.Overdue -> onDate("逾期")
+                                    TodoQuickCombo.InProgress -> onGoal("有目标")
+                                    TodoQuickCombo.NotStarted -> onGoal("未达成")
+                                }
+                            }
+                        }
+                        if (rowCombos.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
             }
             Button(
                 onClick = onApply,
@@ -1785,6 +2097,48 @@ private fun CampusTodoFilterSheet(
                     },
                     confirmButton = {
                         TextButton(onClick = { dialog = null }) { Text("关闭") }
+                    },
+                )
+            }
+            if (showComboEditor) {
+                AlertDialog(
+                    onDismissRequest = { showComboEditor = false },
+                    title = { Text("编辑常用组合") },
+                    text = {
+                        Column {
+                            TodoQuickCombo.entries.forEach { combo ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        enabledCombos = if (combo.key in enabledCombos) {
+                                            enabledCombos - combo.key
+                                        } else {
+                                            enabledCombos + combo.key
+                                        }
+                                    }.padding(vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Checkbox(
+                                        checked = combo.key in enabledCombos,
+                                        onCheckedChange = { checked ->
+                                            enabledCombos = if (checked) enabledCombos + combo.key else enabledCombos - combo.key
+                                        },
+                                    )
+                                    Text(
+                                        combo.title,
+                                        style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = TInk),
+                                    )
+                                }
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            saveTodoQuickCombos(comboPrefs, enabledCombos)
+                            showComboEditor = false
+                        }) { Text("保存") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showComboEditor = false }) { Text("取消") }
                     },
                 )
             }

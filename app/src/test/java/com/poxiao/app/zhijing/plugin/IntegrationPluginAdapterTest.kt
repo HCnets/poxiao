@@ -79,7 +79,7 @@ class IntegrationPluginAdapterTest {
         )
 
         val markdown = adapter.reportMarkdown(plan, evidence)
-        assertTrue(markdown.contains("## 知径日课"))
+        assertTrue(markdown.contains("## 今日学习"))
         assertTrue(markdown.contains("## 知径证据"))
         assertTrue(markdown.contains("数据结构期末"))
         assertEquals(listOf("复习 20 分钟 · 复习栈"), adapter.todayThreeThings(plan))
@@ -92,7 +92,7 @@ class IntegrationPluginAdapterTest {
         val draft = adapter.todoDraft(item, today)
         assertEquals("zhijing-plan-1", draft.id)
         assertEquals("复习栈", draft.title)
-        assertEquals("知径日课", draft.listName)
+        assertEquals("今日学习", draft.listName)
         assertTrue(draft.tags.contains("知径"))
 
         val focus = adapter.focusLaunch(item, boundTaskTitle = "复习栈", autoStart = false)

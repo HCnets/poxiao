@@ -1,16 +1,16 @@
 package com.poxiao.app.ui
 
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeekDay
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeekDay
 import com.poxiao.app.todo.TodoTask
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 internal fun buildScheduleReviewBlocks(
     tasks: List<TodoTask>,
-    days: List<HitaWeekDay>,
-    slots: List<HitaTimeSlot>,
-    courses: List<com.poxiao.app.schedule.HitaCourseBlock>,
+    days: List<AcademicWeekDay>,
+    slots: List<AcademicTimeSlot>,
+    courses: List<com.poxiao.app.schedule.AcademicCourseBlock>,
 ): List<ScheduleReviewBlock> {
     return tasks.filter { it.listName == "复习计划" && !it.done }
         .mapNotNull { task ->
@@ -38,8 +38,8 @@ internal fun buildScheduleReviewBlocks(
 
 private fun findAlternativeSlot(
     dayOfWeek: Int,
-    courses: List<com.poxiao.app.schedule.HitaCourseBlock>,
-    slots: List<HitaTimeSlot>,
+    courses: List<com.poxiao.app.schedule.AcademicCourseBlock>,
+    slots: List<AcademicTimeSlot>,
 ): Int? {
     val occupied = courses.filter { it.dayOfWeek == dayOfWeek }.map { it.majorIndex }.toSet()
     return slots.filter { it.majorIndex !in occupied }
@@ -48,7 +48,7 @@ private fun findAlternativeSlot(
 
 private fun parseTodoDueToScheduleTime(
     dueText: String,
-    days: List<HitaWeekDay>,
+    days: List<AcademicWeekDay>,
 ): Pair<Int, LocalTime>? {
     val parts = dueText.split(" ")
     if (parts.size < 2) return null
@@ -74,7 +74,7 @@ private fun parseTodoDueToScheduleTime(
 
 private fun findMajorIndexForTime(
     time: LocalTime,
-    slots: List<HitaTimeSlot>,
+    slots: List<AcademicTimeSlot>,
 ): Int? {
     // 优先匹配包含该时间的时段
     slots.firstOrNull { slot ->

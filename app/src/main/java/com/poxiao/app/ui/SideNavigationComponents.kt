@@ -74,9 +74,9 @@ internal fun sectionDisplayTitle(section: PrimarySection): String =
 internal fun sideNavAccentForSection(section: PrimarySection): Color =
     when (section) {
         PrimarySection.Home -> PoxiaoThemeState.palette.primary
-        PrimarySection.Schedule -> PoxiaoThemeState.palette.ambientGlow
+        PrimarySection.Plan -> PoxiaoThemeState.palette.ambientGlow
         PrimarySection.Todo -> PoxiaoThemeState.palette.backgroundTop
-        PrimarySection.Paper -> PoxiaoThemeState.palette.secondary
+        PrimarySection.QuestionBank -> PoxiaoThemeState.palette.secondary
         PrimarySection.Pomodoro -> PoxiaoThemeState.palette.islandEnd
         PrimarySection.More -> BambooGlass
     }
@@ -284,10 +284,10 @@ internal fun SideNavigationDrawer(
                 }
                 item {
                     SideNavEntry(
-                        title = "日课",
+                        title = "今日学习",
                         accent = PoxiaoThemeState.palette.primary,
-                        active = currentOverlay == OverlayPage.Zhijing,
-                        onClick = { onOpenOverlay(OverlayPage.Zhijing) },
+                        active = currentOverlay == OverlayPage.TodayLearning,
+                        onClick = { onOpenOverlay(OverlayPage.TodayLearning) },
                     )
                 }
                 item {
@@ -304,6 +304,22 @@ internal fun SideNavigationDrawer(
                         accent = PoxiaoThemeState.palette.islandEnd,
                         active = currentOverlay == OverlayPage.Classroom,
                         onClick = { onOpenOverlay(OverlayPage.Classroom) },
+                    )
+                }
+                item {
+                    SideNavEntry(
+                        title = "教师端",
+                        accent = PoxiaoThemeState.palette.islandEnd,
+                        active = currentOverlay == OverlayPage.Teacher,
+                        onClick = { onOpenOverlay(OverlayPage.Teacher) },
+                    )
+                }
+                item {
+                    SideNavEntry(
+                        title = "设置",
+                        accent = PoxiaoThemeState.palette.softText,
+                        active = currentOverlay == OverlayPage.Settings,
+                        onClick = { onOpenOverlay(OverlayPage.Settings) },
                     )
                 }
                 item {

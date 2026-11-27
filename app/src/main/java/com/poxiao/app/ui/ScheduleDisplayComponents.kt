@@ -37,7 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import com.poxiao.app.ui.theme.BambooGlass
 import com.poxiao.app.ui.theme.BambooStroke
 import com.poxiao.app.ui.theme.PoxiaoThemeState
@@ -109,10 +109,10 @@ internal fun TrendInsightCard(
 
 @Composable
 internal fun CourseCell(
-    courses: List<HitaCourseBlock>,
+    courses: List<AcademicCourseBlock>,
     reviewBlocks: List<ScheduleReviewBlock> = emptyList(),
-    selectedCourse: HitaCourseBlock?,
-    onClick: (HitaCourseBlock) -> Unit,
+    selectedCourse: AcademicCourseBlock?,
+    onClick: (AcademicCourseBlock) -> Unit,
     onReviewClick: (ScheduleReviewBlock) -> Unit = {},
 ) {
     val primaryCourse = courses.firstOrNull()

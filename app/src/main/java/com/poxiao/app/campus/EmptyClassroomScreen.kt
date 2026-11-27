@@ -68,7 +68,7 @@ fun EmptyClassroomScreen(
         val password = SecurePrefs.getString(authPrefs, "password_secure", "password")
         if (studentId.isNotBlank() && password.isNotBlank()) {
             runCatching {
-                val gateway = HitaAcademicGateway(studentId, password)
+                val gateway = AcademicGateway(studentId, password)
                 val buildingList = gateway.fetchTeachingBuildings()
                 buildings = buildingList
                 selectedBuildingId = buildingList.firstOrNull()?.id.orEmpty()
@@ -93,7 +93,7 @@ fun EmptyClassroomScreen(
         val password = SecurePrefs.getString(authPrefs, "password_secure", "password")
         if (studentId.isNotBlank() && password.isNotBlank()) {
             runCatching {
-                val gateway = HitaAcademicGateway(studentId, password)
+                val gateway = AcademicGateway(studentId, password)
                 val feedCards =
                     gateway.fetchEmptyClassrooms(LocalDate.now().toString(), selectedBuildingId)
                 slots = feedCards.toEmptyClassroomSlots()

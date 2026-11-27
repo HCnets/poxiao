@@ -171,6 +171,7 @@ class NoisePlayer(context: Context) {
         val cacheKey: String,
         val volume: Float,
     ) {
+        LightMusic("https://szht.online/audio/ai-music/A_ACEStep_lmdit_r1_fae8.mp3", "light_music", 0.52f),
         MountainWind("https://down.ear0.com:3321/index/preview?soundid=37753&type=mp3&audio=sound.mp3", "mountain_wind", 0.92f),
         Stream("https://preview.tosound.com:3321/preview?file=freesound%2F0%2F283%2F385870.mp3", "stream", 0.90f),
         Rain("https://preview.tosound.com:3321/preview?file=freesound%2F0%2F281%2F383355.mp3", "rain", 0.90f),
@@ -211,6 +212,9 @@ class NoisePlayer(context: Context) {
                         normalized.contains("campfire") ||
                         normalized.contains("fireplace") ||
                         normalized.contains("fire") -> Campfire
+                    normalized.contains("轻音乐") ||
+                        normalized.contains("music") ||
+                        normalized.contains("lightmusic") -> LightMusic
                     normalized.contains("山风") ||
                         normalized.contains("风") ||
                         normalized.contains("wind") -> MountainWind

@@ -1,6 +1,6 @@
 package com.poxiao.app.zhijing.domain.plan
 
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import java.time.LocalDate
 
 /** 课程来源：教务缓存同步 / 用户手输回退。 */
@@ -12,7 +12,7 @@ enum class CourseSlotOrigin {
 /**
  * 领域层的课程时间片。
  *
- * [HitaCourseBlock] 只有 dayOfWeek + majorIndex，没有起止周、单双周、开学日，
+ * [AcademicCourseBlock] 只有 dayOfWeek + majorIndex，没有起止周、单双周、开学日，
  * 因此 D3 用 [TermCalendar] + [PeriodTable] 映射成真实日期与分钟；
  * 无法同步时用户可手输 [CourseSlot]（[origin] = MANUAL，或用 [once]）。
  *
@@ -25,7 +25,7 @@ data class CourseSlot(
     val teacher: String = "",
     /** ISO：周一=1，周日=7。 */
     val dayOfWeek: Int,
-    /** 起始大节（HitaCourseBlock.majorIndex）。 */
+    /** 起始大节（AcademicCourseBlock.majorIndex）。 */
     val startPeriod: Int,
     /** 结束大节；单大节课时等于 startPeriod。 */
     val endPeriod: Int,
@@ -101,7 +101,7 @@ data class CourseSlot(
     companion object {
         /** 把教务缓存的单个课程块映射为"第 weekIndex 周"的领域时间片。 */
         fun fromCourseBlock(
-            block: HitaCourseBlock,
+            block: AcademicCourseBlock,
             weekIndex: Int,
             origin: CourseSlotOrigin = CourseSlotOrigin.SYNCED,
         ): CourseSlot {
@@ -122,7 +122,7 @@ data class CourseSlot(
             )
         }
 
-        fun syncedId(block: HitaCourseBlock, weekIndex: Int): String =
+        fun syncedId(block: AcademicCourseBlock, weekIndex: Int): String =
             "synced-$weekIndex-${block.dayOfWeek}-${block.majorIndex}-${block.courseName}"
 
         /** 手输周期课：例如"周三 3-4 节，1-16 周单周"。 */

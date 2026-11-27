@@ -61,6 +61,8 @@ fun CampusMockBuilderSheet(
     papers: List<PaperListEntry>,
     building: Boolean,
     error: String?,
+    defaultQuestionCount: Int = 20,
+    defaultDurationMinutes: Int = 90,
     onDismiss: () -> Unit,
     onBuild: (courseName: String?, questionCount: Int, durationMinutes: Int) -> Unit,
 ) {
@@ -71,8 +73,8 @@ fun CampusMockBuilderSheet(
     }
     val availableCount = remember(papers) { papers.sumOf { it.questionCount } }
     var courseName by remember { mutableStateOf<String?>(null) }
-    var questionCount by remember { mutableIntStateOf(20) }
-    var durationMinutes by remember { mutableIntStateOf(90) }
+    var questionCount by remember(defaultQuestionCount) { mutableIntStateOf(defaultQuestionCount) }
+    var durationMinutes by remember(defaultDurationMinutes) { mutableIntStateOf(defaultDurationMinutes) }
 
     Dialog(
         onDismissRequest = { if (!building) onDismiss() },

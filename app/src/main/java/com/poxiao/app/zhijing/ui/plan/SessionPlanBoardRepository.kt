@@ -43,7 +43,7 @@ class SessionPlanBoardRepository(
             titlesBySourceId = snapshot.titles,
             targetTitles = mapOf(snapshot.targetId to snapshot.targetTitle),
             targetCourseNames = mapOf(snapshot.targetId to snapshot.courseName),
-            scheduleFallbackReason = "当前使用日课会话数据，未接入课表空档。",
+            scheduleFallbackReason = "当前使用今日学习会话数据，未接入课表空档。",
         )
     }
 

@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -73,6 +74,8 @@ import com.poxiao.app.zhijing.domain.paper.MockPaper
 import com.poxiao.app.zhijing.domain.paper.PaperQuestion
 import com.poxiao.app.zhijing.domain.paper.PaperQuestionType
 import com.poxiao.app.zhijing.domain.paper.QuestionGrade
+import com.poxiao.app.zhijing.ui.paper.tools.MockDraftStore
+import com.poxiao.app.zhijing.ui.paper.tools.QuestionBankSettingsStore
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
@@ -105,6 +108,9 @@ fun CampusMockPaperScreen(
     viewModel: PaperViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val bankSettings = remember { QuestionBankSettingsStore(context).load() }
+    val draftStore = remember { MockDraftStore(context) }
     var started by remember(mockPaperId) { mutableStateOf(false) }
     var index by remember(mockPaperId) { mutableIntStateOf(0) }
     var remainingSeconds by remember(mockPaperId) { mutableIntStateOf(0) }
@@ -119,19 +125,34 @@ fun CampusMockPaperScreen(
         val minutes = state.mockActivePaper?.durationMinutes ?: 90
         remainingSeconds = minutes * 60
     }
+    LaunchedEffect(mockPaperId, state.mockActivePaper?.id) {
+        if (bankSettings.autoSaveDraft && state.mockActivePaper?.id == mockPaperId && !state.mockFinished) {
+            val draft = draftStore.load(mockPaperId)
+            if (draft.isNotEmpty()) viewModel.restoreMockDraft(draft)
+        }
+    }
     LaunchedEffect(started, state.mockFinished) {
         if (!started || state.mockFinished) return@LaunchedEffect
         while (remainingSeconds > 0) {
             delay(1000)
             remainingSeconds -= 1
         }
-        if (!state.mockFinished) viewModel.finishMockPaper()
+        if (!state.mockFinished) {
+            draftStore.clear(mockPaperId)
+            viewModel.finishMockPaper()
+        }
     }
 
     val paper = state.mockActivePaper
     val questions = state.mockQuestions
     val question = questions.getOrNull(index)
     val finished = state.mockFinished
+
+    LaunchedEffect(finished, bankSettings.showAnswerAfterSubmit) {
+        if (finished && bankSettings.showAnswerAfterSubmit && bankSettings.showExplanation && questions.isNotEmpty()) {
+            reviewing = true
+        }
+    }
 
     Box(
         modifier = modifier
@@ -156,6 +177,7 @@ fun CampusMockPaperScreen(
                         grades = state.mockGrades,
                         answers = state.mockUserAnswers,
                         onBack = { reviewing = false },
+                        showManualReminder = bankSettings.manualGradingReminder,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
@@ -163,9 +185,10 @@ fun CampusMockPaperScreen(
                         paper = paper,
                         attempt = state.mockAttempt,
                         grades = state.mockGrades.values.toList(),
-                        canReview = questions.isNotEmpty(),
+                        canReview = questions.isNotEmpty() && bankSettings.showExplanation,
                         onReview = { reviewing = true },
                         onBack = onBack,
+                        showManualReminder = bankSettings.manualGradingReminder,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -183,9 +206,10 @@ fun CampusMockPaperScreen(
                     paper = paper,
                     attempt = state.mockAttempt,
                     grades = state.mockGrades.values.toList(),
-                    canReview = questions.isNotEmpty(),
+                    canReview = questions.isNotEmpty() && bankSettings.showExplanation,
                     onReview = { reviewing = true },
                     onBack = onBack,
+                    showManualReminder = bankSettings.manualGradingReminder,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -201,7 +225,12 @@ fun CampusMockPaperScreen(
                     onToggleFlag = {
                         flagged = if (question.id in flagged) flagged - question.id else flagged + question.id
                     },
-                    onAnswer = { viewModel.saveMockDraft(question.id, it) },
+                    onAnswer = { value ->
+                        viewModel.saveMockDraft(question.id, value)
+                        if (bankSettings.autoSaveDraft) {
+                            draftStore.save(mockPaperId, state.mockUserAnswers + (question.id to value))
+                        }
+                    },
                     onPrev = { if (index > 0) index-- },
                     onNext = { if (index < questions.lastIndex) index++ },
                     onCard = { showCard = true },
@@ -255,6 +284,7 @@ fun CampusMockPaperScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showSubmit = false
+                    draftStore.clear(mockPaperId)
                     viewModel.finishMockPaper()
                 }) { Text("确认交卷", color = MBlue) }
             },
@@ -802,6 +832,7 @@ private fun MResult(
     canReview: Boolean,
     onReview: () -> Unit,
     onBack: () -> Unit,
+    showManualReminder: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val correct = grades.count { it.correct == true }
@@ -809,6 +840,7 @@ private fun MResult(
     val objective = attempt?.objectiveScore ?: grades.sumOf { it.awardedScore }
     val total = paper?.totalScore ?: grades.sumOf { it.awardedScore }
     val pending = manual > 0
+    val displayPending = pending && showManualReminder
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -820,19 +852,19 @@ private fun MResult(
             modifier = Modifier
                 .size(84.dp)
                 .clip(CircleShape)
-                .background(if (pending) MOrangeSoft else MBlueSoft),
+                .background(if (displayPending) MOrangeSoft else MBlueSoft),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (pending) Icons.Outlined.Timer else Icons.Rounded.EmojiEvents,
+                if (displayPending) Icons.Outlined.Timer else Icons.Rounded.EmojiEvents,
                 contentDescription = null,
-                tint = if (pending) MOrange else MBlue,
+                tint = if (displayPending) MOrange else MBlue,
                 modifier = Modifier.size(44.dp),
             )
         }
         Spacer(Modifier.height(12.dp))
         Text(
-            if (pending) "部分题目待判分" else "本次得分",
+            if (displayPending) "部分题目待判分" else "本次得分",
             style = androidx.compose.ui.text.TextStyle(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -859,7 +891,7 @@ private fun MResult(
             MStat("$correct", "正确题数", Modifier.weight(1f))
             MStat("${if (grades.isEmpty()) 0 else (correct * 100.0 / grades.size).roundToInt()}%", "正确率", Modifier.weight(1f))
         }
-        if (pending) {
+        if (displayPending) {
             Spacer(Modifier.height(10.dp))
             Text(
                 "主观题已提交，待人工/智能批改；客观题得分 ${formatPaperScore(objective)} 分。",
@@ -908,6 +940,7 @@ private fun MReview(
     grades: Map<String, QuestionGrade>,
     answers: Map<String, String>,
     onBack: () -> Unit,
+    showManualReminder: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val ordered = paper?.questionIds
@@ -981,7 +1014,7 @@ private fun MReview(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            if (pending > 0) "客观题已判分，$pending 道主观题待判分" else "全部题目已判分",
+                            if (pending > 0 && showManualReminder) "客观题已判分，$pending 道主观题待判分" else "客观题已判分",
                             style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, color = MSoft),
                         )
                     }

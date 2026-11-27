@@ -9,7 +9,7 @@ import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 internal fun buildHomeWelcomeSummary(
-    nextCourse: com.poxiao.app.schedule.HitaCourseBlock?,
+    nextCourse: com.poxiao.app.schedule.AcademicCourseBlock?,
     priorityTodo: TodoTask?,
     urgentReviewItem: ReviewItem?,
     boundTask: String,

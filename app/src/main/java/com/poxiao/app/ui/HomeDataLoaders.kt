@@ -53,7 +53,7 @@ internal fun loadHomeInitialAcademicState(
 ): AcademicUiState {
     val cached = loadCachedScheduleUiState(prefs)
     if (cached != null) {
-        if (repository is HitaScheduleRepository) {
+        if (repository is AcademicScheduleRepository) {
             repository.restoreCachedState(cached)
         }
         // 返回缓存课表，但标记为缓存态：loggedIn = false, connectionState = Cached

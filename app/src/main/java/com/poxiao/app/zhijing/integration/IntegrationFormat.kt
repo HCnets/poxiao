@@ -17,7 +17,7 @@ internal val shortDateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern
 /** 0.823 -> "82%"。 */
 internal fun percentText(value: Double): String = "${(value * 100).roundToInt()}%"
 
-/** 计划项类型的中文标签，与 ZhijingScreen 现有文案保持一致。 */
+/** 计划项类型的中文标签，与今日学习页现有文案保持一致。 */
 internal fun planItemKindLabel(kind: PlanItemKind): String = when (kind) {
     PlanItemKind.REVIEW -> "复习"
     PlanItemKind.PRACTICE -> "练习"

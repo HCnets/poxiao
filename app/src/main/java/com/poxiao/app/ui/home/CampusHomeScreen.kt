@@ -70,6 +70,8 @@ import com.poxiao.app.zhijing.domain.model.DailyPlan
 import com.poxiao.app.zhijing.domain.model.KnowledgeCard
 import com.poxiao.app.zhijing.domain.model.PlanItemStatus
 import com.poxiao.app.zhijing.domain.service.ZhijingService
+import com.poxiao.app.zhijing.data.spirit.SpiritGatewayProvider
+import com.poxiao.app.zhijing.domain.spirit.SpiritState
 import com.poxiao.app.zhijing.integration.HomeBridge
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -103,6 +105,7 @@ private data class CampusHomeData(
     val evidence: ZhijingService.EvidenceResult? = null,
     val plan: DailyPlan? = null,
     val tasks: List<CampusTask> = emptyList(),
+    val spirit: SpiritState? = null,
 )
 
 @Composable
@@ -111,7 +114,7 @@ fun CampusHomeScreen(
     greeting: String,
     onOpenScheduleDay: () -> Unit,
     onOpenTodoPending: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     onOpenPomodoro: () -> Unit,
     modifier: Modifier = Modifier,
     tail: LazyListScope.() -> Unit = {},
@@ -146,7 +149,8 @@ fun CampusHomeScreen(
                         done = item.status == PlanItemStatus.DONE,
                     )
                 }
-                CampusHomeData(evidence = evidence, plan = plan, tasks = tasks)
+                val spirit = runCatching { SpiritGatewayProvider.get(context).loadState() }.getOrNull()
+                CampusHomeData(evidence = evidence, plan = plan, tasks = tasks, spirit = spirit)
             }.getOrNull() ?: CampusHomeData()
         }
     }
@@ -165,20 +169,20 @@ fun CampusHomeScreen(
                 todayLabel = todayLabel,
                 greeting = greeting,
                 data = data,
-                onOpenZhijing = onOpenZhijing,
+                onOpenTodayLearning = onOpenTodayLearning,
             )
         }
         item {
             CampusThreeThings(
                 tasks = data.tasks,
-                onOpenZhijing = onOpenZhijing,
+                onOpenTodayLearning = onOpenTodayLearning,
             )
         }
         item {
             CampusQuickActions(
                 onOpenScheduleDay = onOpenScheduleDay,
                 onOpenTodoPending = onOpenTodoPending,
-                onOpenZhijing = onOpenZhijing,
+                onOpenTodayLearning = onOpenTodayLearning,
                 onOpenPomodoro = onOpenPomodoro,
             )
         }
@@ -197,7 +201,7 @@ private fun CampusHero(
     todayLabel: String,
     greeting: String,
     data: CampusHomeData,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
 ) {
     val summary = HomeBridge.HomeZhijingSummary.from(data.evidence)
     Box(
@@ -301,7 +305,7 @@ private fun CampusHero(
                 ExamCountdownCard(
                     summary = summary,
                     modifier = Modifier.weight(1f),
-                    onOpenZhijing = onOpenZhijing,
+                    onOpenTodayLearning = onOpenTodayLearning,
                 )
                 Spacer(Modifier.width(6.dp))
                 Column(
@@ -314,10 +318,12 @@ private fun CampusHero(
                         shadowElevation = 2.dp,
                     ) {
                         Text(
-                            "加油！",
+                            data.spirit?.let { "Lv.${it.level} · ${it.moodLabel}" } ?: "加油！",
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             style = androidx.compose.ui.text.TextStyle(
-                                fontSize = 9.sp,
+                                fontSize = 8.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = CampusBlueDeep,
                             ),
@@ -326,12 +332,48 @@ private fun CampusHero(
                     Spacer(Modifier.height(2.dp))
                     Image(
                         painter = painterResource(R.drawable.home_mascot),
-                        contentDescription = "晓灵",
+                        contentDescription = data.spirit?.let { "晓灵 Lv.${it.level}，${it.stageName}，${it.moodLabel}" } ?: "晓灵",
                         modifier = Modifier
                             .width(82.dp)
-                            .height(102.dp),
+                            .height(98.dp),
                         contentScale = ContentScale.Fit,
                     )
+                    if (data.spirit != null) {
+                        Box(
+                            modifier = Modifier
+                                .width(62.dp)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE3ECFA)),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth((data.spirit.stageProgressPercent / 100f).coerceIn(0.04f, 1f))
+                                    .height(3.dp)
+                                    .clip(CircleShape)
+                                    .background(CampusBlue),
+                            )
+                        }
+                        Text(
+                            "${data.spirit.stageName} ${data.spirit.stageProgressPercent}%",
+                            maxLines = 1,
+                            style = androidx.compose.ui.text.TextStyle(
+                                fontSize = 6.sp,
+                                color = CampusSoft,
+                            ),
+                        )
+                        if (data.spirit.reminder.kind != com.poxiao.app.zhijing.domain.spirit.SpiritReminderKind.STEADY) {
+                            Text(
+                                data.spirit.reminder.label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontSize = 6.sp,
+                                    color = CampusOrange,
+                                ),
+                            )
+                        }
+                    }
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -342,7 +384,7 @@ private fun CampusHero(
 @Composable
 private fun ExamCountdownCard(
     summary: HomeBridge.HomeZhijingSummary,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val days = summary.countdownDays
@@ -350,7 +392,7 @@ private fun ExamCountdownCard(
         modifier = modifier
             .clip(RoundedCornerShape(22.dp))
             .background(Color.White.copy(alpha = 0.97f))
-            .clickable(onClick = onOpenZhijing)
+            .clickable(onClick = onOpenTodayLearning)
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -408,7 +450,7 @@ private fun ExamCountdownCard(
                 color = CampusBlue,
             ) {
                 Text(
-                    "去日课设置",
+                    "去建立计划",
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     style = androidx.compose.ui.text.TextStyle(
                         fontSize = 12.sp,
@@ -455,7 +497,7 @@ private fun ExamCountdownCard(
 @Composable
 private fun CampusThreeThings(
     tasks: List<CampusTask>,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -477,7 +519,7 @@ private fun CampusThreeThings(
                 modifier = Modifier.weight(1f),
             )
             Row(
-                modifier = Modifier.clickable(onClick = onOpenZhijing),
+                modifier = Modifier.clickable(onClick = onOpenTodayLearning),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -496,11 +538,11 @@ private fun CampusThreeThings(
         Spacer(Modifier.height(8.dp))
         if (tasks.isEmpty()) {
             Text(
-                "今天还没有安排。去日课生成今日任务。",
+                "今天还没有安排。去今日学习生成今日任务。",
                 style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, color = CampusSoft),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onOpenZhijing)
+                    .clickable(onClick = onOpenTodayLearning)
                     .padding(vertical = 18.dp),
             )
         } else {
@@ -517,7 +559,7 @@ private fun CampusThreeThings(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable(onClick = onOpenZhijing)
+                        .clickable(onClick = onOpenTodayLearning)
                         .padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -787,7 +829,7 @@ private fun EvidencePlain(
 private fun CampusQuickActions(
     onOpenScheduleDay: () -> Unit,
     onOpenTodoPending: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     onOpenPomodoro: () -> Unit,
 ) {
     Row(
@@ -815,12 +857,12 @@ private fun CampusQuickActions(
             modifier = Modifier.weight(1f),
         )
         QuickTile(
-            title = "日课",
+            title = "今日学习",
             subtitle = "今日学习内容",
             icon = Icons.Rounded.AutoAwesome,
             tint = CampusOrange,
             background = CampusOrangeSoft,
-            onClick = onOpenZhijing,
+            onClick = onOpenTodayLearning,
             modifier = Modifier.weight(1f),
         )
         QuickTile(

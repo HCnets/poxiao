@@ -18,7 +18,7 @@ import com.poxiao.app.review.ReviewItem
 import com.poxiao.app.review.ReviewPlannerStore
 import com.poxiao.app.schedule.AcademicRepository
 import com.poxiao.app.schedule.AcademicUiState
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import com.poxiao.app.todo.TodoTask
 import com.poxiao.app.ui.food.FoodStore
 import com.poxiao.app.ui.gamification.AchievementStore

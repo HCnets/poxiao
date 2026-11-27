@@ -72,6 +72,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -101,9 +102,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.poxiao.app.zhijing.data.ZhijingRuntime
+import com.poxiao.app.zhijing.domain.model.KnowledgeCard
 import com.poxiao.app.zhijing.domain.plan.PlanItemV2
 import java.time.LocalDate
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val PBlue = Color(0xFF3B7DF8)
 private val PBlueDeep = Color(0xFF1F5FE0)
@@ -130,6 +135,7 @@ private val PLine = Color(0xFFE6EDF7)
 fun CampusPlanBoardScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
+    embedded: Boolean = false,
 ) {
     val context = LocalContext.current
     val viewModel: PlanBoardViewModel = viewModel(factory = PlanBoardViewModel.factory(context))
@@ -146,6 +152,17 @@ fun CampusPlanBoardScreen(
     var showAddTask by remember { mutableStateOf(false) }
     var menuItem by remember { mutableStateOf<PlanItemV2?>(null) }
     var sourceItem by remember { mutableStateOf<PlanItemV2?>(null) }
+    var knowledgeCards by remember { mutableStateOf<List<KnowledgeCard>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        knowledgeCards = withContext(Dispatchers.IO) {
+            runCatching {
+                ZhijingRuntime.service(context.applicationContext)
+                    .listCards()
+                    .getOrDefault(emptyList())
+            }.getOrDefault(emptyList())
+        }
+    }
 
     Box(
         modifier = modifier
@@ -155,14 +172,24 @@ fun CampusPlanBoardScreen(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 30.dp),
+            contentPadding = PaddingValues(bottom = if (embedded) 130.dp else 30.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                PTopBar(
-                    onBack = onBack,
-                    onToday = { viewModel.selectDay(state.today) },
-                )
+            if (embedded) {
+                item {
+                    PWeekSummary(
+                        planned = state.weekPlannedMinutes,
+                        capacity = state.weekCapacityMinutes,
+                        overload = state.weekOverloadMinutes,
+                    )
+                }
+            } else {
+                item {
+                    PTopBar(
+                        onBack = onBack,
+                        onToday = { viewModel.selectDay(state.today) },
+                    )
+                }
             }
             item {
                 PWeekStrip(
@@ -252,12 +279,14 @@ fun CampusPlanBoardScreen(
                     )
                 }
             }
-            item {
-                PWeekSummary(
-                    planned = state.weekPlannedMinutes,
-                    capacity = state.weekCapacityMinutes,
-                    overload = state.weekOverloadMinutes,
-                )
+            if (!embedded) {
+                item {
+                    PWeekSummary(
+                        planned = state.weekPlannedMinutes,
+                        capacity = state.weekCapacityMinutes,
+                        overload = state.weekOverloadMinutes,
+                    )
+                }
             }
             item {
                 Row(
@@ -397,9 +426,10 @@ fun CampusPlanBoardScreen(
             defaultCourse = state.targets.firstOrNull()?.courseName ?: "",
             defaultDate = state.selectedDate,
             days = state.days.map { it.date },
+            cards = knowledgeCards,
             onDismiss = { showAddTask = false },
-            onSave = { title, course, date, startMinute, minutes, kind ->
-                viewModel.addManualItem(title, course, date, startMinute, minutes, kind)
+            onSave = { title, course, date, startMinute, minutes, kind, linkedCardTitle ->
+                viewModel.addManualItem(title, course, date, startMinute, minutes, kind, linkedCardTitle)
                 showAddTask = false
             },
         )
@@ -976,7 +1006,7 @@ private fun PEmptyDay(
             ),
         )
         Text(
-            "去日课生成任务，或一键重排。",
+            "去今日学习生成任务，或一键重排。",
             style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, color = PSoft),
         )
         Spacer(Modifier.height(10.dp))
@@ -1078,8 +1108,9 @@ private fun PAddTaskDialog(
     defaultCourse: String,
     defaultDate: LocalDate,
     days: List<LocalDate>,
+    cards: List<KnowledgeCard>,
     onDismiss: () -> Unit,
-    onSave: (String, String, LocalDate, Int, Int, PlanItemKind) -> Unit,
+    onSave: (String, String, LocalDate, Int, Int, PlanItemKind, String) -> Unit,
 ) {
     var course by remember { mutableStateOf(defaultCourse) }
     var title by remember { mutableStateOf("") }
@@ -1089,6 +1120,9 @@ private fun PAddTaskDialog(
     var kind by remember { mutableStateOf(PlanItemKind.REVIEW) }
     var dateMenu by remember { mutableStateOf(false) }
     var courseMenu by remember { mutableStateOf(false) }
+    var cardMenu by remember { mutableStateOf(false) }
+    var selectedCardId by remember { mutableStateOf<String?>(null) }
+    val selectedCard = cards.firstOrNull { it.id == selectedCardId }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -1216,9 +1250,29 @@ private fun PAddTaskDialog(
                             PKindChip("练习", PlanItemKind.PRACTICE, kind) { kind = it }
                             PKindChip("刷题", PlanItemKind.EXAM_SIM, kind) { kind = it }
                         }
+                        Spacer(Modifier.height(10.dp))
+                        PFieldLabel("关联知识卡", Icons.Rounded.School)
+                        Box {
+                            PFormValue(
+                                text = selectedCard?.title ?: "不关联",
+                                onClick = { cardMenu = true },
+                            )
+                            DropdownMenu(expanded = cardMenu, onDismissRequest = { cardMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("不关联") },
+                                    onClick = { selectedCardId = null; cardMenu = false },
+                                )
+                                cards.take(30).forEach { card ->
+                                    DropdownMenuItem(
+                                        text = { Text(card.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                        onClick = { selectedCardId = card.id; cardMenu = false },
+                                    )
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            "手动任务会直接进入当前日期的看板；关联知识卡下一步接入。",
+                            "手动任务会进入当前日期的看板；选择知识卡后，任务来源会保留关联信息。",
                             style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PSoft),
                         )
                     }
@@ -1243,7 +1297,15 @@ private fun PAddTaskDialog(
                                 val parts = startText.split(":")
                                 val hour = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 7
                                 val minute = parts.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 30
-                                onSave(title.ifBlank { "手动任务" }, course, date, hour * 60 + minute, minutes, kind)
+                                onSave(
+                                    title.ifBlank { "手动任务" },
+                                    course,
+                                    date,
+                                    hour * 60 + minute,
+                                    minutes,
+                                    kind,
+                                    selectedCard?.title.orEmpty(),
+                                )
                             },
                             modifier = Modifier.weight(1.4f),
                             shape = RoundedCornerShape(14.dp),

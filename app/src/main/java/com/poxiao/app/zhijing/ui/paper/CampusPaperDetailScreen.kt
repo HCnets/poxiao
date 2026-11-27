@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -71,6 +72,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.poxiao.app.R
+import com.poxiao.app.zhijing.ui.paper.tools.PaperFavoriteStore
+import com.poxiao.app.zhijing.ui.paper.tools.QuestionMetaBar
+import com.poxiao.app.zhijing.ui.paper.tools.toQuestionMeta
 import com.poxiao.app.zhijing.domain.paper.Paper
 import com.poxiao.app.zhijing.domain.paper.PaperQuestion
 import com.poxiao.app.zhijing.domain.paper.PaperQuestionType
@@ -103,8 +107,10 @@ fun CampusPaperDetailScreen(
     viewModel: PaperViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val favoriteStore = remember { PaperFavoriteStore(context) }
     var index by remember(paperId) { mutableIntStateOf(0) }
-    var favorite by remember(paperId) { mutableStateOf(false) }
+    var favorite by remember(paperId) { mutableStateOf(favoriteStore.isPaperFavorite(paperId)) }
     var showList by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -113,6 +119,9 @@ fun CampusPaperDetailScreen(
     val paper = state.selectedPaper
     val questions = state.questions
     val current = questions.getOrNull(index)
+    var questionFavorite by remember(current?.id) {
+        mutableStateOf(current?.id?.let(favoriteStore::isQuestionFavorite) == true)
+    }
     LaunchedEffect(questions.size) {
         if (index > questions.lastIndex) index = questions.lastIndex.coerceAtLeast(0)
     }
@@ -158,12 +167,21 @@ fun CampusPaperDetailScreen(
                     DPaperInfoCard(
                         paper = paper,
                         favorite = favorite,
-                        onFavorite = { favorite = !favorite },
+                        onFavorite = { favorite = favoriteStore.togglePaper(paperId) },
                         onCoverage = { paper?.let { onOpenCoverage(it.id) } },
                     )
                 }
                 item {
-                    DQuestionCard(question = current)
+                    DQuestionCard(
+                        question = current,
+                        paper = paper,
+                        favorite = questionFavorite,
+                        onFavorite = {
+                            current?.let { question ->
+                                questionFavorite = favoriteStore.toggleQuestion(question.id)
+                            }
+                        },
+                    )
                 }
                 item {
                     DAnswerCard(question = current)
@@ -392,7 +410,12 @@ private fun DPaperInfoCard(
 }
 
 @Composable
-private fun DQuestionCard(question: PaperQuestion) {
+private fun DQuestionCard(
+    question: PaperQuestion,
+    paper: Paper?,
+    favorite: Boolean,
+    onFavorite: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -419,7 +442,32 @@ private fun DQuestionCard(question: PaperQuestion) {
                 "第 ${question.number} 题",
                 style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, color = DSoft),
             )
+            Spacer(Modifier.weight(1f))
+            Surface(
+                onClick = onFavorite,
+                shape = RoundedCornerShape(10.dp),
+                color = if (favorite) DBlueSoft else Color(0xFFF5F7FB),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        if (favorite) Icons.Rounded.Star else Icons.Outlined.Star,
+                        contentDescription = if (favorite) "取消收藏" else "收藏题目",
+                        tint = if (favorite) DBlue else DSoft,
+                        modifier = Modifier.size(12.dp),
+                    )
+                    Spacer(Modifier.width(3.dp))
+                    Text(
+                        if (favorite) "已收藏" else "收藏题目",
+                        style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = if (favorite) DBlue else DSoft),
+                    )
+                }
+            }
         }
+        Spacer(Modifier.height(8.dp))
+        QuestionMetaBar(meta = question.toQuestionMeta(paper), showPaperTitle = true)
         Spacer(Modifier.height(12.dp))
         Text(
             question.stem,

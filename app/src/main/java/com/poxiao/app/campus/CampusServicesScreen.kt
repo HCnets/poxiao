@@ -60,7 +60,7 @@ import com.poxiao.app.data.FeedCard
 import com.poxiao.app.data.PreviewCampusMapGateway
 import com.poxiao.app.data.PreviewMarketplaceGateway
 import com.poxiao.app.security.SecurePrefs
-import com.poxiao.app.schedule.HitaTerm
+import com.poxiao.app.schedule.AcademicTerm
 import com.poxiao.app.ui.LiquidGlassSurface
 import com.poxiao.app.ui.interactions.bouncyClick
 import com.poxiao.app.ui.interactions.rememberHapticManager
@@ -145,11 +145,11 @@ private fun CampusDashboardView(
     val savedPassword = remember { SecurePrefs.getString(authPrefs, "password_secure", "password") }
     
     val academicGateway = remember(savedStudentId, savedPassword) {
-        if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) HitaAcademicGateway(savedStudentId, savedPassword) else null
+        if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) AcademicGateway(savedStudentId, savedPassword) else null
     }
 
-    var terms by remember { mutableStateOf<List<HitaTerm>>(emptyList()) }
-    var selectedTerm by remember { mutableStateOf<HitaTerm?>(null) }
+    var terms by remember { mutableStateOf<List<AcademicTerm>>(emptyList()) }
+    var selectedTerm by remember { mutableStateOf<AcademicTerm?>(null) }
     var gradeDetails by remember { mutableStateOf<List<FeedCard>>(emptyList()) }
     
     var aiQuery by remember { mutableStateOf("") }
@@ -364,11 +364,11 @@ private fun CampusGradesView(modifier: Modifier, onBack: () -> Unit) {
     val savedPassword = remember { SecurePrefs.getString(authPrefs, "password_secure", "password") }
     
     val academicGateway = remember(savedStudentId, savedPassword) {
-        if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) HitaAcademicGateway(savedStudentId, savedPassword) else null
+        if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) AcademicGateway(savedStudentId, savedPassword) else null
     }
 
-    var terms by remember { mutableStateOf<List<HitaTerm>>(emptyList()) }
-    var selectedTerm by remember { mutableStateOf<HitaTerm?>(null) }
+    var terms by remember { mutableStateOf<List<AcademicTerm>>(emptyList()) }
+    var selectedTerm by remember { mutableStateOf<AcademicTerm?>(null) }
     var gradeDetails by remember { mutableStateOf<List<FeedCard>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
 
@@ -436,7 +436,7 @@ private fun CampusEmptyClassroomsView(modifier: Modifier, onBack: () -> Unit) {
     val savedPassword = remember { SecurePrefs.getString(authPrefs, "password_secure", "password") }
     
     val academicGateway = remember(savedStudentId, savedPassword) {
-        if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) HitaAcademicGateway(savedStudentId, savedPassword) else null
+        if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) AcademicGateway(savedStudentId, savedPassword) else null
     }
 
     var buildings by remember { mutableStateOf<List<FeedCard>>(emptyList()) }

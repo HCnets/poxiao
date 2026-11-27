@@ -17,6 +17,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from .api import router
 from .classroom_api import router as classroom_router
+from .ops_api import router as ops_router
 from .db import DEFAULT_DB_PATH, init_db
 from .privacy_api import router as privacy_router
 
@@ -103,6 +104,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     )
     app.include_router(router)
     app.include_router(classroom_router)
+    app.include_router(ops_router)
     app.include_router(privacy_router)
 
     if STATIC_DIR.is_dir():

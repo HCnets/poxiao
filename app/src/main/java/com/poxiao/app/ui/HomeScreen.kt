@@ -151,7 +151,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.poxiao.app.campus.CampusMapScreen
 import com.poxiao.app.campus.CampusServicesScreen
-import com.poxiao.app.campus.HitaAcademicGateway
+import com.poxiao.app.campus.AcademicGateway
 import com.poxiao.app.calculator.ScientificCalculatorScreen
 import com.poxiao.app.data.ChatMessage
 import com.poxiao.app.data.FeedCard
@@ -168,7 +168,6 @@ import com.poxiao.app.data.AssistantGatewayFactory
 import com.poxiao.app.insights.LearningDashboardScreen
 import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.notes.CourseNoteStore
-import com.poxiao.app.notes.CourseNotesScreen
 import com.poxiao.app.pomodoro.NoisePlayer
 import com.poxiao.app.notifications.LocalReminderReceiver
 import com.poxiao.app.reports.ExportCenterScreen
@@ -176,12 +175,12 @@ import com.poxiao.app.review.*
 import com.poxiao.app.settings.NotificationPreferencesScreen
 import com.poxiao.app.schedule.AcademicRepository
 import com.poxiao.app.schedule.AcademicUiState
-import com.poxiao.app.schedule.HitaCourseBlock
-import com.poxiao.app.schedule.HitaTerm
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeek
-import com.poxiao.app.schedule.HitaWeekDay
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicCourseBlock
+import com.poxiao.app.schedule.AcademicTerm
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeek
+import com.poxiao.app.schedule.AcademicWeekDay
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import com.poxiao.app.settings.loadNotificationPreferenceState
 import com.poxiao.app.todo.TodoPriority
 import com.poxiao.app.todo.TodoQuadrant
@@ -240,7 +239,7 @@ internal fun HomeScreen(
     onOpenCampusServices: () -> Unit,
     onOpenTodoPending: (TodoFilter) -> Unit,
     onOpenPomodoro: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     onOpenReviewPlanner: () -> Unit,
     onOpenAssistantPermissions: () -> Unit,
     onOpenCourseNotes: (CourseNoteSeed?) -> Unit,
@@ -346,7 +345,7 @@ internal fun HomeScreen(
         onOpenTodoPending = onOpenTodoPending,
         onOpenReviewPlanner = onOpenReviewPlanner,
         onOpenPomodoro = onOpenPomodoro,
-        onOpenZhijing = onOpenZhijing,
+        onOpenTodayLearning = onOpenTodayLearning,
         onOpenScheduleExamWeek = onOpenScheduleExamWeek,
         onOpenWorkflowCenter = onOpenWorkflowCenter,
         onSearchQueryChange = actionDispatcher.contentActions.onSearchQueryChange,

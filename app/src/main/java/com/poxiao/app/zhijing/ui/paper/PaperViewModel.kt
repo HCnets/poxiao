@@ -568,6 +568,7 @@ class PaperViewModel(application: Application) : AndroidViewModel(application) {
         courseName: String?,
         questionCount: Int = 20,
         durationMinutes: Int = 90,
+        shuffle: Boolean = false,
     ) {
         if (_state.value.mockBuilding) return
         val entries = _state.value.papers
@@ -591,6 +592,7 @@ class PaperViewModel(application: Application) : AndroidViewModel(application) {
                         courseName = courseName,
                         questionCount = questionCount,
                         durationMinutes = durationMinutes,
+                        shuffle = shuffle,
                     )
                 }
             }
@@ -664,6 +666,12 @@ class PaperViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    /** 恢复本机草稿；只写入内存答案，不判分。 */
+    fun restoreMockDraft(answers: Map<String, String>) {
+        if (answers.isEmpty()) return
+        _state.update { it.copy(mockUserAnswers = it.mockUserAnswers + answers) }
     }
 
     /** 模拟考中只保存草稿，不判分；交卷时统一 gradeAttempt。 */
@@ -845,6 +853,7 @@ class PaperViewModel(application: Application) : AndroidViewModel(application) {
         courseName: String?,
         questionCount: Int,
         durationMinutes: Int,
+        shuffle: Boolean,
     ): MockPaper {
         val scopedPapers = if (courseName.isNullOrBlank()) {
             papers
@@ -880,6 +889,7 @@ class PaperViewModel(application: Application) : AndroidViewModel(application) {
                 tagWeights = tagWeights,
                 seed = MockPaperBuilder.DEFAULT_SEED,
                 includeAllCourses = courseName.isNullOrBlank(),
+                shuffle = shuffle,
             ),
             papers = scopedPapers,
             questions = questions,

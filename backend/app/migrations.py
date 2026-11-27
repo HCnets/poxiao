@@ -13,7 +13,7 @@ import sqlite3
 from dataclasses import dataclass
 from typing import Callable
 
-LATEST_SCHEMA_VERSION = 2
+LATEST_SCHEMA_VERSION = 3
 
 # ---------------------------------------------------------------------------
 # v1：项目最初的表结构（与旧版 db._SCHEMA 完全一致）
@@ -188,6 +188,67 @@ _V2_STATEMENTS: tuple[str, ...] = (
 )
 
 
+# ---------------------------------------------------------------------------
+# v3：教师任务、学情预警动作、学生薄弱点
+# ---------------------------------------------------------------------------
+
+_V3_STATEMENTS: tuple[str, ...] = (
+    """
+    CREATE TABLE IF NOT EXISTS class_tasks (
+        id INTEGER PRIMARY KEY,
+        tenant_id INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+        teacher_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        task_type TEXT NOT NULL CHECK (task_type IN ('practice', 'wrong', 'focus', 'custom')),
+        target_value INTEGER NOT NULL CHECK (target_value > 0),
+        target_unit TEXT NOT NULL CHECK (target_unit IN ('questions', 'minutes')),
+        deadline TEXT NOT NULL,
+        points INTEGER NOT NULL DEFAULT 0 CHECK (points >= 0),
+        status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'closed')),
+        created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS class_task_members (
+        task_id INTEGER NOT NULL REFERENCES class_tasks(id) ON DELETE CASCADE,
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        tenant_id INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        joined_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        PRIMARY KEY (task_id, student_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS class_warning_actions (
+        class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        tenant_id INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        status TEXT NOT NULL CHECK (status IN ('pending', 'reminded', 'handled', 'none')),
+        teacher_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        PRIMARY KEY (class_id, student_id)
+    )
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS student_weak_points (
+        id INTEGER PRIMARY KEY,
+        tenant_id INTEGER NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+        class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+        student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        mastery INTEGER NOT NULL DEFAULT 0 CHECK (mastery >= 0 AND mastery <= 100),
+        updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        UNIQUE (class_id, student_id, name)
+    )
+    """,
+    "CREATE INDEX IF NOT EXISTS idx_tasks_class ON class_tasks(class_id, status, deadline)",
+    "CREATE INDEX IF NOT EXISTS idx_task_members_student ON class_task_members(student_id)",
+    "CREATE INDEX IF NOT EXISTS idx_warning_actions_class ON class_warning_actions(class_id, status)",
+    "CREATE INDEX IF NOT EXISTS idx_weak_points_student ON student_weak_points(class_id, student_id)",
+)
+
+
 def _table_columns(conn: sqlite3.Connection, table: str) -> set[str]:
     return {row[1] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
 
@@ -207,6 +268,11 @@ def _apply_v2(conn: sqlite3.Connection) -> None:
         )
 
 
+def _apply_v3(conn: sqlite3.Connection) -> None:
+    for statement in _V3_STATEMENTS:
+        conn.execute(statement)
+
+
 @dataclass(frozen=True)
 class Migration:
     version: int
@@ -217,6 +283,7 @@ class Migration:
 MIGRATIONS: tuple[Migration, ...] = (
     Migration(1, "base schema: tenants/users/classes/members/events/audit/sessions", _apply_v1),
     Migration(2, "d4: co-study goals, anonymous qa, class posts, retention", _apply_v2),
+    Migration(3, "teacher tasks, warning actions, student weak points", _apply_v3),
 )
 
 

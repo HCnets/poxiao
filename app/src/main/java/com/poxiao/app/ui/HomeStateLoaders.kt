@@ -1,7 +1,7 @@
 package com.poxiao.app.ui
 
 import android.content.SharedPreferences
-import com.poxiao.app.campus.HitaAcademicGateway
+import com.poxiao.app.campus.AcademicGateway
 import com.poxiao.app.data.AssistantSessionStore
 import com.poxiao.app.security.SecurePrefs
 
@@ -104,7 +104,7 @@ internal suspend fun refreshHomeGradeSearch(
         )
     }
     return runCatching {
-        val gateway = HitaAcademicGateway(studentId, password)
+        val gateway = AcademicGateway(studentId, password)
         gateway.fetchTerms()
             .take(3)
             .flatMap { term -> gateway.fetchGradesForTerm(term) }

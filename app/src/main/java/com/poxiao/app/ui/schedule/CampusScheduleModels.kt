@@ -2,7 +2,7 @@ package com.poxiao.app.ui.schedule
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import com.poxiao.app.zhijing.domain.plan.PeriodTable
 import java.util.UUID
 import org.json.JSONArray
@@ -75,12 +75,12 @@ internal data class CampusCourse(
     val local: Boolean = false,
 )
 
-internal fun HitaCourseBlock.toCampusCourse(table: PeriodTable): CampusCourse {
+internal fun AcademicCourseBlock.toCampusCourse(table: PeriodTable): CampusCourse {
     val slot = table.slot(majorIndex) ?: PeriodTable.Default.slot(majorIndex)
     val start = slot?.startMinute ?: (8 * 60)
     val end = slot?.endMinute ?: (start + 90)
     return CampusCourse(
-        id = "hita-$dayOfWeek-$majorIndex-$courseName",
+        id = "academic-$dayOfWeek-$majorIndex-$courseName",
         courseName = courseName,
         teacher = teacher,
         room = classroom,

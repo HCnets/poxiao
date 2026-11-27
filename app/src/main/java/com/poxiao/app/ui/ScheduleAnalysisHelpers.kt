@@ -6,9 +6,9 @@ import com.poxiao.app.ui.theme.PoxiaoThemeState
 import java.time.LocalDate
 
 internal fun weeklyFreeTimeSummary(
-    slots: List<HitaTimeSlot>,
-    days: List<HitaWeekDay>,
-    courses: List<HitaCourseBlock>,
+    slots: List<AcademicTimeSlot>,
+    days: List<AcademicWeekDay>,
+    courses: List<AcademicCourseBlock>,
 ): List<FreeTimeDaySummary> {
     return days.map { day ->
         val occupied = courses.filter { it.dayOfWeek == day.weekDay }.map { it.majorIndex }.toSet()
@@ -22,8 +22,8 @@ internal fun weeklyFreeTimeSummary(
 }
 
 internal fun weeklyCourseAnalysis(
-    days: List<HitaWeekDay>,
-    courses: List<HitaCourseBlock>,
+    days: List<AcademicWeekDay>,
+    courses: List<AcademicCourseBlock>,
 ): List<DayAnalysisSummary> {
     return days.mapNotNull { day ->
         val dayCourses = courses.filter { it.dayOfWeek == day.weekDay }.sortedBy { it.majorIndex }
@@ -40,8 +40,8 @@ internal fun weeklyCourseAnalysis(
 }
 
 internal fun dayCourseTags(
-    courses: List<HitaCourseBlock>,
-    course: HitaCourseBlock,
+    courses: List<AcademicCourseBlock>,
+    course: AcademicCourseBlock,
 ): List<String> {
     val sameSlotCount = courses.count { it.majorIndex == course.majorIndex }
     val hasPrev = courses.any { it.majorIndex == course.majorIndex - 1 }
@@ -53,7 +53,7 @@ internal fun dayCourseTags(
 }
 
 internal fun buildDayTimelineEntries(
-    courses: List<HitaCourseBlock>,
+    courses: List<AcademicCourseBlock>,
     events: List<ScheduleExtraEvent>,
     palette: com.poxiao.app.ui.theme.PoxiaoPalette? = null
 ): List<DayTimelineEntry> {
@@ -87,7 +87,7 @@ internal fun buildDayTimelineEntries(
 }
 
 internal fun buildExamWeekItems(
-    schedule: HitaWeekSchedule,
+    schedule: AcademicWeekSchedule,
     events: List<ScheduleExtraEvent>,
     completedIds: List<String>,
     palette: com.poxiao.app.ui.theme.PoxiaoPalette? = null

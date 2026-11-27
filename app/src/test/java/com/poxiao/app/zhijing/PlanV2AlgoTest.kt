@@ -1,11 +1,11 @@
 package com.poxiao.app.zhijing
 
-import com.poxiao.app.schedule.HitaCourseBlock
-import com.poxiao.app.schedule.HitaTerm
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeek
-import com.poxiao.app.schedule.HitaWeekDay
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicCourseBlock
+import com.poxiao.app.schedule.AcademicTerm
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeek
+import com.poxiao.app.schedule.AcademicWeekDay
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import com.poxiao.app.zhijing.domain.algo.DynamicReplanner
 import com.poxiao.app.zhijing.domain.algo.StudyGapCalculator
 import com.poxiao.app.zhijing.domain.model.DailyPlan
@@ -188,14 +188,14 @@ class PlanV2AlgoTest {
     // ------------------------------------------------------------------
 
     @Test
-    fun `schedule bridge maps hita blocks to dates and minutes`() {
-        val schedule = HitaWeekSchedule(
-            term = HitaTerm("2025-2026", "2", "2026 春季", true),
-            week = HitaWeek(1, "第 1 周"),
-            days = listOf(HitaWeekDay(1, "周一", "03-09", "2026-03-09")),
-            timeSlots = listOf(HitaTimeSlot(1, "第 1-2 节", "08:30 - 10:15", 1, 2)),
+    fun `schedule bridge maps academic blocks to dates and minutes`() {
+        val schedule = AcademicWeekSchedule(
+            term = AcademicTerm("2025-2026", "2", "2026 春季", true),
+            week = AcademicWeek(1, "第 1 周"),
+            days = listOf(AcademicWeekDay(1, "周一", "03-09", "2026-03-09")),
+            timeSlots = listOf(AcademicTimeSlot(1, "第 1-2 节", "08:30 - 10:15", 1, 2)),
             courses = listOf(
-                HitaCourseBlock("数据结构", "A101", "张老师", 1, 1, 0xFF4E8B68),
+                AcademicCourseBlock("数据结构", "A101", "张老师", 1, 1, 0xFF4E8B68),
             ),
         )
         val calendar = TermCalendar(start, 16)

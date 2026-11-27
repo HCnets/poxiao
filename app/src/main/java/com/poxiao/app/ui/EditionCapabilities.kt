@@ -53,7 +53,7 @@ public fun editionCapabilitiesFromBuildConfig(): EditionCapabilities {
     val edition = AppEdition.from(BuildConfig.APP_EDITION)
     val availableSections = buildList {
         add(PrimarySection.Home)
-        if (BuildConfig.ENABLE_ACADEMIC) add(PrimarySection.Schedule)
+        if (BuildConfig.ENABLE_ACADEMIC) add(PrimarySection.Plan)
         add(PrimarySection.Todo)
         add(PrimarySection.Pomodoro)
         add(PrimarySection.More)
@@ -101,7 +101,7 @@ internal fun buildBottomDockSections(
     sections: List<PrimarySection>,
 ): List<PrimarySection> {
     val preferredOrder = listOf(
-        PrimarySection.Schedule,
+        PrimarySection.Plan,
         PrimarySection.Todo,
         PrimarySection.Home,
         PrimarySection.Pomodoro,

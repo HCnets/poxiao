@@ -1,7 +1,7 @@
 package com.poxiao.app.ui
 
 import com.poxiao.app.review.ReviewItem
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import com.poxiao.app.todo.TodoTask
 
 internal data class HomeDashboardSnapshot(
@@ -9,7 +9,7 @@ internal data class HomeDashboardSnapshot(
     val todayClassCount: Int,
     val focusedMinutes: Int,
     val focusTaskStats: List<FocusTaskStat>,
-    val nextCourse: HitaCourseBlock?,
+    val nextCourse: AcademicCourseBlock?,
     val priorityTodo: TodoTask?,
     val pendingGoalTodo: TodoTask?,
     val pendingReviewItems: List<ReviewItem>,

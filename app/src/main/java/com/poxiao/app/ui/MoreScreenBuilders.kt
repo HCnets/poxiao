@@ -4,11 +4,12 @@ import android.content.SharedPreferences
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Apartment
-import androidx.compose.material.icons.rounded.AssignmentTurnedIn
+import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.Color
@@ -91,13 +92,16 @@ internal fun buildMoreNavigationContent(
     onOpenCampusServices: () -> Unit,
     onOpenCalculator: () -> Unit,
     onOpenCourseNotes: () -> Unit,
-    onOpenReviewPlanner: () -> Unit,
     onOpenNotificationPreferences: () -> Unit,
     onOpenLearningDashboard: () -> Unit,
     onOpenExportCenter: () -> Unit,
     onOpenPreferences: () -> Unit,
     onOpenVocab: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
+    onOpenDailyReport: () -> Unit = {},
+    onOpenClassroom: () -> Unit = {},
+    onOpenTeacher: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
     capabilities: EditionCapabilities,
 ): MoreNavigationContent {
     return MoreNavigationContent(
@@ -116,12 +120,12 @@ internal fun buildMoreNavigationContent(
             }
             add(
                 MoreNavigationItem(
-                    title = "日课",
+                    title = "今日学习",
                     subtitle = "今天该复习什么",
                     icon = Icons.Rounded.School,
                     accent = palette.primary,
                     actionLabel = "进入",
-                    onClick = onOpenZhijing,
+                    onClick = onOpenTodayLearning,
                 )
             )
             add(
@@ -132,16 +136,6 @@ internal fun buildMoreNavigationContent(
                     accent = lerpColor(palette.primary, palette.secondary, 0.28f),
                     actionLabel = "进入",
                     onClick = onOpenCourseNotes,
-                )
-            )
-            add(
-                MoreNavigationItem(
-                    title = "复习计划",
-                    subtitle = "复习任务与冲刺",
-                    icon = Icons.Rounded.AssignmentTurnedIn,
-                    accent = lerpColor(palette.primary, palette.secondary, 0.52f),
-                    actionLabel = "进入",
-                    onClick = onOpenReviewPlanner,
                 )
             )
             add(
@@ -157,12 +151,42 @@ internal fun buildMoreNavigationContent(
             if (capabilities.canShowInsights) {
                 add(
                     MoreNavigationItem(
+                        title = "学习日报",
+                        subtitle = "今天的学习成果与明日建议",
+                        icon = Icons.Rounded.Assessment,
+                        accent = palette.primary,
+                        actionLabel = "查看",
+                        onClick = onOpenDailyReport,
+                    )
+                )
+                add(
+                    MoreNavigationItem(
                         title = "学习数据",
                         subtitle = "成绩趋势与学习分析",
                         icon = Icons.Rounded.Insights,
                         accent = palette.secondary,
                         actionLabel = "查看",
                         onClick = onOpenLearningDashboard,
+                    )
+                )
+                add(
+                    MoreNavigationItem(
+                        title = "班级共学",
+                        subtitle = "班级目标、排行与同学动态",
+                        icon = Icons.Rounded.Apartment,
+                        accent = lerpColor(palette.primary, palette.secondary, 0.4f),
+                        actionLabel = "进入",
+                        onClick = onOpenClassroom,
+                    )
+                )
+                add(
+                    MoreNavigationItem(
+                        title = "教师端",
+                        subtitle = "班级概览、学情预警与任务发布",
+                        icon = Icons.Rounded.School,
+                        accent = lerpColor(palette.secondary, palette.primary, 0.5f),
+                        actionLabel = "进入",
+                        onClick = onOpenTeacher,
                     )
                 )
             }
@@ -206,6 +230,16 @@ internal fun buildMoreNavigationContent(
                     accent = palette.primary,
                     actionLabel = "设置",
                     onClick = onOpenPreferences,
+                )
+            )
+            add(
+                MoreNavigationItem(
+                    title = "设置",
+                    subtitle = "个人信息、备份、隐私与权限",
+                    icon = Icons.Rounded.Settings,
+                    accent = palette.softText,
+                    actionLabel = "进入",
+                    onClick = onOpenSettings,
                 )
             )
         },

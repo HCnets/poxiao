@@ -61,7 +61,7 @@ internal fun HomeScreenContent(
     onOpenTodoPending: (TodoFilter) -> Unit,
     onOpenReviewPlanner: () -> Unit,
     onOpenPomodoro: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     onOpenScheduleExamWeek: () -> Unit,
     onOpenWorkflowCenter: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -88,7 +88,7 @@ internal fun HomeScreenContent(
         greeting = shortGreeting,
         onOpenScheduleDay = onOpenScheduleDay,
         onOpenTodoPending = { onOpenTodoPending(TodoFilter.All) },
-        onOpenZhijing = onOpenZhijing,
+        onOpenTodayLearning = onOpenTodayLearning,
         onOpenPomodoro = onOpenPomodoro,
     )
 }

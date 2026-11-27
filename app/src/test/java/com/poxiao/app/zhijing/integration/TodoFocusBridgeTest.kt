@@ -27,7 +27,7 @@ class TodoFocusBridgeTest {
         assertEquals("到期复习：R=60%", task.title)
         assertEquals("今天", task.dueText)
         assertEquals(listOf("知径", "复习"), task.tags)
-        assertEquals("知径日课", task.listName)
+        assertEquals("今日学习", task.listName)
         assertEquals(TodoPriority.High, task.priority)
         assertEquals(TodoQuadrant.ImportantUrgent, task.quadrant)
         assertEquals(1, task.focusGoal)

@@ -130,7 +130,7 @@ class ReportBridgeTest {
         assertEquals("暂无", report.masteryText)
         assertEquals("暂无", report.coverageText)
         assertEquals("还没有考试目标", report.countdownText)
-        assertTrue(ReportBridge.dailyToText(report).contains("今天没有日课安排"))
+        assertTrue(ReportBridge.dailyToText(report).contains("今天没有学习安排"))
         val json = ReportBridge.dailyToJson(report)
         assertTrue(json.contains("\"mastery\":null"))
         assertTrue(json.contains("\"coverage\":null"))
@@ -173,7 +173,7 @@ class ReportBridgeTest {
         assertTrue(weekly.isEmpty)
         assertNull(weekly.startDate)
         assertEquals(0, weekly.activeDays)
-        assertTrue(ReportBridge.weeklyToText(weekly).contains("本周还没有日课数据"))
+        assertTrue(ReportBridge.weeklyToText(weekly).contains("本周还没有学习数据"))
         assertTrue(ReportBridge.weeklyToJson(weekly).contains("\"startDate\":null"))
     }
 

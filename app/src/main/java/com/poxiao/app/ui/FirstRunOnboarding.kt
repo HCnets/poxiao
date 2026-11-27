@@ -87,7 +87,7 @@ fun FirstRunOnboarding(
                         color = OnboardInk,
                     )
                     Text(
-                        "日课四环：采 · 练 · 排 · 证",
+                        "每天三件事：采 · 练 · 排 · 证",
                         style = MaterialTheme.typography.labelLarge,
                         color = OnboardBlue,
                     )

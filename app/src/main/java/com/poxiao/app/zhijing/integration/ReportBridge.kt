@@ -29,7 +29,7 @@ object ReportBridge {
         val lines: List<String>,
     )
 
-    const val PLAN_HEADING: String = "知径日课"
+    const val PLAN_HEADING: String = "今日学习"
     const val EVIDENCE_HEADING: String = "知径证据"
     const val DAILY_REPORT_HEADING: String = "学习日报"
     const val WEEKLY_REPORT_HEADING: String = "学习周报"
@@ -194,7 +194,7 @@ object ReportBridge {
         appendLine()
         appendLine("## 今日三件事")
         if (report.threeThings.isEmpty()) {
-            appendLine("- 今天没有日课安排，保持节奏即可。")
+            appendLine("- 今天没有学习安排，保持节奏即可。")
         } else {
             report.threeThings.forEachIndexed { index, line ->
                 appendLine("${index + 1}. $line")
@@ -225,7 +225,7 @@ object ReportBridge {
         appendLine()
         appendLine("## 每日明细")
         if (report.days.isEmpty()) {
-            appendLine("- 本周还没有日课数据。")
+            appendLine("- 本周还没有学习数据。")
         } else {
             report.days.forEach { day ->
                 appendLine(
@@ -328,7 +328,7 @@ object ReportBridge {
         }
 
         if (today.items.isEmpty()) {
-            lines += "*今天没有日课安排，保持节奏即可。*"
+            lines += "*今天没有学习安排，保持节奏即可。*"
         } else {
             if (done > 0) {
                 lines += "- **完成**：$done/${today.items.size}"

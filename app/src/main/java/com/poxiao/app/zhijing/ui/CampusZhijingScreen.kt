@@ -72,6 +72,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.poxiao.app.R
 import com.poxiao.app.zhijing.domain.model.DailyPlan
 import com.poxiao.app.zhijing.domain.model.ExamTarget
+import com.poxiao.app.zhijing.domain.spirit.SpiritState
 import com.poxiao.app.zhijing.domain.model.KnowledgeCard
 import com.poxiao.app.zhijing.domain.model.PlanItem
 import com.poxiao.app.zhijing.domain.model.PlanItemKind
@@ -112,6 +113,7 @@ internal fun CampusZhijingScreen(
     onOpenPlanBoard: () -> Unit,
     onOpenPaperLibrary: () -> Unit,
     onOpenPomodoro: () -> Unit = {},
+    embedded: Boolean = false,
     modifier: Modifier = Modifier,
     viewModel: ZhijingViewModel = viewModel(),
 ) {
@@ -147,18 +149,20 @@ internal fun CampusZhijingScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item {
-                ZTopBar(
-                    target = target,
-                    targets = state.targets,
-                    menuExpanded = targetMenu,
-                    onMenuExpanded = { targetMenu = it },
-                    onSelectTarget = viewModel::selectTarget,
-                    onBack = onBack,
-                )
+            if (!embedded) {
+                item {
+                    ZTopBar(
+                        target = target,
+                        targets = state.targets,
+                        menuExpanded = targetMenu,
+                        onMenuExpanded = { targetMenu = it },
+                        onSelectTarget = viewModel::selectTarget,
+                        onBack = onBack,
+                    )
+                }
             }
             item {
-                ZHero(target = target)
+                ZHero(target = target, spirit = state.spiritState)
             }
             item {
                 ZProgress(today = state.today)
@@ -254,7 +258,7 @@ internal fun CampusZhijingScreen(
         ZBottomBar(
             enabled = target != null && !state.busy,
             onStart = viewModel::startReview,
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = if (embedded) 84.dp else 0.dp),
         )
     }
 
@@ -295,7 +299,7 @@ private fun ZTopBar(
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "返回", tint = ZInk)
         }
         Text(
-            "南工破晓 · 日课",
+            "南工破晓 · 今日学习",
             style = androidx.compose.ui.text.TextStyle(
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
@@ -349,7 +353,7 @@ private fun ZTopBar(
 }
 
 @Composable
-private fun ZHero(target: ExamTarget?) {
+private fun ZHero(target: ExamTarget?, spirit: SpiritState? = null) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -427,12 +431,33 @@ private fun ZHero(target: ExamTarget?) {
                     Spacer(Modifier.height(2.dp))
                     Image(
                         painter = painterResource(R.drawable.home_mascot),
-                        contentDescription = "晓灵",
+                        contentDescription = spirit?.let { "晓灵 Lv.${it.level}，${it.stageName}，${it.moodLabel}" } ?: "晓灵",
                         modifier = Modifier
                             .width(78.dp)
-                            .height(96.dp),
+                            .height(92.dp),
                         contentScale = ContentScale.Fit,
                     )
+                    if (spirit != null) {
+                        Box(
+                            modifier = Modifier
+                                .width(58.dp)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE3ECFA)),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth((spirit.stageProgressPercent / 100f).coerceIn(0.04f, 1f))
+                                    .height(3.dp)
+                                    .clip(CircleShape)
+                                    .background(ZBlue),
+                            )
+                        }
+                        Text(
+                            "${spirit.stageProgressPercent}%",
+                            style = androidx.compose.ui.text.TextStyle(fontSize = 6.sp, color = ZSoft),
+                        )
+                    }
                 }
             }
         }
@@ -1268,7 +1293,7 @@ private fun ZEmptyTarget(
             ),
         )
         Text(
-            "先建一个考试，日课才知道要往哪天排。",
+            "先建一个考试，学习计划才知道要往哪天排。",
             style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, color = ZSoft),
         )
         Button(onClick = onCreateTarget, enabled = !busy, modifier = Modifier.fillMaxWidth()) {

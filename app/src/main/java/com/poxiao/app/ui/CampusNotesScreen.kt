@@ -1,6 +1,10 @@
 package com.poxiao.app.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,6 +61,7 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -71,6 +76,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -95,8 +101,13 @@ import com.poxiao.app.data.local.AppDatabase
 import com.poxiao.app.data.local.entity.ChallengeQuestionEntity
 import com.poxiao.app.data.local.entity.ChallengeWrongQuestionEntity
 import com.poxiao.app.notes.CourseNote
+import com.poxiao.app.notes.CourseNoteAttachment
 import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.notes.CourseNoteStore
+import com.poxiao.app.notes.formatNoteAttachmentSize
+import com.poxiao.app.notes.openCourseNoteAttachment
+import com.poxiao.app.notes.readableTypeLabel
+import com.poxiao.app.notes.shareCourseNoteAttachment
 import com.poxiao.app.zhijing.data.ZhijingRuntime
 import com.poxiao.app.zhijing.domain.model.KnowledgeCard
 import com.poxiao.app.zhijing.integration.generateCardsFromNote
@@ -106,6 +117,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -141,6 +153,7 @@ private data class WrongRowData(
 internal fun CampusNotesHost(
     initialSeed: CourseNoteSeed? = null,
     onBack: () -> Unit,
+    onOpenTodayLearning: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -149,6 +162,7 @@ internal fun CampusNotesHost(
     var route by remember { mutableStateOf<NotesRoute>(NotesRoute.List) }
     var activeId by remember { mutableStateOf<String?>(null) }
     var stats by remember { mutableStateOf<Map<String, NoteStat>>(emptyMap()) }
+    var cardTitlesByNote by remember { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
     var seed by remember { mutableStateOf(initialSeed) }
     val scope = rememberCoroutineScope()
 
@@ -157,20 +171,61 @@ internal fun CampusNotesHost(
         notes.addAll(store.loadNotes().filter { !it.isDeleted })
     }
 
+    fun addAttachments(uris: List<Uri>) {
+        val id = activeId ?: return
+        if (uris.isEmpty()) return
+        val imported = store.importAttachments(id, uris)
+        if (imported.isEmpty()) return
+        store.saveNotes(
+            store.loadNotes().map { note ->
+                if (note.id == id) {
+                    note.copy(
+                        attachments = note.attachments + imported,
+                        updatedAt = System.currentTimeMillis(),
+                    )
+                } else {
+                    note
+                }
+            },
+        )
+        reload()
+    }
+
+    fun removeAttachment(attachment: CourseNoteAttachment) {
+        val id = activeId ?: return
+        store.deleteAttachment(attachment.relativePath)
+        store.saveNotes(
+            store.loadNotes().map { note ->
+                if (note.id == id) {
+                    note.copy(
+                        attachments = note.attachments.filterNot { it.id == attachment.id },
+                        updatedAt = System.currentTimeMillis(),
+                    )
+                } else {
+                    note
+                }
+            },
+        )
+        reload()
+    }
+
     LaunchedEffect(notes.size, notes.map { it.updatedAt }.sum()) {
         val service = ZhijingRuntime.service(context.applicationContext)
         val loaded = withContext(Dispatchers.IO) {
             val cards = runCatching { service.listCards().getOrDefault(emptyList()) }.getOrDefault(emptyList())
             val cardCounts = cards.groupBy { it.noteId }.mapValues { it.value.size }
+            val cardTitles = cards.groupBy { it.noteId }.mapValues { entry -> entry.value.map { it.title } }
             val dao = AppDatabase.getInstance(context.applicationContext).challengeDao()
-            notes.associate { note ->
+            val noteStats = notes.associate { note ->
                 note.id to NoteStat(
                     cards = cardCounts[note.id] ?: 0,
                     wrong = runCatching { dao.getUnresolvedWrongQuestionCount(note.id) }.getOrDefault(0),
                 )
             }
+            noteStats to cardTitles
         }
-        stats = loaded
+        stats = loaded.first
+        cardTitlesByNote = loaded.second
     }
 
     LaunchedEffect(initialSeed) {
@@ -218,12 +273,25 @@ internal fun CampusNotesHost(
                 NoteDetailPage(
                     note = active,
                     stat = stats[active.id] ?: NoteStat(),
+                    knowledgePoints = cardTitlesByNote[active.id].orEmpty().ifEmpty { active.knowledgePoints },
                     onBack = { route = NotesRoute.List; activeId = null },
                     onEdit = { route = NotesRoute.Editor },
                     onGenerate = { route = NotesRoute.Generate },
                     onWrong = { route = NotesRoute.Wrong },
-                    onOpenDaily = {
-                        Toast.makeText(context, "已关联日课：${active.courseName}", Toast.LENGTH_SHORT).show()
+                    onOpenDaily = onOpenTodayLearning,
+                    onImportAttachments = ::addAttachments,
+                    onDeleteAttachment = ::removeAttachment,
+                    onOpenAttachment = { attachment ->
+                        runCatching {
+                            val file = store.resolveAttachmentFile(attachment.relativePath)
+                            context.openCourseNoteAttachment(file, attachment.mimeType, attachment.displayName)
+                        }
+                    },
+                    onShareAttachment = { attachment ->
+                        runCatching {
+                            val file = store.resolveAttachmentFile(attachment.relativePath)
+                            context.shareCourseNoteAttachment(file, attachment.mimeType, attachment.displayName)
+                        }
                     },
                     modifier = modifier,
                 )
@@ -252,10 +320,8 @@ internal fun CampusNotesHost(
                 NoteGeneratePage(
                     note = active,
                     onBack = { route = NotesRoute.Detail },
-                    onOpenDaily = {
-                        Toast.makeText(context, "已加入日课复习队列", Toast.LENGTH_SHORT).show()
-                        route = NotesRoute.Detail
-                    },
+                    onOpenDaily = onOpenTodayLearning,
+                    onWrong = { route = NotesRoute.Wrong },
                     modifier = modifier,
                 )
             }
@@ -268,6 +334,7 @@ internal fun CampusNotesHost(
                 NoteWrongPage(
                     note = active,
                     onBack = { route = NotesRoute.Detail },
+                    onGenerate = { route = NotesRoute.Generate },
                     modifier = modifier,
                 )
             }
@@ -559,14 +626,26 @@ private fun NoteListCard(
 private fun NoteDetailPage(
     note: CourseNote,
     stat: NoteStat,
+    knowledgePoints: List<String>,
     onBack: () -> Unit,
     onEdit: () -> Unit,
     onGenerate: () -> Unit,
     onWrong: () -> Unit,
     onOpenDaily: () -> Unit,
+    onImportAttachments: (List<Uri>) -> Unit,
+    onDeleteAttachment: (CourseNoteAttachment) -> Unit,
+    onOpenAttachment: (CourseNoteAttachment) -> Unit,
+    onShareAttachment: (CourseNoteAttachment) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    var showKnowledge by remember { mutableStateOf(false) }
+    var showAttachments by remember { mutableStateOf(false) }
+    var showMindMap by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
+    val attachmentPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onImportAttachments(listOf(uri))
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize().background(NBg),
         contentPadding = PaddingValues(bottom = 100.dp),
@@ -601,21 +680,13 @@ private fun NoteDetailPage(
         }
         item {
             NoteRow(Icons.Outlined.Description, "正文", "查看和编辑笔记正文内容") { onEdit() }
-            NoteRow(Icons.Rounded.MenuBook, "知识点", "提炼核心知识点，构建知识体系") {
-                Toast.makeText(context, "知识点：${note.knowledgePoints.joinToString("、").ifBlank { "待从正文提炼" }}", Toast.LENGTH_SHORT).show()
-            }
-            NoteRow(Icons.Outlined.AttachFile, "附件", "查看和管理相关文档、图片等附件") {
-                Toast.makeText(context, if (note.attachments.isEmpty()) "还没有附件" else "${note.attachments.size} 个附件", Toast.LENGTH_SHORT).show()
-            }
+            NoteRow(Icons.Rounded.MenuBook, "知识点", "提炼核心知识点，构建知识体系") { showKnowledge = true }
+            NoteRow(Icons.Outlined.AttachFile, "附件", "查看和管理相关文档、图片等附件") { showAttachments = true }
             NoteRow(Icons.Rounded.AutoAwesome, "生成知识卡", "基于笔记内容，智能生成知识卡片", badge = "AI 生成", onClick = onGenerate)
             NoteRow(Icons.Outlined.Close, "错题回看", "查看从笔记中整理的错题，强化薄弱环节", badge = "${stat.wrong} 道错题", tint = NRed, onClick = onWrong)
-            NoteRow(Icons.Outlined.CalendarMonth, "关联日课", "关联到学习计划中的日课，持续追踪进度", tint = NOrange, onClick = onOpenDaily)
-            NoteRow(Icons.Rounded.Star, "思维导图", "基于笔记内容自动生成思维导图", badge = "AI 生成") {
-                Toast.makeText(context, "思维导图将在生成知识卡后提供", Toast.LENGTH_SHORT).show()
-            }
-            NoteRow(Icons.Rounded.School, "更多功能", "导出笔记、分享协作、设为公开等") {
-                Toast.makeText(context, "更多功能下一版接入", Toast.LENGTH_SHORT).show()
-            }
+            NoteRow(Icons.Outlined.CalendarMonth, "打开今日学习", "打开今日学习，把这张笔记排进今天", tint = NOrange, onClick = onOpenDaily)
+            NoteRow(Icons.Rounded.Star, "思维导图", "基于知识卡生成结构化导图", badge = "AI 生成") { showMindMap = true }
+            NoteRow(Icons.Rounded.School, "更多功能", "导出、分享或复制这张笔记") { showMore = true }
         }
         item {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(NCard).padding(14.dp)) {
@@ -640,6 +711,117 @@ private fun NoteDetailPage(
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
+    }
+
+    if (showKnowledge) {
+        AlertDialog(
+            onDismissRequest = { showKnowledge = false },
+            title = { Text("知识点") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (knowledgePoints.isEmpty()) {
+                        Text("还没有提炼知识点。生成知识卡后会自动整理。", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, color = NSoft))
+                        TextButton(onClick = { showKnowledge = false; onGenerate() }) { Text("去生成知识卡") }
+                    } else {
+                        knowledgePoints.forEachIndexed { index, point ->
+                            Row(verticalAlignment = Alignment.Top) {
+                                Text("${index + 1}.", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = NBlue))
+                                Spacer(Modifier.width(6.dp))
+                                Text(point, style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 17.sp, color = NInk))
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showKnowledge = false }) { Text("关闭") } },
+        )
+    }
+
+    if (showAttachments) {
+        AlertDialog(
+            onDismissRequest = { showAttachments = false },
+            title = { Text("附件") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (note.attachments.isEmpty()) {
+                        Text("还没有附件。", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, color = NSoft))
+                    } else {
+                        note.attachments.forEach { attachment ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.AttachFile, contentDescription = null, tint = NBlue, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(attachment.displayName, style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = NInk), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text("${attachment.readableTypeLabel()} · ${formatNoteAttachmentSize(attachment.sizeBytes)}", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = NSoft))
+                                }
+                                TextButton(onClick = { onOpenAttachment(attachment) }) { Text("打开", fontSize = 9.sp) }
+                                TextButton(onClick = { onShareAttachment(attachment) }) { Text("分享", fontSize = 9.sp) }
+                                TextButton(onClick = { onDeleteAttachment(attachment) }) { Text("删除", fontSize = 9.sp, color = NRed) }
+                            }
+                        }
+                    }
+                    TextButton(onClick = { attachmentPicker.launch(arrayOf("*/*")) }) { Text("+ 添加附件") }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showAttachments = false }) { Text("关闭") } },
+        )
+    }
+
+    if (showMindMap) {
+        val branches = knowledgePoints.ifEmpty { listOf("生成知识卡后自动生成导图") }
+        AlertDialog(
+            onDismissRequest = { showMindMap = false },
+            title = { Text("思维导图") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(note.title, style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = NInk))
+                    branches.forEachIndexed { index, branch ->
+                        Text(
+                            if (index == branches.lastIndex) "└─ $branch" else "├─ $branch",
+                            style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 17.sp, color = NSoft),
+                        )
+                    }
+                    if (knowledgePoints.isEmpty()) {
+                        TextButton(onClick = { showMindMap = false; onGenerate() }) { Text("去生成知识卡") }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showMindMap = false }) { Text("关闭") } },
+        )
+    }
+
+    if (showMore) {
+        fun shareText() {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, note.title)
+                putExtra(Intent.EXTRA_TEXT, "${note.title}\n\n${note.content}")
+            }
+            runCatching { context.startActivity(Intent.createChooser(intent, "分享笔记")) }
+        }
+        fun copyText() {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText(note.title, note.content))
+            Toast.makeText(context, "已复制正文", Toast.LENGTH_SHORT).show()
+        }
+        AlertDialog(
+            onDismissRequest = { showMore = false },
+            title = { Text("更多功能") },
+            text = {
+                Column {
+                    TextButton(onClick = { showMore = false; shareText() }, modifier = Modifier.fillMaxWidth()) {
+                        Text("分享笔记", modifier = Modifier.fillMaxWidth())
+                    }
+                    TextButton(onClick = { copyText() }, modifier = Modifier.fillMaxWidth()) {
+                        Text("复制正文", modifier = Modifier.fillMaxWidth())
+                    }
+                    TextButton(onClick = { showMore = false; onEdit() }, modifier = Modifier.fillMaxWidth()) {
+                        Text("编辑正文", modifier = Modifier.fillMaxWidth())
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showMore = false }) { Text("关闭") } },
+        )
     }
 }
 
@@ -684,18 +866,42 @@ private fun NoteGeneratePage(
     note: CourseNote,
     onBack: () -> Unit,
     onOpenDaily: () -> Unit,
+    onWrong: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var generation by remember { mutableIntStateOf(0) }
     var generating by remember { mutableStateOf(true) }
+    var progress by remember { mutableFloatStateOf(0f) }
     var cards by remember { mutableStateOf<List<KnowledgeCard>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(generating) {
+        while (generating && progress < 0.9f) {
+            delay(180)
+            progress = (progress + 0.035f).coerceAtMost(0.9f)
+        }
+    }
     LaunchedEffect(note.id, generation) {
         generating = true
+        progress = 0f
         error = null
         val result = withContext(Dispatchers.IO) { generateCardsFromNote(context.applicationContext, note, replaceExisting = true) }
-        result.onSuccess { cards = it.cards; generating = false }.onFailure { error = it.message; generating = false }
+        result.onSuccess { cards = it.cards; progress = 1f; generating = false }
+            .onFailure { error = it.message; progress = 1f; generating = false }
+    }
+
+    fun shareCards() {
+        if (cards.isEmpty()) {
+            Toast.makeText(context, "还没有可分享的知识卡", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val body = cards.joinToString("\n\n") { card -> "【${card.title}】\n${card.summary}" }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "${note.title} · 知识卡")
+            putExtra(Intent.EXTRA_TEXT, body)
+        }
+        runCatching { context.startActivity(Intent.createChooser(intent, "分享知识卡")) }
     }
     LazyColumn(
         modifier = modifier.fillMaxSize().background(NBg),
@@ -742,12 +948,28 @@ private fun NoteGeneratePage(
                         Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = NBlue, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("知识卡生成中…", style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NInk))
-                            Text("正在提取核心概念和考点，请稍候。", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = NSoft))
+                            Text(
+                                when {
+                                    progress < 0.25f -> "正在提取正文…"
+                                    progress < 0.55f -> "正在识别核心概念…"
+                                    progress < 0.8f -> "正在生成可判分题…"
+                                    else -> "正在校验出处…"
+                                },
+                                style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NInk),
+                            )
+                            Text("已生成 ${cards.size} 张知识卡", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = NSoft))
                         }
+                        Text("${(progress * 100).toInt()}%", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = NBlueDeep))
                     }
                     Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape), color = NBlue, trackColor = NBlueSoft)
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
+                        color = NBlue,
+                        trackColor = NBlueSoft,
+                        gapSize = 0.dp,
+                        drawStopIndicator = {},
+                    )
                 }
             }
         }
@@ -789,21 +1011,16 @@ private fun NoteGeneratePage(
                     modifier = Modifier.weight(1.35f).height(46.dp),
                     shape = RoundedCornerShape(13.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = NBlueDeep),
-                ) { Text("+ 加入复习", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("去今日学习复习", fontSize = 11.sp, fontWeight = FontWeight.Bold) }
             }
         }
         item {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(NCard).padding(14.dp)) {
-                Text("更多功能", style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NInk))
+                Text("知识卡操作", style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontWeight = FontWeight.Bold, color = NInk))
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GenerationTile("编辑知识卡", "修改内容与分类", Icons.Rounded.Edit, NBlue, NBlueSoft, Modifier.weight(1f)) {}
-                    GenerationTile("选择性生成", "自定义生成范围", Icons.Outlined.Tune, NOrange, NOrangeSoft, Modifier.weight(1f)) {}
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GenerationTile("批量管理", "新增/删除/移动", Icons.Rounded.MenuBook, NGreen, NGreenSoft, Modifier.weight(1f)) {}
-                    GenerationTile("导出知识卡", "导出为 Anki / PDF", Icons.Outlined.UploadFile, NBlue, NBlueSoft, Modifier.weight(1f)) {}
+                    GenerationTile("分享知识卡", "发送到其他应用", Icons.Outlined.UploadFile, NBlue, NBlueSoft, Modifier.weight(1f)) { shareCards() }
+                    GenerationTile("查看错题", "巩固薄弱点", Icons.Outlined.Insights, NGreen, NGreenSoft, Modifier.weight(1f)) { onWrong() }
                 }
             }
         }
@@ -836,6 +1053,7 @@ private fun GenerationTile(
 private fun NoteWrongPage(
     note: CourseNote,
     onBack: () -> Unit,
+    onGenerate: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -854,9 +1072,18 @@ private fun NoteWrongPage(
         }
         loading = false
     }
+    var filter by remember { mutableStateOf("全部错题") }
     val unresolved = rows.count { !it.wrong.resolved }
     val resolved = rows.count { it.wrong.resolved }
     val accuracy = if (rows.isEmpty()) 0 else (resolved * 100 / rows.size)
+    val filteredRows = rows.filter { row ->
+        when (filter) {
+            "待订正" -> !row.wrong.resolved
+            "已订正" -> row.wrong.resolved
+            note.courseName.ifBlank { "本课程" } -> true
+            else -> true
+        }
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize().background(NBg),
         contentPadding = PaddingValues(bottom = 100.dp),
@@ -886,30 +1113,46 @@ private fun NoteWrongPage(
         }
         item {
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                NoteCourseChip("全部错题", true) {}
-                NoteCourseChip("待订正", false) {}
-                NoteCourseChip("已订正", false) {}
-                NoteCourseChip(note.courseName.ifBlank { "本课程" }, false) {}
+                NoteCourseChip("全部错题", filter == "全部错题") { filter = "全部错题" }
+                NoteCourseChip("待订正", filter == "待订正") { filter = "待订正" }
+                NoteCourseChip("已订正", filter == "已订正") { filter = "已订正" }
+                NoteCourseChip(note.courseName.ifBlank { "本课程" }, filter == note.courseName.ifBlank { "本课程" }) {
+                    filter = note.courseName.ifBlank { "本课程" }
+                }
             }
         }
         if (loading) {
             item { Text("正在加载错题…", modifier = Modifier.padding(18.dp), style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, color = NSoft)) }
         } else if (rows.isEmpty()) {
             item {
-                Text("这条笔记还没有错题记录。完成一次知识卡练习后，错题会自动出现在这里。", modifier = Modifier.padding(18.dp), style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, color = NSoft))
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(NCard).padding(22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = NGreen, modifier = Modifier.size(32.dp))
+                    Spacer(Modifier.height(8.dp))
+                    Text("还没有错题记录", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, color = NInk))
+                    Text("完成一次知识卡练习后，错题会自动出现在这里。", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = NSoft), textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(10.dp))
+                    Button(
+                        onClick = onGenerate,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = NBlueDeep),
+                    ) { Text("去生成知识卡", fontSize = 10.sp) }
+                }
+            }
+        } else if (filteredRows.isEmpty()) {
+            item {
+                Text(
+                    "当前筛选下没有错题。",
+                    modifier = Modifier.padding(18.dp),
+                    style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, color = NSoft),
+                )
             }
         } else {
-            items(rows.size, key = { rows[it].wrong.id }) { index ->
-                val row = rows[index]
+            items(filteredRows.size, key = { filteredRows[it].wrong.id }) { index ->
+                val row = filteredRows[index]
                 WrongCard(row = row, courseName = note.courseName)
-            }
-        }
-        item {
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GenerationTile("批量操作", "批量选择错题", Icons.Rounded.MenuBook, NBlue, NBlueSoft, Modifier.weight(1f)) {}
-                GenerationTile("错题统计", "查看薄弱点", Icons.Outlined.Insights, NGreen, NGreenSoft, Modifier.weight(1f)) {}
-                GenerationTile("生成练习", "针对错题组卷", Icons.Outlined.Description, NOrange, NOrangeSoft, Modifier.weight(1f)) {}
-                GenerationTile("错题设置", "复习规则", Icons.Outlined.Tune, NSoft, Color(0xFFF0F3F8), Modifier.weight(1f)) {}
             }
         }
     }

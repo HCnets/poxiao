@@ -1,12 +1,12 @@
 package com.poxiao.app.zhijing.integration
 
 import com.poxiao.app.schedule.AcademicUiState
-import com.poxiao.app.schedule.HitaCourseBlock
-import com.poxiao.app.schedule.HitaTerm
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeek
-import com.poxiao.app.schedule.HitaWeekDay
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicCourseBlock
+import com.poxiao.app.schedule.AcademicTerm
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeek
+import com.poxiao.app.schedule.AcademicWeekDay
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import com.poxiao.app.zhijing.domain.plan.BusyKind
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -15,8 +15,8 @@ import org.junit.Test
 
 class ScheduleBridgeTest {
 
-    private val term = HitaTerm("2025-2026", "2", "2026 春季", true)
-    private val week = HitaWeek(3, "第 3 周")
+    private val term = AcademicTerm("2025-2026", "2", "2026 春季", true)
+    private val week = AcademicWeek(3, "第 3 周")
 
     @Test
     fun `empty cache returns empty data plus manual fallback`() {
@@ -81,16 +81,16 @@ class ScheduleBridgeTest {
         assertTrue(result.busyBlocks.isEmpty())
     }
 
-    private fun schedule(): HitaWeekSchedule = HitaWeekSchedule(
+    private fun schedule(): AcademicWeekSchedule = AcademicWeekSchedule(
         term = term,
         week = week,
-        days = listOf(HitaWeekDay(1, "周一", "03-09", "2026-03-09")),
+        days = listOf(AcademicWeekDay(1, "周一", "03-09", "2026-03-09")),
         timeSlots = listOf(
-            HitaTimeSlot(1, "第 1-2 节", "08:30 - 10:15", 1, 2),
-            HitaTimeSlot(3, "第 5-6 节", "14:00 - 15:45", 5, 6),
+            AcademicTimeSlot(1, "第 1-2 节", "08:30 - 10:15", 1, 2),
+            AcademicTimeSlot(3, "第 5-6 节", "14:00 - 15:45", 5, 6),
         ),
         courses = listOf(
-            HitaCourseBlock("机器学习", "A309", "陈老师", 1, 3, 0xFF7FAF74),
+            AcademicCourseBlock("机器学习", "A309", "陈老师", 1, 3, 0xFF7FAF74),
         ),
     )
 }

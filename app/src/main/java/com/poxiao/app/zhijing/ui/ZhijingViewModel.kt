@@ -495,7 +495,7 @@ class ZhijingViewModel(application: Application) : AndroidViewModel(application)
                     )
                 }
             }.onFailure { e ->
-                _state.update { it.copy(busy = false, error = e.message ?: "加载日课失败") }
+                _state.update { it.copy(busy = false, error = e.message ?: "加载今日学习失败") }
             }
         }
     }

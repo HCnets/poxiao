@@ -14,7 +14,7 @@ import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.review.ReviewPlannerSeed
 import com.poxiao.app.schedule.AcademicRepository
 import com.poxiao.app.schedule.DisabledAcademicRepository
-import com.poxiao.app.schedule.HitaScheduleRepository
+import com.poxiao.app.schedule.AcademicScheduleRepository
 
 internal class PoxiaoAppScaffoldState(
     pendingDrawerActionState: MutableState<(() -> Unit)?>,
@@ -59,17 +59,17 @@ internal fun rememberPoxiaoAppScaffoldState(
         buildList {
             add(PrimarySection.Home)
             if (capabilities.canShowSchedule) {
-                add(PrimarySection.Schedule)
+                add(PrimarySection.Plan)
             }
             add(PrimarySection.Todo)
-            add(PrimarySection.Paper)
+            add(PrimarySection.QuestionBank)
             add(PrimarySection.Pomodoro)
             add(PrimarySection.More)
         }
     }
     return remember(capabilities) {
         val initialRepository = if (capabilities.canShowSchedule) {
-            HitaScheduleRepository() // 未来这里可以根据 flavor 注入不同的实现
+            AcademicScheduleRepository() // 未来这里可以根据 flavor 注入不同的实现
         } else {
             DisabledAcademicRepository()
         }

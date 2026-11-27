@@ -20,8 +20,8 @@ enum class WeekParity {
 /**
  * 学期日历：把"第 n 周星期 k"换算成真实日期。
  *
- * 教务网关只返回周次矩阵（[com.poxiao.app.schedule.HitaWeekSchedule]），
- * [com.poxiao.app.schedule.HitaCourseBlock] 里并没有开学日、单双周、起止周，
+ * 教务网关只返回周次矩阵（[com.poxiao.app.schedule.AcademicWeekSchedule]），
+ * [com.poxiao.app.schedule.AcademicCourseBlock] 里并没有开学日、单双周、起止周，
  * 因此 D3 用本类在领域层做纯日期换算，不重写教务、不写缓存。
  *
  * @param firstDayOfTerm 第 1 周周一（开学日）

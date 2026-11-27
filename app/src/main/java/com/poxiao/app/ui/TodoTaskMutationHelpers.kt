@@ -105,7 +105,7 @@ internal fun toggleTodoTask(
 ): String {
     val task = tasks.getOrNull(taskIndex) ?: return ""
     if (task.done) {
-        tasks[taskIndex] = task.copy(done = false)
+        tasks[taskIndex] = task.copy(done = false, completedAt = "")
         return "已恢复任务：${task.title}"
     }
     val repeatedTask = advanceRepeatingTodoTask(task, now)
@@ -113,7 +113,7 @@ internal fun toggleTodoTask(
         tasks[taskIndex] = repeatedTask
         "已续期重复任务：${task.title}"
     } else {
-        tasks[taskIndex] = task.copy(done = true)
+        tasks[taskIndex] = task.copy(done = true, completedAt = todoCompletionStamp())
         "已完成任务：${task.title}"
     }
 }

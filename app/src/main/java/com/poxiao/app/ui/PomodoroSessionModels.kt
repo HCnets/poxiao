@@ -18,6 +18,9 @@ internal data class PomodoroSession(
     val customMinutes: Int,
     val customSeconds: Int,
     val onlyPendingGoalTasks: Boolean,
+    val taskReminder: Boolean = true,
+    val markTaskDone: Boolean = true,
+    val screenOn: Boolean = false,
     /**
      * 本轮专注来自哪一条日课计划项；空字符串表示不是从日课启动。
      * 只做溯源与完成回写，不影响原有番茄钟行为。

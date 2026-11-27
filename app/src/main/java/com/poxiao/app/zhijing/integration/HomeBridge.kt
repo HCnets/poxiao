@@ -25,7 +25,7 @@ object HomeBridge {
     /** 首页最多展示三件事。 */
     const val MAX_THINGS: Int = 3
 
-    const val EMPTY_HEADLINE: String = "还没有考试目标，先为最近的考试建一条日课吧"
+    const val EMPTY_HEADLINE: String = "还没有考试目标，先为最近的考试建一个学习计划吧"
 
     /**
      * 结构化首页摘要。所有百分比使用 0..1 的小数；
@@ -115,7 +115,7 @@ object HomeBridge {
     )
 
     /**
-     * 首页日课卡片规格。`isEmpty=true` 时只展示引导文案与"去建立日课"。
+     * 首页日课卡片规格。`isEmpty=true` 时只展示引导文案与"去建立学习计划"。
      */
     data class HomeCardSpec(
         val title: String,
@@ -128,11 +128,11 @@ object HomeBridge {
     ) {
         companion object {
             fun empty(): HomeCardSpec = HomeCardSpec(
-                title = "日课",
+                title = "今日学习",
                 subtitle = "还没有考试目标",
                 stats = emptyList(),
                 threeThings = emptyList(),
-                actionLabel = "去建立日课",
+                actionLabel = "去建立学习计划",
                 actionTarget = "zhijing",
                 isEmpty = true,
             )
@@ -186,11 +186,11 @@ object HomeBridge {
             add(HomeStatSpec(label = "连续", value = summary.streakDays.toString(), unit = "天"))
         }
         return HomeCardSpec(
-            title = "日课",
+            title = "今日学习",
             subtitle = summary.countdownText,
             stats = stats,
             threeThings = plan?.let(::buildTodayThreeThings).orEmpty(),
-            actionLabel = "查看日课",
+            actionLabel = "查看今日学习",
             actionTarget = "zhijing",
             isEmpty = false,
         )

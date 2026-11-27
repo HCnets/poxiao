@@ -172,7 +172,7 @@ internal fun WorkflowCenterScreen(
         val password = com.poxiao.app.security.SecurePrefs.getString(authPrefs, "password_secure", "password")
         if (studentId.isNotBlank() && password.isNotBlank()) {
             runCatching {
-                val gateway = com.poxiao.app.campus.HitaAcademicGateway(studentId, password)
+                val gateway = com.poxiao.app.campus.AcademicGateway(studentId, password)
                 gateway.getEmptyClassrooms("today")
             }.onSuccess { feedCards ->
                 emptyClassrooms = feedCards.toEmptyClassroomSlots()

@@ -74,7 +74,7 @@ fun CampusMapScreen(
     val savedPassword = remember { SecurePrefs.getString(authPrefs, "password_secure", "password") }
     val academicGateway = remember(savedStudentId, savedPassword) {
         if (savedStudentId.isNotBlank() && savedPassword.isNotBlank()) {
-            HitaAcademicGateway(savedStudentId, savedPassword)
+            AcademicGateway(savedStudentId, savedPassword)
         } else {
             null
         }

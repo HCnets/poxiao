@@ -18,22 +18,27 @@ from pathlib import Path
 from app.db import DEFAULT_DB_PATH, connect, init_db
 from app.security import hash_password, iso_utc
 
-TENANT_NAME = "南工破晓演示学校"
+TENANT_NAME = "计算机与信息工程学院"
 TEACHER_PASSWORD = "Teacher#2026"
 STUDENT_PASSWORD = "Student#2026"
-CLASS_NAME = "高一(3)班 · 算法与思维"
+CLASS_NAME = "2024 级数据结构 1 班"
 PREFERRED_JOIN_CODE = "PX2026"
 CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 STUDENT_NAMES = [
-    "陈一诺", "林知远", "周雨桐", "吴思齐", "许嘉禾", "郑明哲",
-    "苏念安", "何清和", "唐予星", "韩书宁", "沈亦舟", "顾南乔",
+    "王小明", "李思雨", "张浩然", "陈美琪", "刘子轩", "赵欣怡", "周梓涵", "吴俊杰", "孙雨桐", "郑凯文",
+    "林一诺", "何清和", "唐予星", "韩书宁", "沈亦舟", "顾南乔", "许嘉禾", "苏念安", "周雨桐", "林知远",
+    "陈一诺", "吴思齐", "郑明哲", "王梓萱", "李昊然", "张雨欣", "刘泽宇", "陈子涵", "杨浩然", "黄诗涵",
+    "赵子墨", "周欣妍", "吴雨泽", "徐嘉怡", "孙铭泽", "马思远", "朱雨桐", "胡一鸣", "郭思涵", "何雨轩",
+    "高欣怡", "罗子涵",
 ]
 
 
 def _reset(conn) -> None:
     """清空演示库；--reset 属于破坏性操作，README 中已明确说明。"""
     with conn:
-        for table in ("sessions", "study_events", "class_members", "audit_log",
+        for table in ("sessions", "class_task_members", "class_tasks",
+                      "class_warning_actions", "student_weak_points",
+                      "study_events", "class_members", "audit_log",
                       "classes", "users", "tenants"):
             conn.execute(f"DELETE FROM {table}")
         try:
@@ -60,8 +65,8 @@ def _seed(conn) -> int:
         ).lastrowid
 
         teacher_password_hash = hash_password(TEACHER_PASSWORD)
-        teachers = [("teacher1@poxiao.demo", "王老师"),
-                    ("teacher2@poxiao.demo", "李老师")]
+        teachers = [("teacher1@poxiao.demo", "李老师"),
+                    ("teacher2@poxiao.demo", "王老师")]
         teacher_ids = []
         for email, name in teachers:
             teacher_ids.append(conn.execute(
@@ -115,6 +120,108 @@ def _seed(conn) -> int:
                     (tenant_id, class_id, student_id, day.isoformat(),
                      minutes, cards, correct),
                 )
+
+        # 预警分布：前 5 人连续 3 天未学习，接下来 8 人连续 2 天，
+        # 其余保持活跃；用于教师端高风险/中风险/低风险三档演示。
+        for index, student_id in enumerate(student_ids):
+            if index < 5:
+                cutoff = (today - timedelta(days=3)).isoformat()
+            elif index < 13:
+                cutoff = (today - timedelta(days=2)).isoformat()
+            else:
+                continue
+            conn.execute(
+                "DELETE FROM study_events WHERE student_id = ? AND event_date > ?",
+                (student_id, cutoff),
+            )
+
+        # 排行演示：让 student01（王小明）本周 240 分钟、排第 3；
+        # 前两名 320/280 分钟。王小明前 4 天学习、后 3 天未学，仍归高风险。
+        for index, target_minutes in [(0, 240), (19, 320), (29, 280)]:
+            if index >= len(student_ids):
+                continue
+            student_id = student_ids[index]
+            conn.execute(
+                "DELETE FROM study_events WHERE student_id = ? AND event_date >= ?",
+                (student_id, (today - timedelta(days=6)).isoformat()),
+            )
+            days_count = 3
+            for offset in range(days_count):
+                day = today - timedelta(days=2 - offset)
+                per_day = target_minutes // days_count
+                cards = 40 if index == 0 else per_day + 10
+                correct = 10 if index == 0 else int(cards * 0.86)
+                conn.execute(
+                    """INSERT INTO study_events
+                           (tenant_id, class_id, student_id, event_date, minutes,
+                            cards_reviewed, correct_count)
+                       VALUES (?, ?, ?, ?, ?, ?, ?)
+                       ON CONFLICT (class_id, student_id, event_date) DO UPDATE SET
+                           minutes = excluded.minutes,
+                           cards_reviewed = excluded.cards_reviewed,
+                           correct_count = excluded.correct_count""",
+                    (tenant_id, class_id, student_id, day.isoformat(),
+                     per_day, cards, correct),
+                )
+
+        # 教师任务：对齐新班级 UI 的“本周完成 50 道真题”
+        created_at = (today - timedelta(days=3)).isoformat() + "T09:00:00Z"
+        task_id = conn.execute(
+            """INSERT INTO class_tasks
+                   (tenant_id, class_id, teacher_id, title, description, task_type,
+                    target_value, target_unit, deadline, points, status, created_at)
+               VALUES (?, ?, ?, ?, ?, 'practice', 50, 'questions', ?, 320, 'active', ?)""",
+            (tenant_id, class_id, teacher_ids[0],
+             "本周完成 50 道真题", "坚持刷题，积累经验，一起进步！",
+             (today + timedelta(days=3)).isoformat(), created_at),
+        ).lastrowid
+        for student_id in student_ids[:28]:
+            conn.execute(
+                "INSERT OR IGNORE INTO class_task_members (task_id, student_id, tenant_id) VALUES (?, ?, ?)",
+                (task_id, student_id, tenant_id),
+            )
+
+        # 预警处理状态：一部分已提醒/已处理，其余走默认待处理/无需处理
+        for index, status in [(4, "reminded"), (6, "handled"), (7, "handled"),
+                              (8, "none"), (9, "none")]:
+            if index < len(student_ids):
+                conn.execute(
+                    """INSERT OR REPLACE INTO class_warning_actions
+                           (class_id, student_id, tenant_id, status, teacher_id, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (class_id, student_ids[index], tenant_id, status,
+                     teacher_ids[0], iso_utc()),
+                )
+
+        # 学生薄弱点（教师端/学生详情使用；后续可由真实错题分析覆盖）
+        weak_names = ["树的遍历", "图的应用", "哈希表", "动态规划", "时间复杂度"]
+        for index, student_id in enumerate(student_ids):
+            for point_index, name in enumerate(weak_names):
+                mastery = max(35, min(82, 42 + (index * 3 + point_index * 7) % 38))
+                conn.execute(
+                    """INSERT OR REPLACE INTO student_weak_points
+                           (tenant_id, class_id, student_id, name, mastery, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (tenant_id, class_id, student_id, name, mastery, iso_utc()),
+                )
+
+        # 班级公告 / 作业通知
+        conn.execute(
+            """INSERT INTO class_posts
+                   (tenant_id, class_id, teacher_id, kind, title, body, due_date, created_at)
+               VALUES (?, ?, ?, 'announcement', ?, ?, NULL, ?)""",
+            (tenant_id, class_id, teacher_ids[0],
+             "关于期中考试安排的通知", "本周开始进入第二章内容，请大家按时完成共学任务。",
+             iso_utc()),
+        )
+        conn.execute(
+            """INSERT INTO class_posts
+                   (tenant_id, class_id, teacher_id, kind, title, body, due_date, created_at)
+               VALUES (?, ?, ?, 'assignment', ?, ?, ?, ?)""",
+            (tenant_id, class_id, teacher_ids[0],
+             "第二章 · 线性表习题讨论", "完成课后习题 1-10，周四前提交。",
+             (today + timedelta(days=3)).isoformat(), iso_utc()),
+        )
 
         conn.execute(
             """INSERT INTO audit_log (tenant_id, actor_id, action, detail)

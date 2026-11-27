@@ -32,6 +32,9 @@ interface ChallengeDao {
     @Query("SELECT * FROM challenge_questions WHERE levelId = :levelId ORDER BY createdAt ASC")
     fun getQuestionsByLevelId(levelId: String): Flow<List<ChallengeQuestionEntity>>
 
+    @Query("SELECT * FROM challenge_questions WHERE id = :questionId LIMIT 1")
+    suspend fun getQuestionById(questionId: String): ChallengeQuestionEntity?
+
     // ── 作答记录 ──
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -44,6 +47,9 @@ interface ChallengeDao {
 
     @Query("SELECT * FROM challenge_wrong_questions WHERE noteId = :noteId ORDER BY createdAt DESC")
     fun getWrongQuestionsByNoteId(noteId: String): Flow<List<ChallengeWrongQuestionEntity>>
+
+    @Query("SELECT * FROM challenge_wrong_questions ORDER BY createdAt DESC")
+    suspend fun getAllWrongQuestions(): List<ChallengeWrongQuestionEntity>
 
     @Query("UPDATE challenge_wrong_questions SET resolved = 1 WHERE id = :wrongQuestionId")
     suspend fun resolveWrongQuestion(wrongQuestionId: String)

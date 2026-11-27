@@ -35,6 +35,8 @@ import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.Button
@@ -62,6 +64,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -70,6 +73,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.poxiao.app.R
 import com.poxiao.app.zhijing.domain.paper.ParseStatus
+import com.poxiao.app.zhijing.ui.paper.tools.QuestionBankSettingsStore
+import com.poxiao.app.zhijing.ui.paper.wrong.WrongReviewRepository
+import com.poxiao.app.zhijing.ui.paper.wrong.WrongReviewSummary
 import kotlin.math.roundToInt
 
 private enum class PaperFilter { ALL, UNRESOLVED, PARSED }
@@ -81,6 +87,7 @@ private val PaperGreen = Color(0xFF4FAE74)
 private val PaperGreenSoft = Color(0xFFE8F7EE)
 private val PaperOrange = Color(0xFFF08A4B)
 private val PaperOrangeSoft = Color(0xFFFFF0E2)
+private val PaperRed = Color(0xFFE05A5A)
 private val PaperPurple = Color(0xFF8B6FD6)
 private val PaperPurpleSoft = Color(0xFFF0EBFF)
 private val PaperInk = Color(0xFF17233A)
@@ -101,10 +108,19 @@ fun CampusPaperLibraryScreen(
     onOpenPaper: (String) -> Unit,
     onOpenCoverage: (String) -> Unit,
     onOpenMock: (String) -> Unit = {},
+    onOpenFavorites: () -> Unit = {},
+    onOpenHistory: () -> Unit = {},
+    onOpenReport: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenWrongReview: () -> Unit = {},
     showBack: Boolean = true,
     viewModel: PaperViewModel = viewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+    val bankSettings = remember { QuestionBankSettingsStore(context).load() }
+    val wrongRepository = remember { WrongReviewRepository(context, com.poxiao.app.zhijing.data.local.ZhijingDatabase.get(context).paperDao()) }
+    var wrongSummary by remember { mutableStateOf<WrongReviewSummary?>(null) }
     var showImportSheet by remember { mutableStateOf(false) }
     var showMockSheet by remember { mutableStateOf(false) }
     var selectedCourse by remember { mutableStateOf<String?>(null) }
@@ -125,6 +141,9 @@ fun CampusPaperLibraryScreen(
     }
 
     LaunchedEffect(Unit) { viewModel.loadPapers() }
+    LaunchedEffect(state.papers.size) {
+        wrongSummary = runCatching { wrongRepository.summary() }.getOrNull()
+    }
 
     LaunchedEffect(state.mockPaper?.id) {
         val built = state.mockPaper ?: return@LaunchedEffect
@@ -162,6 +181,20 @@ fun CampusPaperLibraryScreen(
                     viewModel.clearMockFeedback()
                     showMockSheet = true
                 },
+            )
+        }
+        item {
+            WrongReviewEntryCard(
+                summary = wrongSummary,
+                onClick = onOpenWrongReview,
+            )
+        }
+        item {
+            QuestionBankToolRow(
+                onOpenFavorites = onOpenFavorites,
+                onOpenHistory = onOpenHistory,
+                onOpenReport = onOpenReport,
+                onOpenSettings = onOpenSettings,
             )
         }
         if (state.papers.isNotEmpty()) {
@@ -345,6 +378,8 @@ fun CampusPaperLibraryScreen(
         papers = state.papers,
         building = state.mockBuilding,
         error = state.mockError,
+        defaultQuestionCount = bankSettings.defaultQuestionCount,
+        defaultDurationMinutes = bankSettings.defaultDurationMinutes,
         onDismiss = {
             if (!state.mockBuilding) {
                 showMockSheet = false
@@ -352,9 +387,94 @@ fun CampusPaperLibraryScreen(
             }
         },
         onBuild = { courseName, questionCount, durationMinutes ->
-            viewModel.buildLibraryMock(courseName, questionCount, durationMinutes)
+            viewModel.buildLibraryMock(
+                courseName = courseName,
+                questionCount = questionCount,
+                durationMinutes = durationMinutes,
+                shuffle = bankSettings.shuffleQuestions,
+            )
         },
     )
+}
+
+@Composable
+private fun WrongReviewEntryCard(
+    summary: WrongReviewSummary?,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color(0xFFFFF1F1))
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(13.dp)).background(PaperRed),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Description, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text("错题回炉", style = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = PaperInk))
+            Text("针对错题，强化练习", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PaperSoft))
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text("${summary?.pending ?: 0} 题", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PaperRed))
+                Text("待回炉", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PaperSoft))
+                Text("${summary?.accuracyPercent ?: 0}%", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PaperInk))
+                Text("正确率", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PaperSoft))
+                Text("${summary?.completionPercent ?: 0}%", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PaperGreen))
+                Text("回炉完成率", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PaperSoft))
+            }
+        }
+        Text("去回炉 ›", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PaperRed))
+    }
+}
+
+@Composable
+private fun QuestionBankToolRow(
+    onOpenFavorites: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenReport: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        QBToolItem("我的收藏", Icons.Rounded.Star, PaperBlue, onOpenFavorites, Modifier.weight(1f))
+        QBToolItem("练习记录", Icons.Outlined.Description, PaperGreen, onOpenHistory, Modifier.weight(1f))
+        QBToolItem("做题报告", Icons.Rounded.Insights, PaperOrange, onOpenReport, Modifier.weight(1f))
+        QBToolItem("题库设置", Icons.Rounded.Settings, PaperSoft, onOpenSettings, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun QBToolItem(
+    title: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.clip(RoundedCornerShape(14.dp)).background(PaperCard).clickable(onClick = onClick).padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(tint.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(title, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, fontWeight = FontWeight.Bold, color = PaperInk), maxLines = 1)
+    }
 }
 
 @Composable
@@ -394,7 +514,7 @@ private fun CampusPaperHeader(onBack: () -> Unit, showBack: Boolean = true) {
                 }
                 Column(modifier = Modifier.weight(1f).padding(start = if (showBack) 0.dp else 6.dp)) {
                     Text(
-                        "真题库",
+                        "题库",
                         style = androidx.compose.ui.text.TextStyle(
                             fontSize = 30.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -402,7 +522,7 @@ private fun CampusPaperHeader(onBack: () -> Unit, showBack: Boolean = true) {
                         ),
                     )
                     Text(
-                        "汇聚真题，摸清考点，高效备考。",
+                        "真题、错题、模拟卷，都在这里",
                         style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = PaperSoft),
                     )
                 }

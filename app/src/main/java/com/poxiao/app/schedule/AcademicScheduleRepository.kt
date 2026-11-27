@@ -4,12 +4,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDate
 
-class HitaScheduleRepository(
-    private val gateway: HitaScheduleGateway = HitaScheduleGatewayImpl(),
+class AcademicScheduleRepository(
+    private val gateway: AcademicScheduleGateway = AcademicScheduleGatewayImpl(),
     private val weekCachePrefs: android.content.SharedPreferences? = null,
 ) : AcademicRepository {
     private val uiState = MutableStateFlow(AcademicUiState())
-    private var session: HitaAuthSession? = null
+    private var session: AcademicAuthSession? = null
     private var authRequestVersion: Long = 0
 
     override fun observeUiState(): StateFlow<AcademicUiState> = uiState
@@ -76,7 +76,7 @@ class HitaScheduleRepository(
         runCatching {
             val auth = gateway.login(studentId, password)
             val terms = filterTerms(gateway.fetchTerms(auth), auth.studentId.ifBlank { studentId })
-            val currentTerm = terms.firstOrNull { it.isCurrent } ?: terms.firstOrNull() ?: HitaSchedulePreview.currentTerm
+            val currentTerm = terms.firstOrNull { it.isCurrent } ?: terms.firstOrNull() ?: AcademicSchedulePreview.currentTerm
             val weeks = gateway.fetchWeeks(auth, currentTerm)
             val currentWeek = findCurrentWeek(auth, currentTerm, weeks)
             val schedule = gateway.fetchWeekSchedule(auth, currentTerm, currentWeek)
@@ -174,7 +174,7 @@ class HitaScheduleRepository(
         }
     }
 
-    override suspend fun selectTerm(term: HitaTerm) {
+    override suspend fun selectTerm(term: AcademicTerm) {
         val auth = session ?: run {
             uiState.value = uiState.value.copy(currentTerm = term, status = "当前为预览模式，登录后可加载真实学期。")
             return
@@ -206,7 +206,7 @@ class HitaScheduleRepository(
         }
     }
 
-    override suspend fun selectWeek(week: HitaWeek) {
+    override suspend fun selectWeek(week: AcademicWeek) {
         val auth = session ?: run {
             uiState.value = uiState.value.copy(currentWeek = week, status = "当前为预览模式，登录后可加载真实周课表。")
             return
@@ -240,8 +240,8 @@ class HitaScheduleRepository(
      * 用于登录后预取全学期课表，不阻塞首屏、不改变用户当前浏览周。
      */
     suspend fun cacheWeekInBackground(
-        week: HitaWeek,
-        term: HitaTerm,
+        week: AcademicWeek,
+        term: AcademicTerm,
         prefs: android.content.SharedPreferences,
     ) {
         val auth = session ?: return
@@ -280,7 +280,7 @@ class HitaScheduleRepository(
         // 当前实现暂不支持云端导入
     }
 
-    private fun filterTerms(terms: List<HitaTerm>, studentId: String): List<HitaTerm> {
+    private fun filterTerms(terms: List<AcademicTerm>, studentId: String): List<AcademicTerm> {
         val enrollmentYear = studentId.take(4).toIntOrNull() ?: return terms
         val filtered = terms.filter { term ->
             term.year.take(4).toIntOrNull()?.let { it >= enrollmentYear } ?: true
@@ -288,23 +288,23 @@ class HitaScheduleRepository(
         return filtered.ifEmpty { terms }
     }
 
-    private suspend fun findCurrentWeek(auth: HitaAuthSession, term: HitaTerm, weeks: List<HitaWeek>): HitaWeek {
+    private suspend fun findCurrentWeek(auth: AcademicAuthSession, term: AcademicTerm, weeks: List<AcademicWeek>): AcademicWeek {
         val today = LocalDate.now().toString()
         weeks.forEach { week ->
             val schedule = gateway.fetchWeekSchedule(auth, term, week)
             if (schedule.days.any { it.fullDate == today }) return week
         }
-        return weeks.firstOrNull() ?: HitaSchedulePreview.weeks.first()
+        return weeks.firstOrNull() ?: AcademicSchedulePreview.weeks.first()
     }
 
-    private fun resolveCurrentDate(schedule: HitaWeekSchedule): String {
+    private fun resolveCurrentDate(schedule: AcademicWeekSchedule): String {
         val today = LocalDate.now().toString()
         return schedule.days.firstOrNull { it.fullDate == today }?.fullDate
             ?: schedule.days.firstOrNull()?.fullDate
             ?: today
     }
 
-    private fun resolveCurrentWeekday(schedule: HitaWeekSchedule, date: String): Int {
+    private fun resolveCurrentWeekday(schedule: AcademicWeekSchedule, date: String): Int {
         return schedule.days.firstOrNull { it.fullDate == date }?.weekDay
             ?: schedule.days.firstOrNull()?.weekDay
             ?: 1

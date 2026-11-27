@@ -37,6 +37,9 @@ internal fun loadPomodoroSession(prefs: SharedPreferences): PomodoroSession? {
             customMinutes = item.optInt("customMinutes", 25),
             customSeconds = item.optInt("customSeconds"),
             onlyPendingGoalTasks = item.optBoolean("onlyPendingGoalTasks", true),
+            taskReminder = item.optBoolean("taskReminder", true),
+            markTaskDone = item.optBoolean("markTaskDone", true),
+            screenOn = item.optBoolean("screenOn"),
             sourceItemId = item.optString("sourceItemId"),
             sourcePlanDate = item.optString("sourcePlanDate")
                 .takeIf { it.isNotBlank() }
@@ -85,6 +88,9 @@ internal fun savePomodoroSession(
                 put("customMinutes", session.customMinutes)
                 put("customSeconds", session.customSeconds)
                 put("onlyPendingGoalTasks", session.onlyPendingGoalTasks)
+                put("taskReminder", session.taskReminder)
+                put("markTaskDone", session.markTaskDone)
+                put("screenOn", session.screenOn)
                 put("sourceItemId", preservedSource.first)
                 put("sourcePlanDate", preservedSource.second?.toString().orEmpty())
                 put("savedAt", System.currentTimeMillis())

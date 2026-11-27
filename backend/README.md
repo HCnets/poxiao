@@ -53,15 +53,15 @@ python demo_seed.py          :: 首次生成；已存在时只打印账号
 python demo_seed.py --reset  :: 清空数据库后重建（仅演示环境！）
 ```
 
-脚本会创建 1 个租户、2 位教师、1 个 12 人班级和最近 30 天的学习汇总，并打印：
+脚本会创建 1 个租户、2 位教师、1 个 42 人班级、最近 30 天学习汇总、1 个共学任务、预警状态与薄弱考点，并打印：
 
 | 账号 | 密码 | 说明 |
 | --- | --- | --- |
 | `teacher1@poxiao.demo` | `Teacher#2026` | 王老师，班级创建者 |
 | `teacher2@poxiao.demo` | `Teacher#2026` | 李老师，无班级，用于验证隔离 |
-| `student01@poxiao.demo` … `student12@poxiao.demo` | `Student#2026` | 班级学生 |
+| `student01@poxiao.demo` … `student42@poxiao.demo` | `Student#2026` | 班级学生；student01（王小明）本周第 3 名 |
 
-班级加入码：`PX2026`（若被占用会自动换一个，以脚本输出为准）。
+班级名称：`2024 级数据结构 1 班`；加入码：`PX2026`（若被占用会自动换一个，以脚本输出为准）。
 
 > `--reset` 会删除全部班级、用户与事件数据，请勿对真实数据库执行。
 
@@ -78,6 +78,16 @@ python demo_seed.py --reset  :: 清空数据库后重建（仅演示环境！）
 | GET | `/api/classes` | 登录用户 | 教师看自己创建的班；学生看已加入的班 |
 | GET | `/api/classes/{id}/roster` | 教师 | 名册：姓名 + 累计分钟，无邮箱 |
 | POST | `/api/events/batch` | 学生 | 批量上报每日汇总，按 (班级,学生,日期) 幂等 |
+| GET | `/api/classes/{id}/dashboard` | 教师 | 班级概览：人数、今日活跃、掌握度、预警数、7/30 天趋势、最近提交 |
+| GET | `/api/classes/{id}/warnings` | 教师 | 学情预警：高/中/低风险、原因、最近活跃、掌握度、处理状态、30/90 天趋势 |
+| POST | `/api/classes/{id}/warnings/{student_id}/action` | 教师 | 更新单个学生预警处理状态（pending/reminded/handled/none） |
+| POST | `/api/classes/{id}/warnings/action` | 教师 | 批量更新预警状态（发送提醒） |
+| GET | `/api/classes/{id}/ranking?range=week\|all` | 本班 | 班级排行：分钟、完成率、我的名次 |
+| GET | `/api/classes/{id}/tasks` | 本班 | 任务列表：参与人数、总体/我的进度、规则、剩余天数 |
+| POST | `/api/classes/{id}/tasks` | 教师 | 发布任务（全班/指定学生），自动写入任务成员 |
+| POST | `/api/classes/{id}/tasks/{task_id}/join\|leave` | 学生 | 加入/退出共学任务 |
+| GET | `/api/classes/{id}/students/{student_id}` | 教师 | 学生详情：周学习、掌握度、错题、完成率、动态、薄弱点、趋势 |
+| GET | `/api/classes/{id}/feed` | 本班 | 班级动态：学习事件 + 教师公告/作业 |
 | GET | `/api/classes/{id}/weekly-report?week_start=YYYY-MM-DD` | 教师 | 7 天班级周报 |
 | POST | `/api/classes/{id}/goals` | 教师 | 发布 7 天共学目标（minutes/tasks） |
 | GET | `/api/classes/{id}/co-study` | 班级成员 | 共学目标与聚合进度（无个人明细） |

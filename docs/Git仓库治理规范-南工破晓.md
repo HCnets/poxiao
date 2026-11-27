@@ -156,7 +156,7 @@ git push origin v1.18.2
 
 ### 6.2 scope 建议
 
-`agent`、`router`、`hita`、`schedule`、`todo`、`pomodoro`、`vocab`、`gamification`、`campus`、`map`、`docs`、`build`
+`agent`、`router`、`academic`、`schedule`、`todo`、`pomodoro`、`vocab`、`gamification`、`campus`、`map`、`docs`、`build`
 
 ### 6.3 提交要求
 
@@ -336,7 +336,7 @@ git push -u origin develop
 
 1. `agent/router` 一组
 2. `home/ui` 一组
-3. `schedule/hita` 一组
+3. `schedule/academic` 一组
 4. `todo/review/pomodoro` 一组
 5. `vocab/gamification` 一组
 6. `docs/submission/knowledge-base` 一组

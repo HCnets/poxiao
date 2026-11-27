@@ -36,6 +36,11 @@ data class TodoTask(
     val focusCount: Int = 0,
     val focusGoal: Int = 0,
     val done: Boolean = false,
+    val colorTag: String = "blue",
+    val pinned: Boolean = false,
+    val allowPostpone: Boolean = true,
+    val attachments: List<String> = emptyList(),
+    val completedAt: String = "",
 )
 
 object TodoPreviewData {

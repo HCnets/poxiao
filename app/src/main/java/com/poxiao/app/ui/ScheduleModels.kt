@@ -1,7 +1,7 @@
 package com.poxiao.app.ui
 
 import androidx.compose.ui.graphics.Color
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 
 internal data class ScheduleExtraEvent(
     val id: String,
@@ -31,7 +31,7 @@ internal data class DayTimelineEntry(
     val detail: String,
     val accent: Color,
     val tags: List<String>,
-    val selectableCourse: HitaCourseBlock? = null,
+    val selectableCourse: AcademicCourseBlock? = null,
     val extraEvent: ScheduleExtraEvent? = null,
 )
 

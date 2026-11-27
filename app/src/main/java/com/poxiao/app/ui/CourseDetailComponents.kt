@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 
 @Composable
@@ -40,7 +40,7 @@ internal fun CourseMetaRow(
 
 @Composable
 internal fun CourseDetailCard(
-    course: HitaCourseBlock,
+    course: AcademicCourseBlock,
     weekTitle: String,
     dayLabel: String,
     onOpenNotes: () -> Unit,

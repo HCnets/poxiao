@@ -119,7 +119,7 @@ fun BackupScreen(
                     color = palette.ink,
                 )
                 Text(
-                    "只备份日课数据；主应用笔记不受影响。",
+                    "只备份今日学习数据；主应用笔记不受影响。",
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.softText,
                 )
@@ -179,7 +179,7 @@ fun BackupScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Text(
-                            "清除日课数据",
+                            "清除今日学习数据",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = palette.ink,
@@ -194,7 +194,7 @@ fun BackupScreen(
                             enabled = !busy,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Text("删除全部日课数据")
+                            Text("删除全部今日学习数据")
                         }
                     }
                 }
@@ -216,7 +216,7 @@ fun BackupScreen(
         AlertDialog(
             onDismissRequest = { confirmRestore = null },
             title = { Text("恢复备份？") },
-            text = { Text("当前日课数据会被备份内容整体替换。主应用笔记不受影响。") },
+            text = { Text("当前今日学习数据会被备份内容整体替换。主应用笔记不受影响。") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRestore = null
@@ -242,7 +242,7 @@ fun BackupScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            title = { Text("删除全部日课数据？") },
+            title = { Text("删除全部今日学习数据？") },
             text = { Text("删除后不可恢复。建议先导出 JSON 备份。") },
             confirmButton = {
                 TextButton(onClick = {
@@ -254,7 +254,7 @@ fun BackupScreen(
                         }
                         busy = false
                         status = result.fold(
-                            onSuccess = { "已删除 ${it.deletedRows} 行日课数据。" },
+                            onSuccess = { "已删除 ${it.deletedRows} 行今日学习数据。" },
                             onFailure = { "删除失败：${it.message}" },
                         )
                     }

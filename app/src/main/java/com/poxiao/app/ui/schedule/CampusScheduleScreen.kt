@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.ViewKanban
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -78,13 +79,13 @@ import androidx.compose.ui.unit.sp
 import com.poxiao.app.R
 import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.schedule.AcademicRepository
-import com.poxiao.app.schedule.HitaCourseBlock
-import com.poxiao.app.schedule.HitaTerm
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeek
-import com.poxiao.app.schedule.HitaWeekDay
-import com.poxiao.app.schedule.HitaWeekSchedule
-import com.poxiao.app.schedule.HitaSchedulePreview
+import com.poxiao.app.schedule.AcademicCourseBlock
+import com.poxiao.app.schedule.AcademicTerm
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeek
+import com.poxiao.app.schedule.AcademicWeekDay
+import com.poxiao.app.schedule.AcademicWeekSchedule
+import com.poxiao.app.schedule.AcademicSchedulePreview
 import com.poxiao.app.zhijing.domain.plan.PeriodTable
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -120,6 +121,9 @@ internal fun CampusScheduleScreen(
     onOpenAcademicAccount: () -> Unit = {},
     onOpenCourseNotes: (CourseNoteSeed) -> Unit = {},
     onOpenEmptyClassrooms: () -> Unit = {},
+    onOpenPlanBoard: () -> Unit = {},
+    onOpenReviewPlanner: () -> Unit = {},
+    embedded: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -198,6 +202,9 @@ internal fun CampusScheduleScreen(
                 }
             },
             onOpenClassrooms = onOpenEmptyClassrooms,
+            onOpenPlanBoard = onOpenPlanBoard,
+            onOpenReviewPlanner = onOpenReviewPlanner,
+            embedded = embedded,
             modifier = modifier,
         )
 
@@ -271,6 +278,9 @@ private fun CampusWeekPage(
     onLogin: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenClassrooms: () -> Unit,
+    onOpenPlanBoard: () -> Unit,
+    onOpenReviewPlanner: () -> Unit,
+    embedded: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -278,13 +288,23 @@ private fun CampusWeekPage(
         contentPadding = PaddingValues(bottom = 130.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item {
-            ScheduleHero(
-                isPreview = isPreview,
-                weekCount = weekCount,
-                dayCount = dayCount,
-                onLogin = onLogin,
-            )
+        if (embedded) {
+            item { CompactScheduleStats(weekCount = weekCount, dayCount = dayCount) }
+        } else {
+            item {
+                ScheduleHero(
+                    isPreview = isPreview,
+                    weekCount = weekCount,
+                    dayCount = dayCount,
+                    onLogin = onLogin,
+                )
+            }
+            item {
+                PlanToolsRow(
+                    onOpenPlanBoard = onOpenPlanBoard,
+                    onOpenReviewPlanner = onOpenReviewPlanner,
+                )
+            }
         }
         item {
             ScheduleDateStrip(
@@ -316,6 +336,97 @@ private fun CampusWeekPage(
                 onStatistics = onExamWeek,
             )
         }
+    }
+}
+
+@Composable
+private fun CompactScheduleStats(weekCount: Int, dayCount: Int) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        ScheduleCompactMetric("$weekCount", "本周课程", SBlue, Modifier.weight(1f))
+        ScheduleCompactMetric("$dayCount", "当天课程", SGreen, Modifier.weight(1f))
+        Column(
+            modifier = Modifier.weight(1.3f).clip(RoundedCornerShape(14.dp)).background(SCard).padding(12.dp),
+        ) {
+            Text("每一段专注的时光，都会在未来发光。", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = SInk))
+            Text("—— 南工破晓", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = SSoft))
+        }
+    }
+}
+
+@Composable
+private fun ScheduleCompactMetric(value: String, label: String, color: Color, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.clip(RoundedCornerShape(14.dp)).background(SCard).padding(12.dp)) {
+        Text(label, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = SSoft))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(value, style = androidx.compose.ui.text.TextStyle(fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = color))
+            Text(" 节", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = SSoft))
+        }
+    }
+}
+
+@Composable
+private fun PlanToolsRow(
+    onOpenPlanBoard: () -> Unit,
+    onOpenReviewPlanner: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        PToolCard(
+            title = "计划看板",
+            subtitle = "7 天路径 · 拖动重排",
+            icon = Icons.Rounded.ViewKanban,
+            tint = SBlue,
+            bg = SBlueSoft,
+            onClick = onOpenPlanBoard,
+            modifier = Modifier.weight(1f),
+        )
+        PToolCard(
+            title = "复习计划",
+            subtitle = "考试倒排 · 每日分钟",
+            icon = Icons.Outlined.Checklist,
+            tint = SOrange,
+            bg = SOrangeSoft,
+            onClick = onOpenReviewPlanner,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun PToolCard(
+    title: String,
+    subtitle: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tint: Color,
+    bg: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(SCard)
+            .clickable(onClick = onClick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(bg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = SInk))
+            Text(subtitle, style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = SSoft), maxLines = 1)
+        }
+        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = SSoft, modifier = Modifier.size(13.dp))
     }
 }
 
@@ -1309,7 +1420,7 @@ private fun SelectChip(
 
 @Composable
 private fun CampusExamPage(
-    schedule: HitaWeekSchedule,
+    schedule: AcademicWeekSchedule,
     selectedDay: Int,
     dates: List<LocalDate>,
     today: LocalDate,
@@ -1488,12 +1599,12 @@ private fun ScheduleSubHeader(
     }
 }
 
-private fun campusPreviewSchedule(): HitaWeekSchedule {
+private fun campusPreviewSchedule(): AcademicWeekSchedule {
     val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-    val base = HitaSchedulePreview.schedule
+    val base = AcademicSchedulePreview.schedule
     val days = (0..6).map { index ->
         val date = monday.plusDays(index.toLong())
-        HitaWeekDay(
+        AcademicWeekDay(
             weekDay = index + 1,
             label = sWeekday[index],
             date = date.format(sShort),
@@ -1501,13 +1612,13 @@ private fun campusPreviewSchedule(): HitaWeekSchedule {
         )
     }
     val courses = listOf(
-        HitaCourseBlock("高等数学", "教学楼A101", "张老师", 1, 1, 0xFF3B7DF8),
-        HitaCourseBlock("大学英语", "教学楼B203", "李老师", 1, 2, 0xFF4FAE74),
-        HitaCourseBlock("数据结构", "教学楼C301", "王老师", 1, 3, 0xFFF08A4B),
-        HitaCourseBlock("计算机网络", "教学楼B202", "陈老师", 2, 2, 0xFF39B8A8),
-        HitaCourseBlock("概率论", "教学楼A205", "刘老师", 3, 1, 0xFFE0B13F),
-        HitaCourseBlock("操作系统", "教三楼301", "赵老师", 4, 3, 0xFF8B6FD6),
-        HitaCourseBlock("体育", "东操场", "周老师", 5, 4, 0xFF4FAE74),
+        AcademicCourseBlock("高等数学", "教学楼A101", "张老师", 1, 1, 0xFF3B7DF8),
+        AcademicCourseBlock("大学英语", "教学楼B203", "李老师", 1, 2, 0xFF4FAE74),
+        AcademicCourseBlock("数据结构", "教学楼C301", "王老师", 1, 3, 0xFFF08A4B),
+        AcademicCourseBlock("计算机网络", "教学楼B202", "陈老师", 2, 2, 0xFF39B8A8),
+        AcademicCourseBlock("概率论", "教学楼A205", "刘老师", 3, 1, 0xFFE0B13F),
+        AcademicCourseBlock("操作系统", "教三楼301", "赵老师", 4, 3, 0xFF8B6FD6),
+        AcademicCourseBlock("体育", "东操场", "周老师", 5, 4, 0xFF4FAE74),
     )
     return base.copy(
         days = days,

@@ -2,12 +2,12 @@ package com.poxiao.app.zhijing
 
 import com.poxiao.app.schedule.AcademicRepository
 import com.poxiao.app.schedule.AcademicUiState
-import com.poxiao.app.schedule.HitaCourseBlock
-import com.poxiao.app.schedule.HitaTerm
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeek
-import com.poxiao.app.schedule.HitaWeekDay
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicCourseBlock
+import com.poxiao.app.schedule.AcademicTerm
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeek
+import com.poxiao.app.schedule.AcademicWeekDay
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import com.poxiao.app.zhijing.domain.algo.StudyGapCalculator
 import com.poxiao.app.zhijing.domain.plan.DailyWindow
 import com.poxiao.app.zhijing.domain.plan.PeriodTable
@@ -34,8 +34,8 @@ class ScheduleBridgePlanContextTest {
     fun `cached schedule produces courses busy blocks and gap capacity`() {
         val state = AcademicUiState(
             weekSchedule = schedule(),
-            weeks = (1..16).map { HitaWeek(it, "第 $it 周") },
-            currentWeek = HitaWeek(3, "第 3 周"),
+            weeks = (1..16).map { AcademicWeek(it, "第 $it 周") },
+            currentWeek = AcademicWeek(3, "第 3 周"),
         )
         val result = ScheduleBridge.fromCachedState(state)
         assertTrue(result is ScheduleBridgeResult.Loaded)
@@ -104,7 +104,7 @@ class ScheduleBridgePlanContextTest {
     fun `repository state flow feeds the same plan context without network`() {
         val state = AcademicUiState(
             weekSchedule = schedule(),
-            weeks = (1..16).map { HitaWeek(it, "第 $it 周") },
+            weeks = (1..16).map { AcademicWeek(it, "第 $it 周") },
             connectionState = com.poxiao.app.schedule.ConnectionState.Cached,
         )
         val repository = FakeAcademicRepository(state)
@@ -126,7 +126,7 @@ class ScheduleBridgePlanContextTest {
     fun `plan context ignores busy blocks outside requested dates`() {
         val state = AcademicUiState(
             weekSchedule = schedule(),
-            weeks = (1..16).map { HitaWeek(it, "第 $it 周") },
+            weeks = (1..16).map { AcademicWeek(it, "第 $it 周") },
         )
         val loaded = ScheduleBridge.fromCachedState(state) as ScheduleBridgeResult.Loaded
 
@@ -141,13 +141,13 @@ class ScheduleBridgePlanContextTest {
         assertEquals(1, context.periodTable.all.size)
     }
 
-    private fun schedule(): HitaWeekSchedule = HitaWeekSchedule(
-        term = HitaTerm("2025-2026", "2", "2026 春季", true),
-        week = HitaWeek(3, "第 3 周"),
-        days = listOf(HitaWeekDay(1, "周一", "03-09", "2026-03-09")),
-        timeSlots = listOf(HitaTimeSlot(3, "第 5-6 节", "14:00 - 15:45", 5, 6)),
+    private fun schedule(): AcademicWeekSchedule = AcademicWeekSchedule(
+        term = AcademicTerm("2025-2026", "2", "2026 春季", true),
+        week = AcademicWeek(3, "第 3 周"),
+        days = listOf(AcademicWeekDay(1, "周一", "03-09", "2026-03-09")),
+        timeSlots = listOf(AcademicTimeSlot(3, "第 5-6 节", "14:00 - 15:45", 5, 6)),
         courses = listOf(
-            HitaCourseBlock("机器学习", "A309", "陈老师", 1, 3, 0xFF7FAF74),
+            AcademicCourseBlock("机器学习", "A309", "陈老师", 1, 3, 0xFF7FAF74),
         ),
     )
 }
@@ -168,9 +168,9 @@ private class FakeAcademicRepository(initial: AcademicUiState) : AcademicReposit
         refreshCalls++
     }
 
-    override suspend fun selectTerm(term: HitaTerm) = Unit
+    override suspend fun selectTerm(term: AcademicTerm) = Unit
 
-    override suspend fun selectWeek(week: HitaWeek) = Unit
+    override suspend fun selectWeek(week: AcademicWeek) = Unit
 
     override suspend fun selectDate(date: String) = Unit
 

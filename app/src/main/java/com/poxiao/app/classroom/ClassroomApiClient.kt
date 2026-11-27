@@ -41,6 +41,11 @@ class ClassroomApiClient(
         token = null
     }
 
+    /** 恢复已保存的会话（启动时使用；令牌仍由外部存储负责加密/清理）。 */
+    fun restoreSession(session: ClassroomSession) {
+        token = session.token
+    }
+
     suspend fun login(email: String, password: String): ClassroomSession {
         ClassroomValidation.emailError(email)?.let { throw ClassroomApiException(0, it) }
         ClassroomValidation.passwordError(password)?.let { throw ClassroomApiException(0, it) }
@@ -226,6 +231,79 @@ class ClassroomApiClient(
             request("GET", "/api/classes/$classId/weekly-report?week_start=$safeWeek")
         )
     }
+
+    // ---------------------------------------------------------------------
+    // 教师运营 / 排行 / 预警 / 任务 / 学生详情 / 动态（原始 JSON）
+    // ---------------------------------------------------------------------
+
+    suspend fun dashboard(classId: Long): ClassroomJsonObject =
+        parseObject(request("GET", "/api/classes/$classId/dashboard"))
+
+    suspend fun warnings(classId: Long): ClassroomJsonObject =
+        parseObject(request("GET", "/api/classes/$classId/warnings"))
+
+    suspend fun warningAction(classId: Long, studentId: Long, statusValue: String): ClassroomJsonObject =
+        parseObject(request(
+            "POST",
+            "/api/classes/$classId/warnings/$studentId/action",
+            ClassroomJson.obj("status" to ClassroomJson.string(statusValue)),
+        ))
+
+    suspend fun warningBatchAction(classId: Long, studentIds: List<Long>, statusValue: String): ClassroomJsonObject =
+        parseObject(request(
+            "POST",
+            "/api/classes/$classId/warnings/action",
+            ClassroomJsonObject(linkedMapOf(
+                "student_ids" to ClassroomJson.array(studentIds.map { ClassroomJson.number(it) }),
+                "status" to ClassroomJson.string(statusValue),
+            )),
+        ))
+
+    suspend fun ranking(classId: Long, range: String): ClassroomJsonObject =
+        parseObject(request("GET", "/api/classes/$classId/ranking?range=$range"))
+
+    suspend fun tasks(classId: Long): ClassroomJsonObject =
+        parseObject(request("GET", "/api/classes/$classId/tasks"))
+
+    suspend fun createTask(
+        classId: Long,
+        title: String,
+        description: String,
+        taskType: String,
+        targetValue: Int,
+        targetUnit: String,
+        deadline: String,
+        points: Int,
+    ): ClassroomJsonObject = parseObject(request(
+        "POST",
+        "/api/classes/$classId/tasks",
+        ClassroomJsonObject(linkedMapOf(
+            "title" to ClassroomJson.string(title),
+            "description" to ClassroomJson.string(description),
+            "task_type" to ClassroomJson.string(taskType),
+            "target_value" to ClassroomJson.number(targetValue),
+            "target_unit" to ClassroomJson.string(targetUnit),
+            "deadline" to ClassroomJson.string(deadline),
+            "points" to ClassroomJson.number(points),
+            "audience" to ClassroomJson.string("all"),
+        )),
+    ))
+
+    suspend fun joinTask(classId: Long, taskId: Long): ClassroomJsonObject =
+        parseObject(request("POST", "/api/classes/$classId/tasks/$taskId/join", ClassroomJson.obj()))
+
+    suspend fun leaveTask(classId: Long, taskId: Long): ClassroomJsonObject =
+        parseObject(request("POST", "/api/classes/$classId/tasks/$taskId/leave", ClassroomJson.obj()))
+
+    suspend fun studentDetail(classId: Long, studentId: Long): ClassroomJsonObject =
+        parseObject(request("GET", "/api/classes/$classId/students/$studentId"))
+
+    suspend fun feed(classId: Long): ClassroomJsonObject =
+        parseObject(request("GET", "/api/classes/$classId/feed"))
+
+    private fun parseObject(raw: String): ClassroomJsonObject =
+        ClassroomJson.parse(raw) as? ClassroomJsonObject
+            ?: throw ClassroomApiException(0, "服务端返回格式不正确")
 
     private suspend fun request(
         method: String,

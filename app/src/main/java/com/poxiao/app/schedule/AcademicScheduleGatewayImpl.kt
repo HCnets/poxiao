@@ -26,7 +26,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 
-private class HitaCookieJar : CookieJar {
+private class AcademicCookieJar : CookieJar {
     private val store = ConcurrentHashMap<String, MutableList<Cookie>>()
 
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
@@ -46,8 +46,8 @@ private class HitaCookieJar : CookieJar {
     }
 }
 
-class HitaScheduleGatewayImpl : HitaScheduleGateway {
-    private val cookieJar = HitaCookieJar()
+class AcademicScheduleGatewayImpl : AcademicScheduleGateway {
+    private val cookieJar = AcademicCookieJar()
     private val client = OkHttpClient.Builder().cookieJar(cookieJar).build()
     private val jsonType = "application/json; charset=utf-8".toMediaType()
     private var lastRsaBody: String = ""
@@ -60,7 +60,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         contentType: String? = null,
     ): Request {
         val builder = Request.Builder()
-            .url(HitaApiGuide.BaseUrl + path)
+            .url(AcademicApiGuide.BaseUrl + path)
             .post(body)
             .header("authorization", authorization)
             .header("rolecode", rolecode)
@@ -89,7 +89,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
 
     override suspend fun initializeRoute() {
         val request = buildRequest(
-            path = HitaApiGuide.InitRoute,
+            path = AcademicApiGuide.InitRoute,
             authorization = "Basic aW5jb246MTIzNDU=",
             rolecode = "01",
             body = FormBody.Builder().build(),
@@ -100,7 +100,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
 
     override suspend fun fetchRsaKey() {
         val request = buildRequest(
-            path = HitaApiGuide.FetchRsa,
+            path = AcademicApiGuide.FetchRsa,
             authorization = "Basic aW5jb246MTIzNDU=",
             rolecode = "06",
             body = FormBody.Builder().build(),
@@ -109,7 +109,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         lastRsaBody = execute(request)
     }
 
-    override suspend fun login(studentId: String, password: String): HitaAuthSession {
+    override suspend fun login(studentId: String, password: String): AcademicAuthSession {
         initializeRoute()
         fetchRsaKey()
 
@@ -122,7 +122,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
                     .add("password", candidate)
                     .build()
                 val request = buildRequest(
-                    path = HitaApiGuide.LdapLogin,
+                    path = AcademicApiGuide.LdapLogin,
                     authorization = "Basic aW5jb246MTIzNDU=",
                     rolecode = rolecode,
                     body = body,
@@ -137,7 +137,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
                 }
                 val info = json.optJSONObject("info")
                 val data = json.optJSONObject("data")
-                return HitaAuthSession(
+                return AcademicAuthSession(
                     accessToken = token,
                     refreshToken = json.optString("refresh_token"),
                     routeCookie = cookieJar.currentValue("route", "mjw.hitsz.edu.cn"),
@@ -151,9 +151,9 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         throw IOException(lastError)
     }
 
-    override suspend fun fetchTerms(session: HitaAuthSession): List<HitaTerm> {
+    override suspend fun fetchTerms(session: AcademicAuthSession): List<AcademicTerm> {
         val request = buildRequest(
-            path = HitaApiGuide.QueryTerms,
+            path = AcademicApiGuide.QueryTerms,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = FormBody.Builder().build(),
@@ -165,7 +165,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
             for (index in 0 until array.length()) {
                 val item = array.optJSONObject(index) ?: continue
                 add(
-                    HitaTerm(
+                    AcademicTerm(
                         year = item.optString("XN"),
                         term = item.optString("XQ"),
                         name = item.optString("XNXQMC"),
@@ -176,10 +176,10 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         }
     }
 
-    override suspend fun fetchWeeks(session: HitaAuthSession, term: HitaTerm): List<HitaWeek> {
+    override suspend fun fetchWeeks(session: AcademicAuthSession, term: AcademicTerm): List<AcademicWeek> {
         val body = JSONObject().put("xn", term.year).put("xq", term.term).toString()
         val request = buildRequest(
-            path = HitaApiGuide.QueryWeeks,
+            path = AcademicApiGuide.QueryWeeks,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = body.toRequestBody(jsonType),
@@ -190,16 +190,16 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         return buildList {
             for (index in 0 until array.length()) {
                 val item = array.optJSONObject(index) ?: continue
-                add(HitaWeek(item.optInt("ZC"), item.optString("ZCMC")))
+                add(AcademicWeek(item.optInt("ZC"), item.optString("ZCMC")))
             }
         }
     }
-    override suspend fun fetchDaySchedule(session: HitaAuthSession, date: String): List<HitaCourseBlock> {
+    override suspend fun fetchDaySchedule(session: AcademicAuthSession, date: String): List<AcademicCourseBlock> {
         val body = FormBody.Builder()
             .add("nyr", date)
             .build()
         val request = buildRequest(
-            path = HitaApiGuide.QueryDayCourses,
+            path = AcademicApiGuide.QueryDayCourses,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = body,
@@ -220,7 +220,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
                     val name = course.optString("KCMC").ifBlank { course.optString("KCMC_EN") }
                     if (name.isBlank()) continue
                     add(
-                        HitaCourseBlock(
+                        AcademicCourseBlock(
                             courseName = name,
                             classroom = course.optString("CDMC"),
                             teacher = teacherMap[name].orEmpty(),
@@ -235,10 +235,10 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
     }
 
     override suspend fun fetchWeekSchedule(
-        session: HitaAuthSession,
-        term: HitaTerm,
-        week: HitaWeek,
-    ): HitaWeekSchedule {
+        session: AcademicAuthSession,
+        term: AcademicTerm,
+        week: AcademicWeek,
+    ): AcademicWeekSchedule {
         val body = JSONObject()
             .put("xn", term.year)
             .put("xq", term.term)
@@ -246,7 +246,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
             .put("type", "json")
             .toString()
         val request = buildRequest(
-            path = HitaApiGuide.QueryWeekMatrix,
+            path = AcademicApiGuide.QueryWeekMatrix,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = body.toRequestBody(jsonType),
@@ -260,16 +260,16 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         val parsedSlots = parseSlots(content)
         val parsedCourses = parseCourseObjects(content, teacherMap)
 
-        return HitaWeekSchedule(
+        return AcademicWeekSchedule(
             term = term,
             week = week,
             days = parsedDays.ifEmpty { buildFallbackDays(week) },
-            timeSlots = parsedSlots.ifEmpty { HitaSchedulePreview.schedule.timeSlots },
+            timeSlots = parsedSlots.ifEmpty { AcademicSchedulePreview.schedule.timeSlots },
             courses = parsedCourses,
         )
     }
 
-    override suspend fun fetchGrades(session: HitaAuthSession, term: HitaTerm): List<FeedCard> {
+    override suspend fun fetchGrades(session: AcademicAuthSession, term: AcademicTerm): List<FeedCard> {
         val body = JSONObject()
             .put("xn", term.year)
             .put("xq", term.term)
@@ -277,7 +277,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
             .put("type", "json")
             .toString()
         val request = buildRequest(
-            path = HitaApiGuide.QueryGrades,
+            path = AcademicApiGuide.QueryGrades,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = body.toRequestBody(jsonType),
@@ -323,9 +323,9 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         }
     }
 
-    override suspend fun fetchTeachingBuildings(session: HitaAuthSession): List<FeedCard> {
+    override suspend fun fetchTeachingBuildings(session: AcademicAuthSession): List<FeedCard> {
         val buildingRequest = buildRequest(
-            path = HitaApiGuide.QueryBuildings,
+            path = AcademicApiGuide.QueryBuildings,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = FormBody.Builder().build(),
@@ -352,7 +352,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
     }
 
     override suspend fun fetchEmptyClassrooms(
-        session: HitaAuthSession,
+        session: AcademicAuthSession,
         date: String,
         buildingId: String,
     ): List<FeedCard> {
@@ -360,7 +360,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         val buildings = fetchTeachingBuildings(session)
         val buildingName = buildings.firstOrNull { it.id == buildingId }?.title ?: "教学楼"
         val request = buildRequest(
-            path = HitaApiGuide.QueryEmptyClassrooms,
+            path = AcademicApiGuide.QueryEmptyClassrooms,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = FormBody.Builder()
@@ -423,8 +423,8 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         }
     }
 
-    private fun parseDays(content: JSONArray): List<HitaWeekDay> {
-        val result = linkedMapOf<Int, HitaWeekDay>()
+    private fun parseDays(content: JSONArray): List<AcademicWeekDay> {
+        val result = linkedMapOf<Int, AcademicWeekDay>()
         for (index in 0 until content.length()) {
             val block = content.optJSONObject(index) ?: continue
             val days = block.optJSONArray("rqList") ?: continue
@@ -433,7 +433,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
                 val dayOfWeek = item.optInt("XQDM", 0)
                 val date = item.optString("RQ")
                 if (dayOfWeek == 0 || date.isBlank()) continue
-                result[dayOfWeek] = HitaWeekDay(
+                result[dayOfWeek] = AcademicWeekDay(
                     weekDay = dayOfWeek,
                     label = item.optString("XQMC").ifBlank { weekdayLabel(dayOfWeek) },
                     date = date.takeLast(5),
@@ -444,8 +444,8 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         return result.values.sortedBy { it.weekDay }
     }
 
-    private fun parseSlots(content: JSONArray): List<HitaTimeSlot> {
-        val result = linkedMapOf<Int, HitaTimeSlot>()
+    private fun parseSlots(content: JSONArray): List<AcademicTimeSlot> {
+        val result = linkedMapOf<Int, AcademicTimeSlot>()
         for (index in 0 until content.length()) {
             val block = content.optJSONObject(index) ?: continue
             val slots = block.optJSONArray("jcList") ?: continue
@@ -455,7 +455,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
                 val start = item.optInt("KSJC", 0)
                 val end = item.optInt("JSJC", start)
                 if (major == 0 || start == 0) continue
-                result[major] = HitaTimeSlot(
+                result[major] = AcademicTimeSlot(
                     majorIndex = major,
                     label = "第 $start-$end 节",
                     timeRange = item.optString("SJ").ifBlank { buildTimeRange(item) },
@@ -467,8 +467,8 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         return result.values.sortedBy { it.majorIndex }
     }
 
-    private fun parseCourseObjects(content: JSONArray, teacherMap: Map<String, String>): List<HitaCourseBlock> {
-        val result = mutableListOf<HitaCourseBlock>()
+    private fun parseCourseObjects(content: JSONArray, teacherMap: Map<String, String>): List<AcademicCourseBlock> {
+        val result = mutableListOf<AcademicCourseBlock>()
         for (index in 0 until content.length()) {
             val block = content.optJSONObject(index) ?: continue
             val courses = block.optJSONArray("kcxxList") ?: continue
@@ -479,7 +479,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
                 }.trim()
                 if (name.isBlank()) continue
                 val classroom = extractClassroom(item.optString("KBXX"))
-                result += HitaCourseBlock(
+                result += AcademicCourseBlock(
                     courseName = name,
                     classroom = classroom,
                     teacher = teacherMap[item.optString("KCDM")].orEmpty().ifBlank { teacherMap[name].orEmpty() },
@@ -492,8 +492,8 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         return result.distinctBy { "${it.courseName}-${it.dayOfWeek}-${it.majorIndex}-${it.classroom}" }
     }
     private suspend fun fetchTeacherMap(
-        session: HitaAuthSession,
-        term: HitaTerm?,
+        session: AcademicAuthSession,
+        term: AcademicTerm?,
     ): Map<String, String> {
         val body = JSONObject().apply {
             if (term != null) {
@@ -508,7 +508,7 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
             }
         }.toString()
         val request = buildRequest(
-            path = HitaApiGuide.QuerySelectedCourses,
+            path = AcademicApiGuide.QuerySelectedCourses,
             authorization = "bearer ${session.accessToken}",
             rolecode = "06",
             body = body.toRequestBody(jsonType),
@@ -604,11 +604,11 @@ class HitaScheduleGatewayImpl : HitaScheduleGateway {
         return if (startTime.isNotBlank() && endTime.isNotBlank()) "$startTime - $endTime" else "时间待定"
     }
 
-    private fun buildFallbackDays(week: HitaWeek): List<HitaWeekDay> {
+    private fun buildFallbackDays(week: AcademicWeek): List<AcademicWeekDay> {
         val monday = LocalDate.now().minusDays(((LocalDate.now().dayOfWeek.value + 6) % 7).toLong())
         return (0..6).map { offset ->
             val date = monday.plusDays(offset.toLong())
-            HitaWeekDay(
+            AcademicWeekDay(
                 weekDay = offset + 1,
                 label = weekdayLabel(offset + 1),
                 date = date.toString().takeLast(5),

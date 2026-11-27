@@ -53,7 +53,7 @@ fun PlanItem.toTodoTask(today: LocalDate = LocalDate.now()): TodoTask {
         id = "${TODO_ID_PREFIX}${id}",
         title = trimmedReason.take(MAX_TITLE_LENGTH).ifBlank { "$label · ${minutes} 分钟" },
         note = buildString {
-            append("来自知径日课")
+            append("来自今日学习")
             append(" · ").append(planDate)
             append(" · ").append(minutes).append(" 分钟")
             if (trimmedReason.isNotEmpty()) append(" · ").append(trimmedReason)
@@ -305,7 +305,10 @@ suspend fun completeTodoAndWriteBack(
         val tasks = loadTodoTasks(prefs).toMutableList()
         val index = tasks.indexOfFirst { it.id == todoId }
         if (index < 0) return@withContext false
-        val completed = tasks[index].copy(done = true)
+        val completed = tasks[index].copy(
+            done = true,
+            completedAt = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")),
+        )
         tasks[index] = completed
         saveTodoTasks(prefs, tasks)
         writeBackTodoCompletion(service, completed).getOrThrow()
@@ -391,7 +394,7 @@ private const val MEDIUM_PRIORITY_THRESHOLD = 0.9
 private const val MAX_PLAN_MINUTES = 120
 private const val MAX_TITLE_LENGTH = 48
 private const val TAG_ZHJING = "知径"
-private const val TODO_LIST_NAME = "知径日课"
+private const val TODO_LIST_NAME = "今日学习"
 
 /** 现有番茄钟会话存储键。 */
 internal const val FOCUS_SESSION_PREFS: String = "pomodoro_session"

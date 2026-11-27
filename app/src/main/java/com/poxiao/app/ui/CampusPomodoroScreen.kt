@@ -49,6 +49,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -134,6 +135,7 @@ private data class FocusStat(
 internal fun CampusPomodoroScreen(
     active: Boolean = true,
     onOpenTodo: () -> Unit = {},
+    onOpenExport: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -159,9 +161,9 @@ internal fun CampusPomodoroScreen(
     var sound by remember { mutableStateOf(restored?.sound ?: "校园白噪") }
     var ambientOn by remember { mutableStateOf(restored?.ambientOn ?: true) }
     var showBind by remember { mutableStateOf(false) }
-    var taskReminder by remember { mutableStateOf(true) }
-    var markTaskDone by remember { mutableStateOf(true) }
-    var screenOn by remember { mutableStateOf(false) }
+    var taskReminder by remember { mutableStateOf(restored?.taskReminder ?: true) }
+    var markTaskDone by remember { mutableStateOf(restored?.markTaskDone ?: true) }
+    var screenOn by remember { mutableStateOf(restored?.screenOn ?: false) }
     val records = remember { mutableStateListOf<FocusRecord>().also { it.addAll(loadFocusRecords(focusRecordPrefs)) } }
     val scope = rememberCoroutineScope()
 
@@ -184,6 +186,9 @@ internal fun CampusPomodoroScreen(
                 customMinutes = totalSeconds / 60,
                 customSeconds = 0,
                 onlyPendingGoalTasks = true,
+                taskReminder = taskReminder,
+                markTaskDone = markTaskDone,
+                screenOn = screenOn,
             ),
         )
     }
@@ -215,9 +220,16 @@ internal fun CampusPomodoroScreen(
         if (boundTask.isNotBlank()) {
             recordTodoFocusProgress(context, todoPrefs, boundTask, gamificationPrefs)
             val updated = loadTodoTasks(todoPrefs).firstOrNull { it.title == boundTask }
-            if (updated != null && updated.done && markTaskDone) {
+            if (updated != null && markTaskDone) {
+                val completed = updated.copy(done = true, completedAt = todoCompletionStamp())
+                val tasks = loadTodoTasks(todoPrefs).toMutableList()
+                val index = tasks.indexOfFirst { it.id == completed.id }
+                if (index >= 0) {
+                    tasks[index] = completed
+                    saveTodoTasks(todoPrefs, tasks)
+                }
                 scope.launch {
-                    runCatching { writeBackTodoCompletion(context.applicationContext, updated) }
+                    runCatching { writeBackTodoCompletion(context.applicationContext, completed) }
                 }
             }
         }
@@ -317,6 +329,7 @@ internal fun CampusPomodoroScreen(
             stats = stats,
             records = records,
             onBack = { route = PomodoroRoute.Timer },
+            onOpenExport = onOpenExport,
             modifier = modifier,
         )
     }
@@ -372,7 +385,7 @@ private fun PomodoroTimerPage(
     LazyColumn(
         modifier = modifier.fillMaxSize().background(PBg),
         contentPadding = PaddingValues(bottom = 128.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { PomodoroHero() }
         item {
@@ -427,7 +440,7 @@ private fun PomodoroTimerPage(
 
 @Composable
 private fun PomodoroHero() {
-    Box(modifier = Modifier.fillMaxWidth().height(258.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().height(212.dp)) {
         Image(
             painter = painterResource(R.drawable.home_campus_hero),
             contentDescription = null,
@@ -552,9 +565,9 @@ private fun PomodoroTimerCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 14.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(PCard)
-            .padding(16.dp),
+            .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -573,7 +586,7 @@ private fun PomodoroTimerCard(
         Box(contentAlignment = Alignment.Center) {
             val progress = if (totalSeconds <= 0) 0f else (totalSeconds - leftSeconds).toFloat() / totalSeconds
             val animated by animateFloatAsState(progress.coerceIn(0f, 1f), label = "timer")
-            Canvas(modifier = Modifier.size(198.dp)) {
+            Canvas(modifier = Modifier.size(172.dp)) {
                 val stroke = 9.dp.toPx()
                 drawArc(
                     color = Color(0xFFE9F0FC),
@@ -991,9 +1004,11 @@ private fun PomodoroStatsPage(
     stats: FocusStats,
     records: List<FocusRecord>,
     onBack: () -> Unit,
+    onOpenExport: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var tab by remember { mutableIntStateOf(0) }
+    var showAchievements by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val goalPrefs = remember { context.getSharedPreferences("focus_goal", Context.MODE_PRIVATE) }
     var weeklyGoal by remember { mutableIntStateOf(goalPrefs.getInt("weekly_goal", 500)) }
@@ -1045,104 +1060,254 @@ private fun PomodoroStatsPage(
                 }
             }
         }
-        item {
-            if (tab == 0 || tab == 2) {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("本周专注", style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = PInk), modifier = Modifier.weight(1f))
-                    Text("切换周 ›", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
-                }
-                Text(stats.weekLabel, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("${stats.weekMinutes}", style = androidx.compose.ui.text.TextStyle(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = PBlueDeep))
-                    Text(" 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, color = PSoft))
-                    Spacer(Modifier.weight(1f))
-                    Text("较上周 ↑", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PGreen))
-                }
-                Spacer(Modifier.height(8.dp))
-                Row {
-                    PStat("${stats.weekCount}", "专注次数", "本周", PBlueDeep, Modifier.weight(1f))
-                    PStat("${formatPomodoroHours(stats.weekMinutes)}", "专注时长(h)", "累计", POrange, Modifier.weight(1f))
-                    PStat("${stats.efficiency}%", "专注效率", "保持状态", PGreen, Modifier.weight(1f))
+        if (tab == 0) {
+            item { StatsWeekSummary(stats) }
+            item {
+                StatsTimeAndGoal(stats, weeklyGoal) {
+                    val options = listOf(300, 500, 800, 1000)
+                    val index = options.indexOf(weeklyGoal).coerceAtLeast(0)
+                    weeklyGoal = options[(index + 1) % options.size]
+                    goalPrefs.edit().putInt("weekly_goal", weeklyGoal).apply()
                 }
             }
-            }
-        }
-        item {
-            if (tab == 0 || tab == 2 || tab == 3) {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
-                Text(if (tab == 3) "专注日历 · 每日时长" else "每日专注时长", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
-                Spacer(Modifier.height(10.dp))
-                WeeklyBars(stats.dailyMinutes)
-            }
-            }
-        }
-        item {
-            if (tab == 0) {
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp)) {
-                    Text("专注时段分布", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
-                    Spacer(Modifier.height(8.dp))
-                    TimeDistribution(stats)
-                }
-                Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("专注目标达成", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
-                        Text(
-                            "设置目标",
-                            modifier = Modifier.clickable {
-                                val options = listOf(300, 500, 800, 1000)
-                                val index = options.indexOf(weeklyGoal).coerceAtLeast(0)
-                                weeklyGoal = options[(index + 1) % options.size]
-                                goalPrefs.edit().putInt("weekly_goal", weeklyGoal).apply()
-                            },
-                            style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft),
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    GoalRing(progress = (stats.weekMinutes / weeklyGoal.toFloat()).coerceIn(0f, 1f))
-                    Text("${(stats.weekMinutes / weeklyGoal.toFloat() * 100).toInt().coerceIn(0, 100)}%", style = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = PBlueDeep))
-                    Text("本周 ${stats.weekMinutes}/$weeklyGoal 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
-                }
-            }
-            }
-        }
-        item {
-            if (tab == 0 || tab == 1) {
-            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(PCard).padding(14.dp)) {
-                Text("任务专注排行", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
-                Spacer(Modifier.height(8.dp))
-                stats.taskRanking.take(5).forEachIndexed { index, item ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
-                        Text("${index + 1}", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = listOf(PBlue, POrange, PGreen, PPurple, PSoft)[index]))
-                        Spacer(Modifier.width(8.dp))
-                        Text(item.first, modifier = Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PInk), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Box(modifier = Modifier.width(80.dp).height(5.dp).clip(CircleShape).background(Color(0xFFEDF2FA))) {
-                            Box(modifier = Modifier.fillMaxWidth((item.second.toFloat() / (stats.taskRanking.firstOrNull()?.second ?: 1).toFloat()).coerceIn(0f, 1f)).height(5.dp).clip(CircleShape).background(PBlue))
-                        }
-                        Spacer(Modifier.width(6.dp))
-                        Text("${item.second} 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
-                    }
-                }
-                if (stats.taskRanking.isEmpty()) {
-                    Text("完成一轮专注后，这里会出现任务排行。", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PSoft))
-                }
-            }
-            }
+        } else if (tab == 1) {
+            item { StatsTaskRanking(stats) }
+            item { StatsRecentRecords(records) }
+        } else if (tab == 2) {
+            item { StatsDailyBars("每日专注时长", stats.dailyMinutes) }
+            item { StatsDataOverview(stats) }
+        } else {
+            item { StatsCalendarCard(stats) }
         }
         item {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PTile("历史记录", "回顾每一次专注", Icons.Outlined.Timer, PBlue, PBlueSoft, {}, Modifier.weight(1f))
-                PTile("数据导出", "生成学习报告", Icons.Outlined.AccessTime, PGreen, PGreenSoft, {}, Modifier.weight(1f))
-                PTile("专注日历", "查看每日轨迹", Icons.Outlined.CalendarMonth, POrange, POrangeSoft, {}, Modifier.weight(1f))
-                PTile("成就勋章", "解锁专属荣誉", Icons.Outlined.Star, POrange, POrangeSoft, {}, Modifier.weight(1f))
+                PTile("历史记录", "回顾每一次专注", Icons.Outlined.Timer, PBlue, PBlueSoft, { tab = 1 }, Modifier.weight(1f))
+                PTile("数据导出", "生成学习报告", Icons.Outlined.AccessTime, PGreen, PGreenSoft, onOpenExport, Modifier.weight(1f))
+                PTile("专注日历", "查看每日轨迹", Icons.Outlined.CalendarMonth, POrange, POrangeSoft, { tab = 3 }, Modifier.weight(1f))
+                PTile("成就勋章", "解锁专属荣誉", Icons.Outlined.Star, POrange, POrangeSoft, { showAchievements = true }, Modifier.weight(1f))
             }
         }
     }
+    if (showAchievements) {
+        StatsAchievementsDialog(stats, records) { showAchievements = false }
+    }
+}
+
+@Composable
+private fun StatsWeekSummary(stats: FocusStats) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("本周专注", style = androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = PInk), modifier = Modifier.weight(1f))
+            Text("本周累计", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
+        }
+        Text(stats.weekLabel, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text("${stats.weekMinutes}", style = androidx.compose.ui.text.TextStyle(fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, color = PBlueDeep))
+            Text(" 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, color = PSoft))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row {
+            PStat("${stats.weekCount}", "专注次数", "本周", PBlueDeep, Modifier.weight(1f))
+            PStat("${formatPomodoroHours(stats.weekMinutes)}", "专注时长(h)", "累计", POrange, Modifier.weight(1f))
+            PStat("${stats.efficiency}%", "专注效率", "保持状态", PGreen, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun StatsTimeAndGoal(stats: FocusStats, weeklyGoal: Int, onCycleGoal: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp)) {
+            Text("专注时段分布", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
+            Spacer(Modifier.height(8.dp))
+            TimeDistribution(stats)
+        }
+        Column(modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(PCard).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("专注目标达成", style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = PInk))
+                Text("设置目标", modifier = Modifier.clickable(onClick = onCycleGoal), style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+            }
+            Spacer(Modifier.height(8.dp))
+            GoalRing(progress = (stats.weekMinutes / weeklyGoal.toFloat()).coerceIn(0f, 1f))
+            Text("${(stats.weekMinutes / weeklyGoal.toFloat() * 100).toInt().coerceIn(0, 100)}%", style = androidx.compose.ui.text.TextStyle(fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = PBlueDeep))
+            Text("本周 ${stats.weekMinutes}/$weeklyGoal 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+        }
+    }
+}
+
+@Composable
+private fun StatsTaskRanking(stats: FocusStats) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(PCard).padding(14.dp)) {
+        Text("任务专注排行", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
+        Spacer(Modifier.height(8.dp))
+        stats.taskRanking.take(5).forEachIndexed { index, item ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                Text("${index + 1}", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, fontWeight = FontWeight.Bold, color = listOf(PBlue, POrange, PGreen, PPurple, PSoft)[index]))
+                Spacer(Modifier.width(8.dp))
+                Text(item.first, modifier = Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PInk), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(modifier = Modifier.width(80.dp).height(5.dp).clip(CircleShape).background(Color(0xFFEDF2FA))) {
+                    Box(modifier = Modifier.fillMaxWidth((item.second.toFloat() / (stats.taskRanking.firstOrNull()?.second ?: 1).toFloat()).coerceIn(0f, 1f)).height(5.dp).clip(CircleShape).background(PBlue))
+                }
+                Spacer(Modifier.width(6.dp))
+                Text("${item.second} 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+            }
+        }
+        if (stats.taskRanking.isEmpty()) {
+            Text("完成一轮专注后，这里会出现任务排行。", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PSoft))
+        }
+    }
+}
+
+@Composable
+private fun StatsRecentRecords(records: List<FocusRecord>) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(PCard).padding(14.dp)) {
+        Text("最近专注", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
+        Spacer(Modifier.height(6.dp))
+        if (records.isEmpty()) {
+            Text("还没有专注记录，完成第一轮后会出现在这里。", style = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, color = PSoft))
+        } else {
+            records.take(8).forEach { record ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 5.dp)) {
+                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(PBlue))
+                    Spacer(Modifier.width(8.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(record.taskTitle.ifBlank { "未命名专注" }, style = androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Bold, color = PInk), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("${record.modeTitle} · ${record.finishedAt.take(16)}", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+                    }
+                    Text("${record.seconds / 60} 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PBlueDeep))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatsDailyBars(title: String, daily: List<Int>) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
+        Text(title, style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
+        Spacer(Modifier.height(10.dp))
+        WeeklyBars(daily)
+    }
+}
+
+@Composable
+private fun StatsDataOverview(stats: FocusStats) {
+    val bestDay = stats.dailyMinutes.maxOrNull() ?: 0
+    val average = if (stats.dailyMinutes.isEmpty()) 0 else stats.dailyMinutes.sum() / stats.dailyMinutes.size
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(16.dp)).background(PCard).padding(14.dp)) {
+        Text("本周数据概览", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk))
+        Spacer(Modifier.height(10.dp))
+        Row {
+            PStat("${stats.weekMinutes}", "本周分钟", "累计", PBlueDeep, Modifier.weight(1f))
+            PStat("$average", "日均分钟", "7 天", POrange, Modifier.weight(1f))
+            PStat("$bestDay", "单日最高", "峰值", PGreen, Modifier.weight(1f))
+            PStat("${stats.streak}", "连续天数", "当前", PPurple, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun StatsCalendarCard(stats: FocusStats) {
+    val today = LocalDate.now()
+    val first = today.withDayOfMonth(1)
+    val offset = first.dayOfWeek.value - 1
+    val days = first.lengthOfMonth()
+    val max = (stats.monthMinutes.values.maxOrNull() ?: 1).coerceAtLeast(1)
+    val cells = buildList<Int?> {
+        repeat(offset) { add(null) }
+        for (day in 1..days) add(day)
+    }
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(RoundedCornerShape(18.dp)).background(PCard).padding(14.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("专注日历", style = androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = PInk), modifier = Modifier.weight(1f))
+            Text(stats.monthLabel, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(modifier = Modifier.fillMaxWidth()) {
+            listOf("一", "二", "三", "四", "五", "六", "日").forEach { label ->
+                Text(label, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
+            }
+        }
+        cells.chunked(7).forEach { week ->
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                week.forEach { day ->
+                    if (day == null) {
+                        Spacer(Modifier.weight(1f).height(36.dp))
+                    } else {
+                        val date = first.withDayOfMonth(day)
+                        val minutes = stats.monthMinutes[date] ?: 0
+                        val alpha = if (minutes <= 0) 0f else (0.16f + 0.7f * minutes / max.toFloat()).coerceIn(0f, 0.86f)
+                        Box(
+                            modifier = Modifier.weight(1f).padding(2.dp).height(36.dp).clip(RoundedCornerShape(8.dp))
+                                .background(if (minutes > 0) PBlue.copy(alpha = alpha) else Color(0xFFF3F7FD)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                "$day",
+                                style = androidx.compose.ui.text.TextStyle(
+                                    fontSize = 9.sp,
+                                    fontWeight = if (date == today) FontWeight.ExtraBold else FontWeight.Normal,
+                                    color = if (alpha > 0.45f) Color.White else PInk,
+                                ),
+                            )
+                        }
+                    }
+                }
+                repeat(7 - week.size) { Spacer(Modifier.weight(1f).height(36.dp)) }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("少", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+            Spacer(Modifier.width(4.dp))
+            listOf(0.12f, 0.28f, 0.48f, 0.72f).forEach { alpha ->
+                Box(modifier = Modifier.padding(horizontal = 2.dp).size(10.dp).clip(RoundedCornerShape(3.dp)).background(PBlue.copy(alpha = alpha)))
+            }
+            Spacer(Modifier.width(4.dp))
+            Text("多", style = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = PSoft))
+            Spacer(Modifier.weight(1f))
+            Text("本月 ${stats.monthMinutes.values.sum()} 分钟", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PBlueDeep))
+        }
+    }
+}
+
+@Composable
+private fun StatsAchievementsDialog(stats: FocusStats, records: List<FocusRecord>, onDismiss: () -> Unit) {
+    val badges = listOf(
+        Triple("初次专注", "完成第一轮专注", records.isNotEmpty()),
+        Triple("连续三天", "连续专注达到 3 天", stats.streak >= 3),
+        Triple("本周 300 分钟", "本周累计专注 300 分钟", stats.weekMinutes >= 300),
+        Triple("高效专注", "本周专注效率达到 80%", stats.efficiency >= 80),
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("成就勋章") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                badges.forEach { (title, subtitle, unlocked) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Outlined.Star,
+                            contentDescription = null,
+                            tint = if (unlocked) POrange else Color(0xFFD5DCE8),
+                            modifier = Modifier.size(22.dp),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(title, style = androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (unlocked) PInk else PSoft))
+                            Text(subtitle, style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = PSoft))
+                        }
+                        Text(if (unlocked) "已解锁" else "未解锁", style = androidx.compose.ui.text.TextStyle(fontSize = 8.sp, color = if (unlocked) PGreen else PSoft))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("知道了") } },
+    )
 }
 
 @Composable
@@ -1234,6 +1399,8 @@ private data class FocusStats(
     val afternoon: Int,
     val evening: Int,
     val taskRanking: List<Pair<String, Int>>,
+    val monthLabel: String,
+    val monthMinutes: Map<LocalDate, Int>,
 )
 
 private fun buildFocusStats(records: List<FocusRecord>): FocusStats {
@@ -1268,6 +1435,10 @@ private fun buildFocusStats(records: List<FocusRecord>): FocusStats {
         }
         count
     }
+    val monthMinutes = parsed
+        .filter { it.date.year == today.year && it.date.month == today.month }
+        .groupBy { it.date }
+        .mapValues { entry -> entry.value.sumOf { it.minutes } }
     return FocusStats(
         todayCount = todayRecords.count { it.mode.contains("专注") },
         todayMinutes = todayRecords.filter { it.mode.contains("专注") }.sumOf { it.minutes },
@@ -1282,6 +1453,8 @@ private fun buildFocusStats(records: List<FocusRecord>): FocusStats {
         afternoon = afternoon,
         evening = evening,
         taskRanking = ranking,
+        monthLabel = "${today.year}年${today.monthValue}月",
+        monthMinutes = monthMinutes,
     )
 }
 

@@ -717,10 +717,10 @@ def test_migration_runner_preserves_legacy_rows_and_is_idempotent(tmp_path) -> N
     init_db(db_path)
     init_db(db_path)  # 幂等：第二次不应重复建表或丢数据
 
-    assert schema_version(db_path) == LATEST_SCHEMA_VERSION == 2
+    assert schema_version(db_path) == LATEST_SCHEMA_VERSION == 3
     conn = connect(db_path)
     try:
-        assert current_version(conn) == 2
+        assert current_version(conn) == 3
         assert conn.execute("SELECT name FROM tenants WHERE id = 1").fetchone()["name"] == "旧学校"
         assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 1
         assert conn.execute("SELECT COUNT(*) FROM classes").fetchone()[0] == 1

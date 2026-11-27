@@ -42,8 +42,8 @@ rectangle "Android App :app" {
     component "AssistantGatewayFactory" as AssistantFactory
     component "SparkAssistantGateway" as Spark
     component "DeepSeekAssistantGateway" as DeepSeek
-    component "HitaScheduleRepository" as HitaRepo
-    component "HitaScheduleGatewayImpl" as HitaGateway
+    component "AcademicScheduleRepository" as AcademicRepo
+    component "AcademicScheduleGatewayImpl" as AcademicGateway
   }
   package "存储层" {
     database "SharedPreferences" as Prefs
@@ -53,7 +53,7 @@ rectangle "Android App :app" {
 }
 
 rectangle "Spark Assistant Service" as SparkService
-rectangle "HITA 教务系统" as HITA
+rectangle "教务系统" as 教务系统
 
 User --> MainActivity
 MainActivity --> PoxiaoApp
@@ -71,9 +71,9 @@ AssistantFactory --> Spark
 AssistantFactory --> DeepSeek
 Spark --> SparkService
 
-Schedule --> HitaRepo
-HitaRepo --> HitaGateway
-HitaGateway --> HITA
+Schedule --> AcademicRepo
+AcademicRepo --> AcademicGateway
+AcademicGateway --> 教务系统
 
 Todo --> Prefs
 Review --> Prefs
@@ -117,7 +117,7 @@ UI --> User : 展示回复
 @enduml
 
 @startuml
-title 图 8-2 HITA 登录与课表加载时序图
+title 图 8-2 教务登录与课表加载时序图
 
 skinparam backgroundColor white
 skinparam shadowing false
@@ -126,24 +126,24 @@ skinparam defaultFontName Microsoft YaHei
 
 actor 用户 as User
 participant "课表 UI" as UI
-participant "HitaScheduleRepository" as Repo
-participant "HitaScheduleGatewayImpl" as Gateway
-participant "HITA" as HITA
+participant "AcademicScheduleRepository" as Repo
+participant "AcademicScheduleGatewayImpl" as Gateway
+participant "教务系统" as 教务系统
 
 User -> UI : 输入学号密码并登录
 UI -> Repo : connectAndLoad(studentId, password)
 Repo -> Gateway : login(studentId, password)
-Gateway -> HITA : InitRoute
-Gateway -> HITA : FetchRsa
-Gateway -> HITA : LdapLogin
-HITA --> Gateway : access_token/session
-Gateway --> Repo : HitaAuthSession
+Gateway -> 教务系统 : InitRoute
+Gateway -> 教务系统 : FetchRsa
+Gateway -> 教务系统 : LdapLogin
+教务系统 --> Gateway : access_token/session
+Gateway --> Repo : AcademicAuthSession
 Repo -> Gateway : fetchTerms()
 Repo -> Gateway : fetchWeeks()
 Repo -> Gateway : fetchWeekSchedule()
 Repo -> Gateway : fetchDaySchedule()
 Gateway --> Repo : 课表/课程数据
-Repo --> UI : 更新 HitaScheduleUiState
+Repo --> UI : 更新 AcademicUiState
 UI --> User : 展示已连接教务数据
 
 @enduml
@@ -200,9 +200,9 @@ entity "TodoTask" as TodoTask {
   done : Boolean
 }
 
-entity "HitaWeekSchedule" as HitaWeekSchedule {
-  *term : HitaTerm
-  *week : HitaWeek
+entity "AcademicWeekSchedule" as AcademicWeekSchedule {
+  *term : AcademicTerm
+  *week : AcademicWeek
   --
   days : List
   timeSlots : List
@@ -212,6 +212,6 @@ entity "HitaWeekSchedule" as HitaWeekSchedule {
 CourseNote ||--o{ Attachment : contains
 CourseNote ||--o{ ReviewItem : generates
 ReviewItem }o--o{ TodoTask : bridges_to
-HitaWeekSchedule }o--o{ TodoTask : references
+AcademicWeekSchedule }o--o{ TodoTask : references
 
 @enduml

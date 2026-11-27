@@ -1,11 +1,11 @@
 package com.poxiao.app.zhijing
 
-import com.poxiao.app.schedule.HitaCourseBlock
-import com.poxiao.app.schedule.HitaTerm
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeek
-import com.poxiao.app.schedule.HitaWeekDay
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicCourseBlock
+import com.poxiao.app.schedule.AcademicTerm
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeek
+import com.poxiao.app.schedule.AcademicWeekDay
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import com.poxiao.app.zhijing.data.local.dao.PlanV2Dao
 import com.poxiao.app.zhijing.data.local.entity.PlanItemV2Entity
 import com.poxiao.app.zhijing.data.local.entity.PlanOverrideEntity
@@ -270,13 +270,13 @@ class RoomPlanBoardRepositoryTest {
     @Test
     fun `schedule bridge supplies courses busy blocks and real capacity`() = runBlocking {
         val dao = FakePlanV2Dao()
-        val schedule = HitaWeekSchedule(
-            term = HitaTerm("2025-2026", "2", "2026 春季", true),
-            week = HitaWeek(3, "第 3 周"),
-            days = listOf(HitaWeekDay(1, "周一", "03-09", "2026-03-09")),
-            timeSlots = listOf(HitaTimeSlot(3, "第 5-6 节", "14:00 - 15:45", 5, 6)),
+        val schedule = AcademicWeekSchedule(
+            term = AcademicTerm("2025-2026", "2", "2026 春季", true),
+            week = AcademicWeek(3, "第 3 周"),
+            days = listOf(AcademicWeekDay(1, "周一", "03-09", "2026-03-09")),
+            timeSlots = listOf(AcademicTimeSlot(3, "第 5-6 节", "14:00 - 15:45", 5, 6)),
             courses = listOf(
-                HitaCourseBlock("机器学习", "A309", "陈老师", 1, 3, 0xFF7FAF74),
+                AcademicCourseBlock("机器学习", "A309", "陈老师", 1, 3, 0xFF7FAF74),
             ),
         )
         val loadedResult = ScheduleBridge.fromSchedule(schedule)

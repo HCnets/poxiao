@@ -129,7 +129,7 @@ fun DawnMasthead(
 
 @Composable
 fun DawnTodaySection(
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -182,11 +182,11 @@ fun DawnTodaySection(
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "从一个考试日期开始，日课会替你倒排到考前。",
+                    "从一个考试日期开始，学习计划会替你倒排到考前。",
                     style = Dawn.bodySoft,
                 )
                 Spacer(Modifier.height(14.dp))
-                DawnTextLink("建立日课目标", onOpenZhijing)
+                DawnTextLink("建立学习计划", onOpenTodayLearning)
             }
             Spacer(Modifier.height(22.dp))
             return@Column
@@ -238,19 +238,19 @@ fun DawnTodaySection(
         DawnHairline()
         if (data.tasks.isEmpty()) {
             Spacer(Modifier.height(16.dp))
-            Text("今天没有安排，去日课看看。", style = Dawn.bodySoft)
+            Text("今天没有安排，去今日学习看看。", style = Dawn.bodySoft)
         } else {
             data.tasks.forEachIndexed { index, task ->
                 DawnTaskRow(
                     index = index + 1,
                     task = task,
-                    onClick = onOpenZhijing,
+                    onClick = onOpenTodayLearning,
                 )
                 if (index != data.tasks.lastIndex) DawnHairline(color = Dawn.Hairline.copy(alpha = 0.6f))
             }
         }
         Spacer(Modifier.height(14.dp))
-        DawnTextLink("进入日课", onOpenZhijing)
+        DawnTextLink("进入今日学习", onOpenTodayLearning)
         Spacer(Modifier.height(22.dp))
     }
 }
@@ -304,7 +304,7 @@ private fun DawnTaskRow(
 fun DawnQuickActions(
     onOpenScheduleDay: () -> Unit,
     onOpenTodoPending: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     onOpenPomodoro: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -316,7 +316,7 @@ fun DawnQuickActions(
         ) {
             DawnQuickAction("课表", Icons.Outlined.CalendarMonth, onOpenScheduleDay)
             DawnQuickAction("待办", Icons.Outlined.Checklist, onOpenTodoPending)
-            DawnQuickAction("日课", Icons.Rounded.AutoAwesome, onOpenZhijing)
+            DawnQuickAction("今日学习", Icons.Rounded.AutoAwesome, onOpenTodayLearning)
             DawnQuickAction("专注", Icons.Outlined.Timer, onOpenPomodoro)
         }
         Spacer(Modifier.height(22.dp))

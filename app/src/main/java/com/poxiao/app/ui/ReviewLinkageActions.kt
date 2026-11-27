@@ -2,7 +2,7 @@ package com.poxiao.app.ui
 
 import android.content.Context
 import com.poxiao.app.review.ReviewPlannerStore
-import com.poxiao.app.schedule.HitaTimeSlot
+import com.poxiao.app.schedule.AcademicTimeSlot
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.math.roundToInt

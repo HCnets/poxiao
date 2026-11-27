@@ -36,7 +36,6 @@ import com.poxiao.app.calculator.ScientificCalculatorScreen
 import com.poxiao.app.campus.CampusMapScreen
 import com.poxiao.app.campus.CampusServicesScreen
 import com.poxiao.app.insights.LearningDashboardScreen
-import com.poxiao.app.notes.CourseNotesScreen
 import com.poxiao.app.reports.ExportCenterScreen
 import com.poxiao.app.review.ReviewPlannerScreen
 import com.poxiao.app.settings.NotificationPreferencesScreen
@@ -223,6 +222,7 @@ private fun PoxiaoOverlayHost(
                 modifier = Modifier.fillMaxSize(),
                 initialSeed = courseNoteSeed,
                 onBack = scaffoldState::closeOverlay,
+                onOpenTodayLearning = scaffoldState::openTodayLearning,
             )
             OverlayPage.ReviewPlanner -> ReviewPlannerScreen(
                 modifier = Modifier.fillMaxSize(),
@@ -236,10 +236,12 @@ private fun PoxiaoOverlayHost(
                 onBack = scaffoldState::closeOverlay,
             )
             OverlayPage.LearningDashboard -> if (capabilities.canShowInsights) {
-                LearningDashboardScreen(
-                    modifier = Modifier.fillMaxSize(),
-                    onOpenExportCenter = scaffoldState::openExportCenter,
+                com.poxiao.app.insights.study.StudyDataHost(
                     onBack = scaffoldState::closeOverlay,
+                    onOpenPaper = scaffoldState::openPaperFromOverlay,
+                    onOpenWrongReview = scaffoldState::openWrongReviewFromOverlay,
+                    onOpenDailyReport = scaffoldState::openDailyReport,
+                    onOpenExport = scaffoldState::openExportCenter,
                 )
             }
             OverlayPage.ExportCenter -> ExportCenterScreen(
@@ -301,7 +303,7 @@ private fun PoxiaoOverlayHost(
                 onOpenVocabPage = { scaffoldState.openOverlayReplacingCurrent(OverlayPage.Vocab) },
                 onOpenExportCenter = scaffoldState::openExportCenter,
             )
-            OverlayPage.Zhijing -> com.poxiao.app.zhijing.ui.CampusZhijingScreen(
+            OverlayPage.TodayLearning -> com.poxiao.app.zhijing.ui.CampusZhijingScreen(
                 modifier = Modifier.fillMaxSize(),
                 onBack = scaffoldState::closeOverlay,
                 onOpenPlanBoard = scaffoldState::openPlanBoard,
@@ -340,17 +342,77 @@ private fun PoxiaoOverlayHost(
                     )
                 }
             }
-            OverlayPage.DailyReport -> com.poxiao.app.zhijing.ui.report.DailyReportScreen(
-                modifier = Modifier.fillMaxSize(),
+            OverlayPage.QuestionBankFavorites -> com.poxiao.app.zhijing.ui.paper.tools.QuestionBankToolsHost(
+                initialTool = com.poxiao.app.zhijing.ui.paper.tools.QuestionBankTool.Favorites,
+                onBack = scaffoldState::closeOverlay,
+                onOpenPaper = { id ->
+                    com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus.openPaper(id)
+                    scaffoldState.closeOverlay()
+                },
+                onOpenMock = { id ->
+                    com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus.openMock(id)
+                    scaffoldState.closeOverlay()
+                },
+            )
+            OverlayPage.QuestionBankHistory -> com.poxiao.app.zhijing.ui.paper.tools.QuestionBankToolsHost(
+                initialTool = com.poxiao.app.zhijing.ui.paper.tools.QuestionBankTool.History,
+                onBack = scaffoldState::closeOverlay,
+                onOpenPaper = { id ->
+                    com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus.openPaper(id)
+                    scaffoldState.closeOverlay()
+                },
+                onOpenMock = { id ->
+                    com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus.openMock(id)
+                    scaffoldState.closeOverlay()
+                },
+            )
+            OverlayPage.QuestionBankReport -> com.poxiao.app.zhijing.ui.paper.tools.QuestionBankToolsHost(
+                initialTool = com.poxiao.app.zhijing.ui.paper.tools.QuestionBankTool.Report,
+                onBack = scaffoldState::closeOverlay,
+                onOpenPaper = { id ->
+                    com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus.openPaper(id)
+                    scaffoldState.closeOverlay()
+                },
+                onOpenMock = { id ->
+                    com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus.openMock(id)
+                    scaffoldState.closeOverlay()
+                },
+            )
+            OverlayPage.QuestionBankSettings -> com.poxiao.app.zhijing.ui.paper.tools.QuestionBankToolsHost(
+                initialTool = com.poxiao.app.zhijing.ui.paper.tools.QuestionBankTool.Settings,
                 onBack = scaffoldState::closeOverlay,
             )
-            OverlayPage.Classroom -> com.poxiao.app.zhijing.ui.classroom.ClassroomEntry(
-                modifier = Modifier.fillMaxSize(),
+            OverlayPage.DailyReport -> com.poxiao.app.insights.study.StudyReportHost(
                 onBack = scaffoldState::closeOverlay,
+                onOpenData = scaffoldState::openLearningDashboard,
+                onOpenWrongReview = scaffoldState::openWrongReviewFromOverlay,
+                onOpenFavorites = scaffoldState::openQuestionBankFavorites,
             )
-            OverlayPage.Backup -> com.poxiao.app.zhijing.ui.platform.BackupScreen(
+            OverlayPage.Classroom -> com.poxiao.app.zhijing.ui.classroom.backend.CampusClassroomGate(
                 modifier = Modifier.fillMaxSize(),
                 onBack = scaffoldState::closeOverlay,
+                onOpenQuestionBank = scaffoldState::openPaperLibrary,
+            )
+            OverlayPage.Teacher -> com.poxiao.app.zhijing.ui.classroom.backend.CampusClassroomGate(
+                modifier = Modifier.fillMaxSize(),
+                onBack = scaffoldState::closeOverlay,
+                onOpenWrongReview = scaffoldState::openWrongReviewFromOverlay,
+            )
+            OverlayPage.Settings -> com.poxiao.app.settings.CampusSettingsHost(
+                onBack = scaffoldState::closeOverlay,
+                initialPage = com.poxiao.app.settings.CampusSettingsPage.Home,
+                onOpenLearningGoal = scaffoldState::openTodayLearning,
+                onOpenNotificationPreferences = scaffoldState::openNotificationPreferences,
+                onOpenExport = scaffoldState::openExportCenter,
+                onOpenPreferences = scaffoldState::openPreferences,
+            )
+            OverlayPage.Backup -> com.poxiao.app.settings.CampusSettingsHost(
+                onBack = scaffoldState::closeOverlay,
+                initialPage = com.poxiao.app.settings.CampusSettingsPage.Backup,
+                onOpenLearningGoal = scaffoldState::openTodayLearning,
+                onOpenNotificationPreferences = scaffoldState::openNotificationPreferences,
+                onOpenExport = scaffoldState::openExportCenter,
+                onOpenPreferences = scaffoldState::openPreferences,
             )
             OverlayPage.EmptyClassrooms -> if (capabilities.canShowCampus) {
                 com.poxiao.app.campus.EmptyClassroomScreen(
@@ -407,29 +469,35 @@ internal fun PoxiaoSectionHost(
                                 onOpenCampusServices = scaffoldState::openCampusServices,
                                 onOpenTodoPending = { scaffoldState.openTodoPending(it) },
                                 onOpenPomodoro = scaffoldState::openPomodoro,
-                                onOpenZhijing = scaffoldState::openZhijing,
+                                onOpenTodayLearning = scaffoldState::openTodayLearning,
                                 onOpenReviewPlanner = scaffoldState::openReviewPlanner,
                                 onOpenAssistantPermissions = scaffoldState::openAssistantPermissions,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
                                 onOpenVocab = scaffoldState::openVocab,
                                 onOpenWorkflowCenter = scaffoldState::openWorkflowCenter,
                             )
-                            PrimarySection.Schedule -> com.poxiao.app.ui.schedule.CampusScheduleScreen(
+                            PrimarySection.Plan -> com.poxiao.app.ui.plan.CampusPlanTabScreen(
                                 repository = repository,
                                 onOpenAcademicAccount = scaffoldState::openAcademicAccount,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
                                 onOpenEmptyClassrooms = scaffoldState::openEmptyClassrooms,
+                                onOpenPaperLibrary = scaffoldState::openPaperLibrary,
                             )
                             PrimarySection.Todo -> CampusTodoScreen(
                                 active = active,
                                 onOpenPomodoro = { section = PrimarySection.Pomodoro },
                             )
-                            PrimarySection.Paper -> com.poxiao.app.zhijing.ui.paper.CampusPaperTabScreen(
+                            PrimarySection.QuestionBank -> com.poxiao.app.zhijing.ui.paper.CampusPaperTabScreen(
                                 modifier = Modifier.fillMaxSize(),
+                                onOpenFavorites = scaffoldState::openQuestionBankFavorites,
+                                onOpenHistory = scaffoldState::openQuestionBankHistory,
+                                onOpenReport = scaffoldState::openQuestionBankReport,
+                                onOpenSettings = scaffoldState::openQuestionBankSettings,
                             )
                             PrimarySection.Pomodoro -> CampusPomodoroScreen(
                                 active = active,
                                 onOpenTodo = { section = PrimarySection.Todo },
+                                onOpenExport = scaffoldState::openExportCenter,
                             )
                             PrimarySection.More -> MoreScreen(
                                 repository = repository,
@@ -438,13 +506,16 @@ internal fun PoxiaoSectionHost(
                                 onOpenCampusServices = scaffoldState::openCampusServices,
                                 onOpenCalculator = scaffoldState::openCalculator,
                                 onOpenCourseNotes = scaffoldState::openCourseNotes,
-                                onOpenReviewPlanner = scaffoldState::openReviewPlanner,
                                 onOpenNotificationPreferences = scaffoldState::openNotificationPreferences,
                                 onOpenLearningDashboard = scaffoldState::openLearningDashboard,
                                 onOpenExportCenter = scaffoldState::openExportCenter,
                                 onOpenPreferences = scaffoldState::openPreferences,
                                 onOpenVocab = scaffoldState::openVocab,
-                                onOpenZhijing = scaffoldState::openZhijing,
+                                onOpenTodayLearning = scaffoldState::openTodayLearning,
+                                onOpenDailyReport = scaffoldState::openDailyReport,
+                                onOpenClassroom = scaffoldState::openClassroom,
+                                onOpenTeacher = scaffoldState::openTeacher,
+                                onOpenSettings = scaffoldState::openSettings,
                             )
                         }
                     }

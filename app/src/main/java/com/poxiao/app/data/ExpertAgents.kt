@@ -5,7 +5,7 @@ import android.content.SharedPreferences
 import com.poxiao.app.review.ReviewItem
 import com.poxiao.app.review.ReviewPlannerStore
 import com.poxiao.app.schedule.AcademicRepository
-import com.poxiao.app.schedule.HitaCourseBlock
+import com.poxiao.app.schedule.AcademicCourseBlock
 import com.poxiao.app.todo.TodoPriority
 import com.poxiao.app.todo.TodoQuadrant
 import com.poxiao.app.todo.TodoTask

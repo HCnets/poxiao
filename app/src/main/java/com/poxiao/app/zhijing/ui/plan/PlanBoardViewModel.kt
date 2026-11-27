@@ -296,6 +296,7 @@ class PlanBoardViewModel(
         startMinute: Int,
         minutes: Int,
         kind: PlanItemKind,
+        linkedCardTitle: String = "",
     ) {
         val data = board ?: return
         val cleanTitle = title.trim().ifBlank { return }
@@ -321,7 +322,9 @@ class PlanBoardViewModel(
             courseName = courseName.ifBlank { "手动任务" },
             kind = kind,
             status = PlanItemStatus.PENDING,
-            reason = "手动添加",
+            reason = linkedCardTitle.takeIf { it.isNotBlank() }
+                ?.let { "关联知识卡：$it" }
+                ?: "手动添加",
             priority = 1.0,
         )
         allItems = (allItems + item).sortedWith(itemOrder)

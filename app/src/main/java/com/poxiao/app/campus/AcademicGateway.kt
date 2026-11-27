@@ -3,22 +3,22 @@ package com.poxiao.app.campus
 import com.poxiao.app.data.AcademicGateway
 import com.poxiao.app.data.CourseItem
 import com.poxiao.app.data.FeedCard
-import com.poxiao.app.schedule.HitaAuthSession
-import com.poxiao.app.schedule.HitaScheduleGateway
-import com.poxiao.app.schedule.HitaScheduleGatewayImpl
-import com.poxiao.app.schedule.HitaSchedulePreview
-import com.poxiao.app.schedule.HitaTerm
+import com.poxiao.app.schedule.AcademicAuthSession
+import com.poxiao.app.schedule.AcademicScheduleGateway
+import com.poxiao.app.schedule.AcademicScheduleGatewayImpl
+import com.poxiao.app.schedule.AcademicSchedulePreview
+import com.poxiao.app.schedule.AcademicTerm
 import java.io.IOException
 import java.time.LocalDate
 
-class HitaAcademicGateway(
+class AcademicGateway(
     private val studentId: String,
     private val password: String,
-    private val gateway: HitaScheduleGateway = HitaScheduleGatewayImpl(),
+    private val gateway: AcademicScheduleGateway = AcademicScheduleGatewayImpl(),
 ) : AcademicGateway {
     private var cachedSession = CachedSession.EMPTY
 
-    override suspend fun importFromHitas(userToken: String): List<CourseItem> {
+    override suspend fun importFromAcademic(userToken: String): List<CourseItem> {
         val (session, term) = ensureSession()
         val weeks = gateway.fetchWeeks(session, term)
         val currentWeek = weeks.firstOrNull() ?: return emptyList()
@@ -49,12 +49,12 @@ class HitaAcademicGateway(
         return fetchGradesForTerm(term)
     }
 
-    suspend fun fetchTerms(): List<HitaTerm> {
+    suspend fun fetchTerms(): List<AcademicTerm> {
         val (session, _) = ensureSession()
         return gateway.fetchTerms(session)
     }
 
-    suspend fun fetchGradesForTerm(term: HitaTerm): List<FeedCard> {
+    suspend fun fetchGradesForTerm(term: AcademicTerm): List<FeedCard> {
         val (session, _) = ensureSession()
         return gateway.fetchGrades(session, term)
     }
@@ -73,7 +73,7 @@ class HitaAcademicGateway(
         return if (day == "today") LocalDate.now().toString() else day
     }
 
-    private suspend fun ensureSession(): Pair<HitaAuthSession, HitaTerm> {
+    private suspend fun ensureSession(): Pair<AcademicAuthSession, AcademicTerm> {
         if (studentId.isBlank() || password.isBlank()) {
             throw IOException("\u672a\u627e\u5230\u6559\u52a1\u767b\u5f55\u4fe1\u606f\u3002")
         }
@@ -92,15 +92,15 @@ class HitaAcademicGateway(
     private data class CachedSession(
         val studentId: String,
         val date: String,
-        val session: HitaAuthSession,
-        val term: HitaTerm,
+        val session: AcademicAuthSession,
+        val term: AcademicTerm,
     ) {
         companion object {
             val EMPTY = CachedSession(
                 studentId = "",
                 date = "",
-                session = HitaAuthSession(),
-                term = HitaSchedulePreview.currentTerm,
+                session = AcademicAuthSession(),
+                term = AcademicSchedulePreview.currentTerm,
             )
         }
     }

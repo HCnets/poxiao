@@ -25,12 +25,12 @@ interface AcademicRepository {
     /**
      * 切换学期
      */
-    suspend fun selectTerm(term: HitaTerm)
+    suspend fun selectTerm(term: AcademicTerm)
 
     /**
      * 切换周次
      */
-    suspend fun selectWeek(week: HitaWeek)
+    suspend fun selectWeek(week: AcademicWeek)
 
     /**
      * 切换选中日期
@@ -69,7 +69,7 @@ enum class ConnectionState {
  * 通用教务 UI 状态模型
  *
  * 默认值为空状态，不含任何示例/预览课表数据。
- * 预览数据仅保留在 HitaSchedulePreview 中，供 demo/预览专用路径消费。
+ * 预览数据仅保留在 AcademicSchedulePreview 中，供 demo/预览专用路径消费。
  */
 data class AcademicUiState(
     val loading: Boolean = false,
@@ -78,19 +78,19 @@ data class AcademicUiState(
     val connectionState: ConnectionState = ConnectionState.LoggedOut,
     val studentId: String = "",
     val studentName: String = "",
-    val terms: List<HitaTerm> = emptyList(),
-    val currentTerm: HitaTerm = HitaTerm("", "", "", false),
-    val weeks: List<HitaWeek> = emptyList(),
-    val currentWeek: HitaWeek = HitaWeek(0, ""),
-    val weekSchedule: HitaWeekSchedule = HitaWeekSchedule(
-        term = HitaTerm("", "", "", false),
-        week = HitaWeek(0, ""),
+    val terms: List<AcademicTerm> = emptyList(),
+    val currentTerm: AcademicTerm = AcademicTerm("", "", "", false),
+    val weeks: List<AcademicWeek> = emptyList(),
+    val currentWeek: AcademicWeek = AcademicWeek(0, ""),
+    val weekSchedule: AcademicWeekSchedule = AcademicWeekSchedule(
+        term = AcademicTerm("", "", "", false),
+        week = AcademicWeek(0, ""),
         days = emptyList(),
         timeSlots = emptyList(),
         courses = emptyList(),
     ),
     val selectedDate: String = "",
-    val selectedDateCourses: List<HitaCourseBlock> = emptyList(),
+    val selectedDateCourses: List<AcademicCourseBlock> = emptyList(),
     val status: String = "等待连接教务系统...",
 ) {
     /** 会话是否可用：仅 Connected 状态下允许刷新/切学期/切周/切日期 */
@@ -100,13 +100,13 @@ data class AcademicUiState(
         /** 预览/演示状态，仅在未登录且预览模式时使用。 */
         fun preview() = AcademicUiState(
             connectionState = ConnectionState.LoggedOut,
-            terms = HitaSchedulePreview.terms,
-            currentTerm = HitaSchedulePreview.currentTerm,
-            weeks = HitaSchedulePreview.weeks,
-            currentWeek = HitaSchedulePreview.weeks.first(),
-            weekSchedule = HitaSchedulePreview.schedule,
-            selectedDate = HitaSchedulePreview.schedule.days.first().fullDate,
-            selectedDateCourses = HitaSchedulePreview.schedule.courses.filter { it.dayOfWeek == 1 },
+            terms = AcademicSchedulePreview.terms,
+            currentTerm = AcademicSchedulePreview.currentTerm,
+            weeks = AcademicSchedulePreview.weeks,
+            currentWeek = AcademicSchedulePreview.weeks.first(),
+            weekSchedule = AcademicSchedulePreview.schedule,
+            selectedDate = AcademicSchedulePreview.schedule.days.first().fullDate,
+            selectedDateCourses = AcademicSchedulePreview.schedule.courses.filter { it.dayOfWeek == 1 },
             status = "等待连接教务系统...",
         )
     }

@@ -13,9 +13,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 
 public enum class PrimarySection(val label: String, val navLabel: String, val icon: ImageVector) {
     Home("首页", "首页", Icons.Rounded.Home),
-    Schedule("课表", "课表", Icons.Rounded.CalendarMonth),
+    Plan("计划", "计划", Icons.Rounded.CalendarMonth),
     Todo("待办", "待办", Icons.Rounded.ViewKanban),
-    Paper("真题", "真题", Icons.Rounded.Description),
+    QuestionBank("题库", "题库", Icons.Rounded.Description),
     Pomodoro("番茄钟", "番茄钟", Icons.Rounded.Timer),
     More("我的", "我的", Icons.Rounded.Person),
 }
@@ -34,11 +34,17 @@ public enum class OverlayPage(val label: String) {
     AssistantPermissions("智能体权限"),
     Vocab("每日单词"),
     WorkflowCenter("工作流中心"),
-    Zhijing("日课"),
+    TodayLearning("今日学习"),
     PlanBoard("计划看板"),
     PaperLibrary("真题库"),
+    QuestionBankFavorites("我的收藏"),
+    QuestionBankHistory("练习记录"),
+    QuestionBankReport("做题报告"),
+    QuestionBankSettings("题库设置"),
     DailyReport("学习日报"),
     Classroom("班级共学"),
+    Teacher("教师端"),
+    Settings("设置"),
     Backup("数据与备份"),
     EmptyClassrooms("空教室"),
 }

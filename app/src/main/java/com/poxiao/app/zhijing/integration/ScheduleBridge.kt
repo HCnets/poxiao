@@ -3,7 +3,7 @@ package com.poxiao.app.zhijing.integration
 import android.content.Context
 import com.poxiao.app.schedule.AcademicRepository
 import com.poxiao.app.schedule.AcademicUiState
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import com.poxiao.app.ui.loadCachedScheduleUiState
 import com.poxiao.app.ui.loadCachedScheduleWeek
 import com.poxiao.app.zhijing.domain.algo.StudyGapCalculator
@@ -19,7 +19,7 @@ import java.time.LocalDate
  * 课表 → 日课 桥。
  *
  * 设计约束：
- * - **只读**现有教务缓存，不调用 [com.poxiao.app.schedule.HitaScheduleGateway]，不发起任何网络请求；
+ * - **只读**现有教务缓存，不调用 [com.poxiao.app.schedule.AcademicScheduleGateway]，不发起任何网络请求；
  * - 不写缓存、不改现有课表页面；
  * - 缓存缺失或无法换算日期时显式返回 [ScheduleBridgeResult.ManualFallbackNeeded]，
  *   让 UI 引导用户手输 [CourseSlot]（与 D3 的手输回退一致）。
@@ -126,7 +126,7 @@ object ScheduleBridge {
 
     /** 单个教务周课表 → 领域模型；无课程时返回降级结果。 */
     fun fromSchedule(
-        schedule: HitaWeekSchedule,
+        schedule: AcademicWeekSchedule,
         totalWeeksHint: Int? = null,
     ): ScheduleBridgeResult = fromSchedules(listOf(schedule), totalWeeksHint)
 
@@ -137,7 +137,7 @@ object ScheduleBridge {
      * 因此多周缓存合并时会自动去重；日期的并集交给 [ScheduleGapSource.busyBlocks] 计算占用块。
      */
     fun fromSchedules(
-        schedules: List<HitaWeekSchedule>,
+        schedules: List<AcademicWeekSchedule>,
         totalWeeksHint: Int? = null,
     ): ScheduleBridgeResult {
         val usable = schedules.filter { it.courses.isNotEmpty() }
@@ -272,7 +272,7 @@ object ScheduleBridge {
      * 再按 `week.index` 倒推第 1 周周一。所有候选取最早的一天，避免个别脏数据把学期推后。
      */
     fun inferCalendar(
-        schedules: List<HitaWeekSchedule>,
+        schedules: List<AcademicWeekSchedule>,
         totalWeeksHint: Int? = null,
     ): TermCalendar? {
         val anchors = schedules.mapNotNull { schedule ->
@@ -290,7 +290,7 @@ object ScheduleBridge {
         return TermCalendar(firstDayOfTerm = firstDay, totalWeeks = totalWeeks)
     }
 
-    private fun scheduleDates(schedule: HitaWeekSchedule, calendar: TermCalendar): List<LocalDate> {
+    private fun scheduleDates(schedule: AcademicWeekSchedule, calendar: TermCalendar): List<LocalDate> {
         val parsed = schedule.days.mapNotNull { parseDate(it.fullDate) }
         if (parsed.isNotEmpty()) return parsed
         val week = schedule.week.index.coerceIn(1, calendar.totalWeeks)

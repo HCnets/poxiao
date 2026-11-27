@@ -2,6 +2,7 @@ package com.poxiao.app.ui
 
 import com.poxiao.app.notes.CourseNoteSeed
 import com.poxiao.app.review.ReviewPlannerSeed
+import com.poxiao.app.zhijing.ui.paper.tools.QuestionBankNavigationBus
 
 internal fun PoxiaoAppScaffoldState.toggleSideNav() {
     sideNavExpanded = !sideNavExpanded
@@ -114,20 +115,40 @@ internal fun PoxiaoAppScaffoldState.openWorkflowCenter() {
     overlayPage = OverlayPage.WorkflowCenter
 }
 
-internal fun PoxiaoAppScaffoldState.openZhijing() {
+internal fun PoxiaoAppScaffoldState.openTodayLearning() {
     overlayParent = null
-    overlayPage = OverlayPage.Zhijing
+    overlayPage = OverlayPage.TodayLearning
 }
 
 internal fun PoxiaoAppScaffoldState.openPlanBoard() {
-    overlayParent = overlayPage.takeIf { it == OverlayPage.Zhijing }
+    overlayParent = overlayPage.takeIf { it == OverlayPage.TodayLearning }
     overlayPage = OverlayPage.PlanBoard
 }
 
 internal fun PoxiaoAppScaffoldState.openPaperLibrary() {
     overlayParent = null
     overlayPage = null
-    section = PrimarySection.Paper
+    section = PrimarySection.QuestionBank
+}
+
+internal fun PoxiaoAppScaffoldState.openQuestionBankFavorites() {
+    overlayParent = null
+    overlayPage = OverlayPage.QuestionBankFavorites
+}
+
+internal fun PoxiaoAppScaffoldState.openQuestionBankHistory() {
+    overlayParent = null
+    overlayPage = OverlayPage.QuestionBankHistory
+}
+
+internal fun PoxiaoAppScaffoldState.openQuestionBankReport() {
+    overlayParent = null
+    overlayPage = OverlayPage.QuestionBankReport
+}
+
+internal fun PoxiaoAppScaffoldState.openQuestionBankSettings() {
+    overlayParent = null
+    overlayPage = OverlayPage.QuestionBankSettings
 }
 
 internal fun PoxiaoAppScaffoldState.openDailyReport() {
@@ -135,9 +156,34 @@ internal fun PoxiaoAppScaffoldState.openDailyReport() {
     overlayPage = OverlayPage.DailyReport
 }
 
+internal fun PoxiaoAppScaffoldState.openWrongReviewFromOverlay() {
+    overlayParent = null
+    overlayPage = null
+    section = PrimarySection.QuestionBank
+    QuestionBankNavigationBus.openWrongReview()
+}
+
+internal fun PoxiaoAppScaffoldState.openPaperFromOverlay(paperId: String, isMock: Boolean) {
+    if (paperId.isBlank()) return
+    overlayParent = null
+    overlayPage = null
+    section = PrimarySection.QuestionBank
+    if (isMock) QuestionBankNavigationBus.openMock(paperId) else QuestionBankNavigationBus.openPaper(paperId)
+}
+
 internal fun PoxiaoAppScaffoldState.openClassroom() {
     overlayParent = null
     overlayPage = OverlayPage.Classroom
+}
+
+internal fun PoxiaoAppScaffoldState.openTeacher() {
+    overlayParent = null
+    overlayPage = OverlayPage.Teacher
+}
+
+internal fun PoxiaoAppScaffoldState.openSettings() {
+    overlayParent = null
+    overlayPage = OverlayPage.Settings
 }
 
 internal fun PoxiaoAppScaffoldState.openBackup() {
@@ -148,12 +194,12 @@ internal fun PoxiaoAppScaffoldState.openBackup() {
 internal fun PoxiaoAppScaffoldState.openScheduleDay() {
     scheduleEntryWorkbench = ScheduleWorkbench.Timetable
     scheduleEntryMode = ScheduleMode.Day
-    section = PrimarySection.Schedule
+    section = PrimarySection.Plan
 }
 
 internal fun PoxiaoAppScaffoldState.openScheduleExamWeek() {
     scheduleEntryWorkbench = ScheduleWorkbench.ExamWeek
-    section = PrimarySection.Schedule
+    section = PrimarySection.Plan
 }
 
 internal fun PoxiaoAppScaffoldState.openTodoPending(filter: TodoFilter = TodoFilter.All) {

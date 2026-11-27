@@ -85,7 +85,7 @@ interface HiagentGateway {
 }
 
 interface AcademicGateway {
-    suspend fun importFromHitas(userToken: String): List<CourseItem>
+    suspend fun importFromAcademic(userToken: String): List<CourseItem>
     suspend fun getEmptyClassrooms(day: String): List<FeedCard>
     suspend fun getGrades(): List<FeedCard>
 }
@@ -102,7 +102,7 @@ interface MarketplaceGateway {
 }
 
 class PreviewAcademicGateway : AcademicGateway {
-    override suspend fun importFromHitas(userToken: String): List<CourseItem> {
+    override suspend fun importFromAcademic(userToken: String): List<CourseItem> {
         delay(260)
         return listOf(
             CourseItem("course-1", "智能系统导论", "林老师", "B201", 2, 14 * 60, 15 * 60 + 45),

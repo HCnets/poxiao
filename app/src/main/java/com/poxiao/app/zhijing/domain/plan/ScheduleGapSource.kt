@@ -1,13 +1,13 @@
 package com.poxiao.app.zhijing.domain.plan
 
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicWeekSchedule
 import java.time.LocalDate
 
 /**
  * 课表 → 空档数据桥。
  *
- * 只读教务缓存（[HitaWeekSchedule]），不发起网络请求、不改写缓存。
- * 把 HitaCourseBlock 的 dayOfWeek/majorIndex 通过 [TermCalendar] 和
+ * 只读教务缓存（[AcademicWeekSchedule]），不发起网络请求、不改写缓存。
+ * 把 AcademicCourseBlock 的 dayOfWeek/majorIndex 通过 [TermCalendar] 和
  * [PeriodTable] 映射成真实日期与分钟；映射失败时用户可用
  * [CourseSlot.weekly] / [CourseSlot.once] 手输回退。
  */
@@ -20,7 +20,7 @@ object ScheduleGapSource {
      * 多周缓存请多次调用后用 id 去重合并。
      */
     fun courseSlots(
-        schedule: HitaWeekSchedule,
+        schedule: AcademicWeekSchedule,
         calendar: TermCalendar,
     ): List<CourseSlot> {
         val fallbackWeek = schedule.week.index.coerceIn(1, calendar.totalWeeks)
@@ -36,7 +36,7 @@ object ScheduleGapSource {
 
     /** 一周课表在真实日期上的占用块。 */
     fun busyBlocks(
-        schedule: HitaWeekSchedule,
+        schedule: AcademicWeekSchedule,
         calendar: TermCalendar,
         periodTable: PeriodTable = PeriodTable.fromSchedule(schedule),
     ): List<BusyBlock> {

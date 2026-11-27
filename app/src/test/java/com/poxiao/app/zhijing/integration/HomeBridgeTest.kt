@@ -141,10 +141,10 @@ class HomeBridgeTest {
         )
 
         assertFalse(spec.isEmpty)
-        assertEquals("日课", spec.title)
+        assertEquals("今日学习", spec.title)
         assertEquals("距微积分期末还有 7 天", spec.subtitle)
         assertEquals("zhijing", spec.actionTarget)
-        assertEquals("查看日课", spec.actionLabel)
+        assertEquals("查看今日学习", spec.actionLabel)
         assertEquals(2, spec.threeThings.size)
         assertTrue(spec.stats.any { it.label == "今日完成" && it.value == "1/2" })
         assertTrue(spec.stats.any { it.label == "平均掌握" && it.value == "65%" })
@@ -157,7 +157,7 @@ class HomeBridgeTest {
         val spec = HomeBridge.buildCardSpec(evidence = null, plan = null, today = today)
 
         assertTrue(spec.isEmpty)
-        assertEquals("去建立日课", spec.actionLabel)
+        assertEquals("去建立学习计划", spec.actionLabel)
         assertTrue(spec.stats.isEmpty())
         assertTrue(spec.threeThings.isEmpty())
     }

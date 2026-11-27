@@ -16,9 +16,9 @@ internal class DisabledAcademicRepository : AcademicRepository {
 
     override suspend fun refresh() = Unit
 
-    override suspend fun selectTerm(term: HitaTerm) = Unit
+    override suspend fun selectTerm(term: AcademicTerm) = Unit
 
-    override suspend fun selectWeek(week: HitaWeek) = Unit
+    override suspend fun selectWeek(week: AcademicWeek) = Unit
 
     override suspend fun selectDate(date: String) = Unit
 

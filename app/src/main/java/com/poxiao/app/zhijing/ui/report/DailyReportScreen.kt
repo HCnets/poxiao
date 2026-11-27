@@ -125,14 +125,14 @@ fun DailyReportScreen(
                                 modifier = Modifier.width(22.dp).height(22.dp),
                                 color = palette.primary,
                             )
-                            Text("正在汇总今日日课…", color = palette.softText)
+                            Text("正在汇总今日学习…", color = palette.softText)
                         }
                     }
                 }
 
                 is DailyReportUiState.Empty -> item {
                     ReportCard {
-                        Text("今天还没有可汇总的日课。", style = MaterialTheme.typography.titleMedium, color = palette.ink)
+                        Text("今天还没有可汇总的学习安排。", style = MaterialTheme.typography.titleMedium, color = palette.ink)
                         Spacer(Modifier.height(6.dp))
                         Text(current.message, color = palette.softText)
                         Spacer(Modifier.height(12.dp))
@@ -177,7 +177,7 @@ private fun ThreeThingsCard(report: ReportBridge.DailyReport) {
         Text("今日三件事", style = MaterialTheme.typography.titleMedium, color = palette.ink)
         Spacer(Modifier.height(8.dp))
         if (report.threeThings.isEmpty()) {
-            Text("今天没有日课安排，保持节奏即可。", color = palette.softText)
+            Text("今天没有学习安排，保持节奏即可。", color = palette.softText)
         } else {
             report.threeThings.forEachIndexed { index, line ->
                 Text(
@@ -299,7 +299,7 @@ private suspend fun loadDailyReport(context: Context): DailyReportUiState = runC
     val targets = service.listExamTargets().getOrThrow()
     val target = targets.firstOrNull()
         ?: return@runCatching DailyReportUiState.Empty(
-            "还没有考试目标。先在日课页建一个考试目标，再回来查看日报。",
+            "还没有考试目标。先在今日学习页建一个考试目标，再回来查看日报。",
         )
     val today = LocalDate.now()
     val plan = service.todayPlan(target.id, today).getOrNull()
@@ -308,7 +308,7 @@ private suspend fun loadDailyReport(context: Context): DailyReportUiState = runC
         report = ReportBridge.buildDailyReport(plan = plan, evidence = evidence, today = today),
     )
 }.getOrElse { error ->
-    DailyReportUiState.Error(error.message ?: "读取日课数据失败，请稍后重试。")
+    DailyReportUiState.Error(error.message ?: "读取学习数据失败，请稍后重试。")
 }
 
 private sealed interface DailyReportUiState {

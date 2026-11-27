@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import com.poxiao.app.campus.HitaAcademicGateway
+import com.poxiao.app.campus.AcademicGateway
 import com.poxiao.app.schedule.*
 import com.poxiao.app.security.SecurePrefs
 import java.time.LocalDateTime
@@ -22,7 +22,7 @@ internal fun ScheduleBootstrapEffect(
         if (!restored) {
             onRestoredChange(true)
             val cached = loadCachedScheduleUiState(prefs)
-            if (cached != null && repository is com.poxiao.app.schedule.HitaScheduleRepository) {
+            if (cached != null && repository is com.poxiao.app.schedule.AcademicScheduleRepository) {
                 // 有缓存：恢复展示（connectionState = Cached，loggedIn = false）
                 repository.restoreCachedState(cached)
                 // 有凭证时静默重连：重建 session 但不拉数据，保持缓存展示
@@ -51,7 +51,7 @@ internal fun ScheduleGradeTrendEffect(
         val currentStudentId = SecurePrefs.getString(prefs, "student_id_secure", "student_id")
         val currentPassword = SecurePrefs.getString(prefs, "password_secure", "password")
         val academicGateway = if (currentStudentId.isNotBlank() && currentPassword.isNotBlank()) {
-            HitaAcademicGateway(currentStudentId, currentPassword)
+            AcademicGateway(currentStudentId, currentPassword)
         } else {
             null
         }
@@ -127,7 +127,7 @@ internal fun ScheduleWeekPrefetchEffect(
 ) {
     LaunchedEffect(uiState.sessionReady, uiState.currentTerm, uiState.studentId) {
         if (!uiState.sessionReady || uiState.weeks.size <= 1) return@LaunchedEffect
-        val repo = repository as? com.poxiao.app.schedule.HitaScheduleRepository ?: return@LaunchedEffect
+        val repo = repository as? com.poxiao.app.schedule.AcademicScheduleRepository ?: return@LaunchedEffect
         for (week in uiState.weeks) {
             if (week == uiState.currentWeek) continue
             val cached = loadCachedScheduleWeek(prefs, uiState.currentTerm, week)

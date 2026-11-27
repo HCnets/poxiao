@@ -38,6 +38,8 @@ data class MockPaperRequest(
     val includeNeedsReview: Boolean = true,
     /** 为 true 时忽略 [courseName] 的课程过滤，从传入的全部试卷抽题。 */
     val includeAllCourses: Boolean = false,
+    /** 为 true 时在完成题型/试卷/题号排序后，按 seed 确定性打乱题目顺序。 */
+    val shuffle: Boolean = false,
 )
 
 data class MockPaperResult(
@@ -144,7 +146,12 @@ class MockPaperBuilder {
                 .thenBy { it.number },
         )
         val scored = applyScores(ordered, request.totalScore)
-        val totalScore = scored.sumOf { it.score }
+        val finalQuestions = if (request.shuffle) {
+            scored.shuffled(java.util.Random(request.seed))
+        } else {
+            scored
+        }
+        val totalScore = finalQuestions.sumOf { it.score }
         val duration = request.durationMinutes.coerceIn(5, 600)
         if (duration != request.durationMinutes) warnings += "duration_clamped"
         if (request.totalScore != null && request.totalScore <= 0.0) warnings += "invalid_total_score"
@@ -153,7 +160,7 @@ class MockPaperBuilder {
             id = mockPaperId(courseName, request.title, request.seed),
             title = request.title.ifBlank { "模拟卷" },
             courseName = courseName,
-            questionIds = scored.map { it.id },
+            questionIds = finalQuestions.map { it.id },
             totalScore = totalScore,
             durationMinutes = duration,
             seed = request.seed,
@@ -161,12 +168,12 @@ class MockPaperBuilder {
         )
         val typeCounts = LinkedHashMap<PaperQuestionType, Int>()
         for (type in PaperQuestionType.entries) {
-            val count = scored.count { it.type == type }
+            val count = finalQuestions.count { it.type == type }
             if (count > 0) typeCounts[type] = count
         }
         return MockPaperResult(
             mockPaper = mockPaper,
-            questions = scored,
+            questions = finalQuestions,
             warnings = warnings,
             typeCounts = typeCounts,
         )

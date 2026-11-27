@@ -20,6 +20,19 @@ internal val LocalBackupPreferenceNames = listOf(
     "schedule_auth",
     "campus_services_prefs",
     "calculator_prefs",
+    "pomodoro_session",
+    "focus_goal",
+    "gamification",
+    "gamification_state",
+    "question_bank_settings",
+    "paper_favorites",
+    "mock_paper_drafts",
+    "wrong_reasons",
+    "wrong_practice_log",
+    "study_sessions",
+    "campus_settings",
+    "todo_filter",
+    "export_center_prefs",
 )
 
 internal fun buildLocalBackupPayload(context: Context): String {

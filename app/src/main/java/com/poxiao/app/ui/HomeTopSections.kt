@@ -63,7 +63,7 @@ internal fun HomeWelcomeCard(
     onOpenTodoPending: (TodoFilter) -> Unit,
     onOpenReviewPlanner: () -> Unit,
     onOpenPomodoro: () -> Unit,
-    onOpenZhijing: () -> Unit,
+    onOpenTodayLearning: () -> Unit,
     capabilities: EditionCapabilities = LocalEditionCapabilities.current,
     isToxicInterviewMode: Boolean = false,
 ) {
@@ -109,7 +109,7 @@ internal fun HomeWelcomeCard(
                         title = "今日课表",
                         subtitle = nextCourseSubtitle,
                         accent = PoxiaoThemeState.palette.primary,
-                        icon = PrimarySection.Schedule.icon,
+                        icon = PrimarySection.Plan.icon,
                         onClick = onOpenScheduleDay,
                     ),
                 )
@@ -125,11 +125,11 @@ internal fun HomeWelcomeCard(
             )
             add(
                 QuickEntrySpec(
-                    title = "日课",
+                    title = "今日学习",
                     subtitle = "今天该复习什么",
                     accent = PoxiaoThemeState.palette.primary,
                     icon = Icons.Rounded.AutoAwesome,
-                    onClick = onOpenZhijing,
+                    onClick = onOpenTodayLearning,
                 ),
             )
             add(

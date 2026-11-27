@@ -22,9 +22,9 @@ internal fun BoxScope.PoxiaoAppScaffoldControls(
     with(scaffoldState) {
         // 课表/待办是整页校园视图，参考图没有侧栏悬浮按钮；页面内已有自己的导航。
         if (section != PrimarySection.Home &&
-            section != PrimarySection.Schedule &&
+            section != PrimarySection.Plan &&
             section != PrimarySection.Todo &&
-            section != PrimarySection.Paper &&
+            section != PrimarySection.QuestionBank &&
             section != PrimarySection.Pomodoro
         ) {
             SideNavToggleButton(

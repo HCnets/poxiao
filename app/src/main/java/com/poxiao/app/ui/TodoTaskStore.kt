@@ -10,6 +10,9 @@ import org.json.JSONObject
 
 private const val TodoTasksKey = "todo_tasks"
 
+internal fun todoCompletionStamp(): String =
+    java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+
 internal fun loadTodoTasks(prefs: SharedPreferences): List<TodoTask> {
     val raw = prefs.getString(TodoTasksKey, null) ?: return emptyList()
     if (raw.isBlank()) return emptyList()
@@ -56,6 +59,18 @@ internal fun loadTodoTasks(prefs: SharedPreferences): List<TodoTask> {
                         done = item.optBoolean("done"),
                         focusCount = item.optInt("focusCount"),
                         focusGoal = item.optInt("focusGoal"),
+                        colorTag = item.optString("colorTag", "blue"),
+                        pinned = item.optBoolean("pinned"),
+                        allowPostpone = item.optBoolean("allowPostpone", true),
+                        completedAt = item.optString("completedAt"),
+                        attachments = buildList {
+                            val attachmentsArray = item.optJSONArray("attachments") ?: JSONArray()
+                            for (attachmentIndex in 0 until attachmentsArray.length()) {
+                                attachmentsArray.optString(attachmentIndex)
+                                    .takeIf(String::isNotBlank)
+                                    ?.let(::add)
+                            }
+                        },
                     ),
                 )
             }
@@ -97,6 +112,11 @@ internal fun saveTodoTasks(
                 put("focusCount", task.focusCount)
                 put("focusGoal", task.focusGoal)
                 put("done", task.done)
+                put("colorTag", task.colorTag)
+                put("pinned", task.pinned)
+                put("allowPostpone", task.allowPostpone)
+                put("attachments", JSONArray(task.attachments))
+                put("completedAt", task.completedAt)
             },
         )
     }

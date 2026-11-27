@@ -357,9 +357,9 @@ private fun QQuestionCard(
     ) {
         Text(
             when (question.type) {
-                QuestionType.SINGLE_CHOICE -> "日课 · 单选题"
-                QuestionType.TRUE_FALSE -> "日课 · 判断题"
-                QuestionType.CLOZE -> "日课 · 填空题"
+                QuestionType.SINGLE_CHOICE -> "今日学习 · 单选题"
+                QuestionType.TRUE_FALSE -> "今日学习 · 判断题"
+                QuestionType.CLOZE -> "今日学习 · 填空题"
             },
             modifier = Modifier
                 .clip(RoundedCornerShape(7.dp))

@@ -158,9 +158,9 @@ internal fun loadCachedScheduleUiState(
  */
 internal fun saveCachedScheduleWeek(
     prefs: SharedPreferences,
-    term: com.poxiao.app.schedule.HitaTerm,
-    week: com.poxiao.app.schedule.HitaWeek,
-    schedule: com.poxiao.app.schedule.HitaWeekSchedule,
+    term: com.poxiao.app.schedule.AcademicTerm,
+    week: com.poxiao.app.schedule.AcademicWeek,
+    schedule: com.poxiao.app.schedule.AcademicWeekSchedule,
 ) {
     val key = "${WeekCachePrefix}${term.year}_${term.term}_${week.index}"
     prefs.edit().putString(key, weekScheduleToJson(schedule).toString()).apply()
@@ -171,9 +171,9 @@ internal fun saveCachedScheduleWeek(
  */
 internal fun loadCachedScheduleWeek(
     prefs: SharedPreferences,
-    term: com.poxiao.app.schedule.HitaTerm,
-    week: com.poxiao.app.schedule.HitaWeek,
-): com.poxiao.app.schedule.HitaWeekSchedule? {
+    term: com.poxiao.app.schedule.AcademicTerm,
+    week: com.poxiao.app.schedule.AcademicWeek,
+): com.poxiao.app.schedule.AcademicWeekSchedule? {
     val key = "${WeekCachePrefix}${term.year}_${term.term}_${week.index}"
     val raw = prefs.getString(key, "").orEmpty()
     if (raw.isBlank()) return null
@@ -182,7 +182,7 @@ internal fun loadCachedScheduleWeek(
     }.getOrNull()
 }
 
-private fun termToJson(term: HitaTerm): JSONObject {
+private fun termToJson(term: AcademicTerm): JSONObject {
     return JSONObject().apply {
         put("year", term.year)
         put("term", term.term)
@@ -191,8 +191,8 @@ private fun termToJson(term: HitaTerm): JSONObject {
     }
 }
 
-private fun termFromJson(json: JSONObject): HitaTerm {
-    return HitaTerm(
+private fun termFromJson(json: JSONObject): AcademicTerm {
+    return AcademicTerm(
         year = json.optString("year"),
         term = json.optString("term"),
         name = json.optString("name"),
@@ -200,21 +200,21 @@ private fun termFromJson(json: JSONObject): HitaTerm {
     )
 }
 
-private fun weekToJson(week: HitaWeek): JSONObject {
+private fun weekToJson(week: AcademicWeek): JSONObject {
     return JSONObject().apply {
         put("index", week.index)
         put("title", week.title)
     }
 }
 
-private fun weekFromJson(json: JSONObject): HitaWeek {
-    return HitaWeek(
+private fun weekFromJson(json: JSONObject): AcademicWeek {
+    return AcademicWeek(
         index = json.optInt("index"),
         title = json.optString("title"),
     )
 }
 
-private fun weekDayToJson(day: HitaWeekDay): JSONObject {
+private fun weekDayToJson(day: AcademicWeekDay): JSONObject {
     return JSONObject().apply {
         put("weekDay", day.weekDay)
         put("label", day.label)
@@ -223,8 +223,8 @@ private fun weekDayToJson(day: HitaWeekDay): JSONObject {
     }
 }
 
-private fun weekDayFromJson(json: JSONObject): HitaWeekDay {
-    return HitaWeekDay(
+private fun weekDayFromJson(json: JSONObject): AcademicWeekDay {
+    return AcademicWeekDay(
         weekDay = json.optInt("weekDay"),
         label = json.optString("label"),
         date = json.optString("date"),
@@ -232,7 +232,7 @@ private fun weekDayFromJson(json: JSONObject): HitaWeekDay {
     )
 }
 
-private fun timeSlotToJson(slot: HitaTimeSlot): JSONObject {
+private fun timeSlotToJson(slot: AcademicTimeSlot): JSONObject {
     return JSONObject().apply {
         put("majorIndex", slot.majorIndex)
         put("label", slot.label)
@@ -242,8 +242,8 @@ private fun timeSlotToJson(slot: HitaTimeSlot): JSONObject {
     }
 }
 
-private fun timeSlotFromJson(json: JSONObject): HitaTimeSlot {
-    return HitaTimeSlot(
+private fun timeSlotFromJson(json: JSONObject): AcademicTimeSlot {
+    return AcademicTimeSlot(
         majorIndex = json.optInt("majorIndex"),
         label = json.optString("label"),
         timeRange = json.optString("timeRange"),
@@ -252,7 +252,7 @@ private fun timeSlotFromJson(json: JSONObject): HitaTimeSlot {
     )
 }
 
-private fun courseToJson(course: HitaCourseBlock): JSONObject {
+private fun courseToJson(course: AcademicCourseBlock): JSONObject {
     return JSONObject().apply {
         put("courseName", course.courseName)
         put("classroom", course.classroom)
@@ -263,8 +263,8 @@ private fun courseToJson(course: HitaCourseBlock): JSONObject {
     }
 }
 
-private fun courseFromJson(json: JSONObject): HitaCourseBlock {
-    return HitaCourseBlock(
+private fun courseFromJson(json: JSONObject): AcademicCourseBlock {
+    return AcademicCourseBlock(
         courseName = json.optString("courseName"),
         classroom = json.optString("classroom"),
         teacher = json.optString("teacher"),
@@ -274,7 +274,7 @@ private fun courseFromJson(json: JSONObject): HitaCourseBlock {
     )
 }
 
-private fun weekScheduleToJson(schedule: HitaWeekSchedule): JSONObject {
+private fun weekScheduleToJson(schedule: AcademicWeekSchedule): JSONObject {
     return JSONObject().apply {
         put("term", termToJson(schedule.term))
         put("week", weekToJson(schedule.week))
@@ -284,8 +284,8 @@ private fun weekScheduleToJson(schedule: HitaWeekSchedule): JSONObject {
     }
 }
 
-private fun weekScheduleFromJson(json: JSONObject): HitaWeekSchedule {
-    return HitaWeekSchedule(
+private fun weekScheduleFromJson(json: JSONObject): AcademicWeekSchedule {
+    return AcademicWeekSchedule(
         term = termFromJson(json.getJSONObject("term")),
         week = weekFromJson(json.getJSONObject("week")),
         days = weekDaysFromJson(json.getJSONArray("days")),
@@ -294,31 +294,31 @@ private fun weekScheduleFromJson(json: JSONObject): HitaWeekSchedule {
     )
 }
 
-private fun termsFromJson(array: JSONArray): List<HitaTerm> {
+private fun termsFromJson(array: JSONArray): List<AcademicTerm> {
     return buildList {
         for (index in 0 until array.length()) add(termFromJson(array.getJSONObject(index)))
     }
 }
 
-private fun weeksFromJson(array: JSONArray): List<HitaWeek> {
+private fun weeksFromJson(array: JSONArray): List<AcademicWeek> {
     return buildList {
         for (index in 0 until array.length()) add(weekFromJson(array.getJSONObject(index)))
     }
 }
 
-private fun weekDaysFromJson(array: JSONArray): List<HitaWeekDay> {
+private fun weekDaysFromJson(array: JSONArray): List<AcademicWeekDay> {
     return buildList {
         for (index in 0 until array.length()) add(weekDayFromJson(array.getJSONObject(index)))
     }
 }
 
-private fun timeSlotsFromJson(array: JSONArray): List<HitaTimeSlot> {
+private fun timeSlotsFromJson(array: JSONArray): List<AcademicTimeSlot> {
     return buildList {
         for (index in 0 until array.length()) add(timeSlotFromJson(array.getJSONObject(index)))
     }
 }
 
-private fun coursesFromJson(array: JSONArray): List<HitaCourseBlock> {
+private fun coursesFromJson(array: JSONArray): List<AcademicCourseBlock> {
     return buildList {
         for (index in 0 until array.length()) add(courseFromJson(array.getJSONObject(index)))
     }

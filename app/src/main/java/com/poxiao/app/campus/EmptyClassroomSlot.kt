@@ -8,7 +8,7 @@ import com.poxiao.app.data.FeedCard
  * 域归属：空教室/教务域
  * - 属于 AcademicGateway 输出，不属于 CampusMapGateway
  * - 不进 UnifiedDomainSnapshot
- * - 数据来源：HitaAcademicGateway.getEmptyClassrooms()
+ * - 数据来源：AcademicGateway.getEmptyClassrooms()
  *
  * 消费方：
  * - CampusIntelligenceSnapshot（聚合）
@@ -24,7 +24,7 @@ data class EmptyClassroomSlot(
 )
 
 /**
- * 将 HitaAcademicGateway 返回的 FeedCard 列表转换为 EmptyClassroomSlot 列表。
+ * 将 AcademicGateway 返回的 FeedCard 列表转换为 EmptyClassroomSlot 列表。
  */
 fun List<FeedCard>.toEmptyClassroomSlots(): List<EmptyClassroomSlot> = mapNotNull { card ->
     val parts = card.description.split("，")

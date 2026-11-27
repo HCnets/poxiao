@@ -1,11 +1,11 @@
 package com.poxiao.app.zhijing.domain.plan
 
-import com.poxiao.app.schedule.HitaTimeSlot
-import com.poxiao.app.schedule.HitaWeekSchedule
+import com.poxiao.app.schedule.AcademicTimeSlot
+import com.poxiao.app.schedule.AcademicWeekSchedule
 
 /**
  * 一天内的半开区间 [startMinute, endMinute)。
- * 与 [com.poxiao.app.schedule.HitaTimeSlot] 的"节次号"相互独立。
+ * 与 [com.poxiao.app.schedule.AcademicTimeSlot] 的"节次号"相互独立。
  */
 data class MinuteRange(
     val startMinute: Int,
@@ -26,7 +26,7 @@ data class MinuteRange(
     fun contains(minute: Int): Boolean = minute in startMinute until endMinute
 }
 
-/** 教务"大节"的时间片。majorIndex 对应 HitaCourseBlock.majorIndex。 */
+/** 教务"大节"的时间片。majorIndex 对应 AcademicCourseBlock.majorIndex。 */
 data class PeriodSlot(
     val majorIndex: Int,
     val label: String,
@@ -77,7 +77,7 @@ class PeriodTable(
     fun minutes(startPeriod: Int, endPeriod: Int): Int = range(startPeriod, endPeriod)?.minutes ?: 0
 
     companion object {
-        /** HITSZ 2025-2026 春季默认节次（与 HitaSchedulePreview 保持一致）。 */
+        /** HITSZ 2025-2026 春季默认节次（与 AcademicSchedulePreview 保持一致）。 */
         val Default: PeriodTable = PeriodTable(
             listOf(
                 PeriodSlot(1, "第 1-2 节", 8 * 60 + 30, 10 * 60 + 15),
@@ -88,7 +88,7 @@ class PeriodTable(
             ),
         )
 
-        fun fromTimeSlots(slots: List<HitaTimeSlot>): PeriodTable {
+        fun fromTimeSlots(slots: List<AcademicTimeSlot>): PeriodTable {
             val parsed = slots.mapNotNull { slot ->
                 val range = parseRange(slot.timeRange) ?: return@mapNotNull null
                 PeriodSlot(
@@ -101,7 +101,7 @@ class PeriodTable(
             return if (parsed.isEmpty()) Default else PeriodTable(parsed)
         }
 
-        fun fromSchedule(schedule: HitaWeekSchedule): PeriodTable = fromTimeSlots(schedule.timeSlots)
+        fun fromSchedule(schedule: AcademicWeekSchedule): PeriodTable = fromTimeSlots(schedule.timeSlots)
 
         /** "08:30" -> 510；支持 "24:00" -> 1440。 */
         fun parseMinute(text: String): Int? {
