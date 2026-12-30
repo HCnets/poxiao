@@ -6,6 +6,10 @@ import com.poxiao.app.classroom.ClassroomJson
 import com.poxiao.app.classroom.ClassroomJsonObject
 import com.poxiao.app.classroom.ClassroomSession
 import com.poxiao.app.classroom.ClassroomUser
+import com.poxiao.app.classroom.QaAnswer
+import com.poxiao.app.classroom.QaFeed
+import com.poxiao.app.classroom.QaQuestion
+import com.poxiao.app.classroom.WeeklyReport
 import com.poxiao.app.zhijing.ui.classroom.ClassCommunityData
 import com.poxiao.app.zhijing.ui.classroom.ClassFeedEvent
 import com.poxiao.app.zhijing.ui.classroom.ClassFeedType
@@ -282,6 +286,22 @@ internal class CampusClassroomRepository(
 
     suspend fun warnBatch(classId: Long, studentIds: List<Long>, statusValue: String): Result<Unit> = runCatching {
         client.warningBatchAction(classId, studentIds, statusValue)
+    }
+
+    suspend fun loadQaFeed(classId: Long): Result<QaFeed> = runCatching {
+        client.listQuestions(classId)
+    }
+
+    suspend fun askQuestion(classId: Long, body: String): Result<QaQuestion> = runCatching {
+        client.askQuestion(classId, body)
+    }
+
+    suspend fun answerQuestion(classId: Long, questionId: Long, body: String): Result<QaAnswer> = runCatching {
+        client.answerQuestion(classId, questionId, body)
+    }
+
+    suspend fun loadWeeklyReport(classId: Long, weekStart: String): Result<WeeklyReport> = runCatching {
+        client.weeklyReport(classId, weekStart)
     }
 
     fun signOut() = client.signOut()

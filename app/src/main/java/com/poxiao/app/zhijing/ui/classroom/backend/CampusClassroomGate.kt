@@ -250,6 +250,18 @@ internal fun CampusClassroomGate(
                     joinError = null
                     joinDialog = true
                 },
+                onLoadQa = {
+                    activeRepository?.loadQaFeed(current.data.classId)?.getOrThrow()
+                        ?: error("班级会话已失效")
+                },
+                onAskQuestion = { body ->
+                    activeRepository?.askQuestion(current.data.classId, body)?.getOrThrow()
+                        ?: error("班级会话已失效")
+                },
+                onAnswerQuestion = { questionId, body ->
+                    activeRepository?.answerQuestion(current.data.classId, questionId, body)?.getOrThrow()
+                        ?: error("班级会话已失效")
+                },
                 onTaskJoinChanged = { task, join ->
                     val repository = activeRepository
                     val session = activeSession
@@ -282,6 +294,10 @@ internal fun CampusClassroomGate(
                 data = current.data,
                 onBack = onBack,
                 onOpenWrongReview = onOpenWrongReview,
+                onLoadWeekly = { start ->
+                    activeRepository?.loadWeeklyReport(current.data.classId, start)?.getOrThrow()
+                        ?: error("班级会话已失效")
+                },
                 onSwitchAccount = {
                     store.clear()
                     client.signOut()

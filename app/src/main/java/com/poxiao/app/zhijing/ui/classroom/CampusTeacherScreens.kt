@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.poxiao.app.classroom.WeeklyReport
 import com.poxiao.app.insights.study.StudyCard
 import com.poxiao.app.insights.study.StudyColors
 import com.poxiao.app.insights.study.StudyHero
@@ -61,6 +62,7 @@ private sealed interface TeacherRoute {
     data object Home : TeacherRoute
     data object Warning : TeacherRoute
     data object Publish : TeacherRoute
+    data object Weekly : TeacherRoute
     data class Student(val name: String) : TeacherRoute
 }
 
@@ -70,6 +72,7 @@ internal fun CampusTeacherHost(
     onOpenWrongReview: () -> Unit = {},
     onPublishTask: (TeacherTaskDraft) -> Unit = {},
     onWarningAction: (List<Long>, String) -> Unit = { _, _ -> },
+    onLoadWeekly: suspend (String) -> WeeklyReport = { error("周报接口未接入") },
     onSwitchAccount: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     data: TeacherClassData = TeacherClassData.demo(),
@@ -82,8 +85,14 @@ internal fun CampusTeacherHost(
                 onBack = onBack,
                 onOpenWarning = { route = TeacherRoute.Warning },
                 onOpenPublish = { route = TeacherRoute.Publish },
+                onOpenWeekly = { route = TeacherRoute.Weekly },
                 onOpenStudent = { route = TeacherRoute.Student(it) },
                 onSwitchAccount = onSwitchAccount,
+            )
+            TeacherRoute.Weekly -> CampusTeacherWeeklyScreen(
+                data = data,
+                onBack = { route = TeacherRoute.Home },
+                loadReport = onLoadWeekly,
             )
             TeacherRoute.Warning -> CampusTeacherWarningScreen(
                 data = data,
@@ -112,6 +121,7 @@ private fun CampusTeacherHomeScreen(
     onBack: () -> Unit,
     onOpenWarning: () -> Unit,
     onOpenPublish: () -> Unit,
+    onOpenWeekly: () -> Unit,
     onOpenStudent: (String) -> Unit,
     onSwitchAccount: (() -> Unit)? = null,
 ) {
@@ -244,7 +254,7 @@ private fun CampusTeacherHomeScreen(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     TeacherManageItem(Icons.Rounded.Groups, "学生管理", StudyColors.Blue) { onOpenStudent(data.students.first().name) }
                     TeacherManageItem(Icons.Rounded.BarChart, "成绩分析", StudyColors.Green) { Toast.makeText(context, "成绩分析将在后续页面接入", Toast.LENGTH_SHORT).show() }
-                    TeacherManageItem(Icons.Rounded.Description, "学习报告", StudyColors.Orange) { Toast.makeText(context, "学习报告将在后续页面接入", Toast.LENGTH_SHORT).show() }
+                    TeacherManageItem(Icons.Rounded.Description, "学习报告", StudyColors.Orange, onOpenWeekly)
                     TeacherManageItem(Icons.Rounded.Settings, "班级设置", StudyColors.Purple) { Toast.makeText(context, "班级设置将在后续页面接入", Toast.LENGTH_SHORT).show() }
                 }
             }

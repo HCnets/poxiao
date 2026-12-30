@@ -5,7 +5,7 @@
 > **“将大学生活里那些零碎、跳跃、失焦的时刻，重新组织成一个连贯的个人界面。”**
 
 <p>
-  <img src="https://img.shields.io/badge/Version-1.30.0_Apex-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 1.30.0 Apex" />
+  <img src="https://img.shields.io/badge/Version-2.0.0-0F172A?style=for-the-badge&logo=git&logoColor=black" alt="Version 2.0.0" />
   <img src="https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Platform Android" />
   <img src="https://img.shields.io/badge/Language-Kotlin_2.x-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white" alt="Language Kotlin" />
   <img src="https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white" alt="UI Jetpack Compose" />
@@ -21,6 +21,16 @@
 
 `南工破晓` 是一个面向校园学习与个人效率场景的 Android 原生应用。
 它采用 **Kotlin + Jetpack Compose** 构建，并持续以 **Agent (智能体) 驱动** 的方式进行工程重构与演进。
+
+### v2.0.0 当前版本
+
+- 5 个底部入口，32 个路由页面，覆盖日课、真题库、动态规划、班级共学、教师端、灵宠、设置与备份。
+- 日课四环：采、练、排、证；今天先做最该做的三件事，分别来自到期复习、新卡练习、刷题或考前模拟。
+- 班级与教师后端：FastAPI + SQLite，JWT 会话，班级任务、学情预警、排行、学生详情、匿名问答和班级周报。
+- 晓灵：事件归因、8 阶段成长、心情与提醒；首页接入真实学习事件。
+- 多校教务兼容层：统一协议、适配器注册表、本科教务适配器、手动导入回退，页面只依赖通用模型。
+- 测试：335 项 Android 单测，27 项后端测试；Release 包由 `./gradlew assembleHitszRelease` 构建。
+- 当前版本号：`2.0.0`，versionCode `50`。
 
 **v1.30.0 (Apex / Full Capability Completion & System Loop Enhancement — 全量功能完成与系统闭环增强)** 现已正式起版，并严格承接 `v1.29.0 Lens` 已封板的渲染底座。本轮不采用“先做一批、剩余拖入 `1.31/1.32`”的拆批策略，而是要求在 `v1.30.0` 内一次性完成执行闭环、考试作战、校园空间智能、学术产出、智能体跨域编排与最终统一收口。优化、热源压制和 debug 全部放在本版末阶段处理，但不允许以“后续版本再补”为理由留下占位页面、伪入口、半成品链路或未闭环功能。`v1.30.0` 的项目书、DS 验收清单与用户测试清单已作为本版正式交付物同步建立。
 

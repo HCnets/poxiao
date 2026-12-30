@@ -59,6 +59,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.poxiao.app.classroom.QaAnswer
+import com.poxiao.app.classroom.QaFeed
+import com.poxiao.app.classroom.QaQuestion
 import com.poxiao.app.insights.study.StudyActionButton
 import com.poxiao.app.insights.study.StudyCard
 import com.poxiao.app.insights.study.StudyColors
@@ -78,6 +81,7 @@ private sealed interface ClassRoute {
     data object Rank : ClassRoute
     data object Feed : ClassRoute
     data object Task : ClassRoute
+    data object Qa : ClassRoute
 }
 
 @Composable
@@ -88,6 +92,9 @@ internal fun CampusClassroomHost(
     onTaskJoinChanged: (ClassTask, Boolean) -> Unit = { _, _ -> },
     onSwitchAccount: (() -> Unit)? = null,
     onJoinClass: (() -> Unit)? = null,
+    onLoadQa: suspend () -> QaFeed,
+    onAskQuestion: suspend (String) -> QaQuestion,
+    onAnswerQuestion: suspend (Long, String) -> QaAnswer,
     data: ClassCommunityData = ClassCommunityData.demo(),
 ) {
     var route by remember { mutableStateOf<ClassRoute>(ClassRoute.Home) }
@@ -99,6 +106,7 @@ internal fun CampusClassroomHost(
                 onOpenRank = { route = ClassRoute.Rank },
                 onOpenFeed = { route = ClassRoute.Feed },
                 onOpenTask = { route = ClassRoute.Task },
+                onOpenQa = { route = ClassRoute.Qa },
                 onSwitchAccount = onSwitchAccount,
                 onJoinClass = onJoinClass,
             )
@@ -116,6 +124,13 @@ internal fun CampusClassroomHost(
                 onOpenQuestionBank = onOpenQuestionBank,
                 onTaskJoinChanged = onTaskJoinChanged,
             )
+            ClassRoute.Qa -> CampusClassQaScreen(
+                data = data,
+                onBack = { route = ClassRoute.Home },
+                loadFeed = onLoadQa,
+                askQuestion = onAskQuestion,
+                answerQuestion = onAnswerQuestion,
+            )
         }
     }
 }
@@ -127,6 +142,7 @@ private fun CampusClassHomeScreen(
     onOpenRank: () -> Unit,
     onOpenFeed: () -> Unit,
     onOpenTask: () -> Unit,
+    onOpenQa: () -> Unit,
     onSwitchAccount: (() -> Unit)? = null,
     onJoinClass: (() -> Unit)? = null,
 ) {
@@ -295,6 +311,26 @@ private fun CampusClassHomeScreen(
                     Surface(onClick = onOpenTask, shape = RoundedCornerShape(50), color = StudyColors.BlueSoft) {
                         Text("去完成", modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), style = studyText(8, FontWeight.Bold, StudyColors.Deep))
                     }
+                }
+            }
+        }
+        item {
+            StudyCard(modifier = Modifier.padding(horizontal = 16.dp)) {
+                StudySectionHeader(title = "匿名问答", action = "进入", onAction = onOpenQa)
+                Spacer(Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Color(0xFFF7FAFF)).clickable(onClick = onOpenQa).padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(StudyColors.BlueSoft), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.ChatBubble, contentDescription = null, tint = StudyColors.Blue, modifier = Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("把卡住的地方匿名问出来", style = studyText(10, FontWeight.Bold, StudyColors.Ink))
+                        Text("只显示匿名代号，教师端不展示正文", style = studyText(8, FontWeight.Normal, StudyColors.Soft))
+                    }
+                    Text("去提问", modifier = Modifier.clip(RoundedCornerShape(50)).background(StudyColors.BlueSoft).padding(horizontal = 10.dp, vertical = 4.dp), style = studyText(8, FontWeight.Bold, StudyColors.Deep))
                 }
             }
         }

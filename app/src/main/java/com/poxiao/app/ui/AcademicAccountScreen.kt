@@ -35,7 +35,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.poxiao.app.schedule.AcademicAdapterRegistry
 import com.poxiao.app.schedule.AcademicRepository
+import com.poxiao.app.schedule.AcademicScheduleRepository
 import com.poxiao.app.security.SecurePrefs
 import com.poxiao.app.ui.theme.PoxiaoThemeState
 import kotlinx.coroutines.launch
@@ -194,6 +196,33 @@ internal fun AcademicAccountScreen(
                     ) {
                         Text("教务账号", style = MaterialTheme.typography.headlineMedium, color = palette.ink)
                         ActionPill("返回", PoxiaoThemeState.palette.backgroundTop, onClick = onBack)
+                    }
+                }
+            }
+            item {
+                GlassCard {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column {
+                            Text("课表来源", style = MaterialTheme.typography.titleMedium, color = palette.ink)
+                            Text(
+                                AcademicAdapterRegistry.current().displayName,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.softText,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val repo = repository as? AcademicScheduleRepository
+                            ActionPill("本科教务", PoxiaoThemeState.palette.backgroundTop) {
+                                repo?.selectAdapter("undergraduate")
+                            }
+                            ActionPill("手动导入", PoxiaoThemeState.palette.backgroundTop) {
+                                repo?.selectAdapter("manual")
+                            }
+                        }
                     }
                 }
             }

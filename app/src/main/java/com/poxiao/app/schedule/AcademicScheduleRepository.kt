@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import java.time.LocalDate
 
 class AcademicScheduleRepository(
-    private val gateway: AcademicScheduleGateway = AcademicScheduleGatewayImpl(),
+    private var adapter: AcademicAdapter = AcademicAdapterRegistry.current(),
     private val weekCachePrefs: android.content.SharedPreferences? = null,
 ) : AcademicRepository {
     private val uiState = MutableStateFlow(AcademicUiState())
@@ -51,7 +51,7 @@ class AcademicScheduleRepository(
     suspend fun tryReconnect(studentId: String, password: String) {
         if (studentId.isBlank() || password.isBlank()) return
         runCatching {
-            gateway.login(studentId, password)
+            adapter.login(studentId, password)
         }.onSuccess { auth ->
             session = auth
             val current = uiState.value
@@ -74,12 +74,12 @@ class AcademicScheduleRepository(
 
         uiState.value = uiState.value.copy(loading = true, status = "正在连接教务系统...")
         runCatching {
-            val auth = gateway.login(studentId, password)
-            val terms = filterTerms(gateway.fetchTerms(auth), auth.studentId.ifBlank { studentId })
+            val auth = adapter.login(studentId, password)
+            val terms = filterTerms(adapter.fetchTerms(auth), auth.studentId.ifBlank { studentId })
             val currentTerm = terms.firstOrNull { it.isCurrent } ?: terms.firstOrNull() ?: AcademicSchedulePreview.currentTerm
-            val weeks = gateway.fetchWeeks(auth, currentTerm)
+            val weeks = adapter.fetchWeeks(auth, currentTerm)
             val currentWeek = findCurrentWeek(auth, currentTerm, weeks)
-            val schedule = gateway.fetchWeekSchedule(auth, currentTerm, currentWeek)
+            val schedule = adapter.fetchWeekSchedule(auth, currentTerm, currentWeek)
             val currentDate = resolveCurrentDate(schedule)
             auth to uiState.value.copy(
                 loading = false,
@@ -94,7 +94,7 @@ class AcademicScheduleRepository(
                 currentWeek = currentWeek,
                 weekSchedule = schedule,
                 selectedDate = currentDate,
-                selectedDateCourses = gateway.fetchDaySchedule(auth, currentDate).ifEmpty {
+                selectedDateCourses = adapter.fetchDaySchedule(auth, currentDate).ifEmpty {
                     schedule.courses.filter { it.dayOfWeek == resolveCurrentWeekday(schedule, currentDate) }
                 },
                 status = "已连接 ${auth.studentName.ifBlank { auth.studentId }} 的教务数据。",
@@ -127,6 +127,7 @@ class AcademicScheduleRepository(
 
     override fun logout() {
         authRequestVersion++
+        adapter.logout()
         session = null
         uiState.value = uiState.value.copy(
             loading = false,
@@ -139,6 +140,20 @@ class AcademicScheduleRepository(
         )
     }
 
+    /** 切换课表来源；只换适配器，不清空本地学习数据。 */
+    fun selectAdapter(id: String): Boolean {
+        if (!AcademicAdapterRegistry.select(id)) return false
+        authRequestVersion++
+        adapter = AcademicAdapterRegistry.current()
+        session = null
+        uiState.value = if (id == "manual") {
+            AcademicUiState.preview().copy(status = "已切换到手动导入课表。")
+        } else {
+            AcademicUiState().copy(status = "已切换到本科教务，请登录。")
+        }
+        return true
+    }
+
     override suspend fun refresh() {
         val auth = session ?: run {
             uiState.value = uiState.value.copy(status = "当前还没有可刷新的登录会话。")
@@ -147,13 +162,13 @@ class AcademicScheduleRepository(
         val current = uiState.value
         uiState.value = current.copy(loading = true, status = "正在刷新课表数据...")
         runCatching {
-            val schedule = gateway.fetchWeekSchedule(auth, current.currentTerm, current.currentWeek)
+            val schedule = adapter.fetchWeekSchedule(auth, current.currentTerm, current.currentWeek)
             val currentDate = if (schedule.days.any { it.fullDate == current.selectedDate }) {
                 current.selectedDate
             } else {
                 resolveCurrentDate(schedule)
             }
-            val courses = gateway.fetchDaySchedule(auth, currentDate).ifEmpty {
+            val courses = adapter.fetchDaySchedule(auth, currentDate).ifEmpty {
                 schedule.courses.filter { it.dayOfWeek == resolveCurrentWeekday(schedule, currentDate) }
             }
             uiState.value = current.copy(
@@ -181,9 +196,9 @@ class AcademicScheduleRepository(
         }
         uiState.value = uiState.value.copy(loading = true, currentTerm = term, status = "正在切换学期...")
         runCatching {
-            val weeks = gateway.fetchWeeks(auth, term)
+            val weeks = adapter.fetchWeeks(auth, term)
             val currentWeek = findCurrentWeek(auth, term, weeks)
-            val schedule = gateway.fetchWeekSchedule(auth, term, currentWeek)
+            val schedule = adapter.fetchWeekSchedule(auth, term, currentWeek)
             val currentDate = resolveCurrentDate(schedule)
             uiState.value = uiState.value.copy(
                 loading = false,
@@ -192,7 +207,7 @@ class AcademicScheduleRepository(
                 currentWeek = currentWeek,
                 weekSchedule = schedule,
                 selectedDate = currentDate,
-                selectedDateCourses = gateway.fetchDaySchedule(auth, currentDate).ifEmpty {
+                selectedDateCourses = adapter.fetchDaySchedule(auth, currentDate).ifEmpty {
                     schedule.courses.filter { it.dayOfWeek == resolveCurrentWeekday(schedule, currentDate) }
                 },
                 status = "已切换到 ${term.name}。",
@@ -213,7 +228,7 @@ class AcademicScheduleRepository(
         }
         uiState.value = uiState.value.copy(loading = true, currentWeek = week, status = "正在加载 ${week.title}...")
         runCatching {
-            val schedule = gateway.fetchWeekSchedule(auth, uiState.value.currentTerm, week)
+            val schedule = adapter.fetchWeekSchedule(auth, uiState.value.currentTerm, week)
             val currentDate = resolveCurrentDate(schedule)
             uiState.value = uiState.value.copy(
                 loading = false,
@@ -221,7 +236,7 @@ class AcademicScheduleRepository(
                 currentWeek = week,
                 weekSchedule = schedule,
                 selectedDate = currentDate,
-                selectedDateCourses = gateway.fetchDaySchedule(auth, currentDate).ifEmpty {
+                selectedDateCourses = adapter.fetchDaySchedule(auth, currentDate).ifEmpty {
                     schedule.courses.filter { it.dayOfWeek == resolveCurrentWeekday(schedule, currentDate) }
                 },
                 status = "已加载 ${week.title} 课表。",
@@ -246,7 +261,7 @@ class AcademicScheduleRepository(
     ) {
         val auth = session ?: return
         runCatching {
-            val schedule = gateway.fetchWeekSchedule(auth, term, week)
+            val schedule = adapter.fetchWeekSchedule(auth, term, week)
             com.poxiao.app.ui.saveCachedScheduleWeek(prefs, term, week, schedule)
         }
         // 失败时静默忽略，不污染已有缓存
@@ -255,7 +270,7 @@ class AcademicScheduleRepository(
     override suspend fun selectDate(date: String) {
         val auth = session ?: return
         runCatching {
-            val courses = gateway.fetchDaySchedule(auth, date)
+            val courses = adapter.fetchDaySchedule(auth, date)
             uiState.value = uiState.value.copy(
                 selectedDate = date,
                 authExpired = false,
@@ -291,7 +306,7 @@ class AcademicScheduleRepository(
     private suspend fun findCurrentWeek(auth: AcademicAuthSession, term: AcademicTerm, weeks: List<AcademicWeek>): AcademicWeek {
         val today = LocalDate.now().toString()
         weeks.forEach { week ->
-            val schedule = gateway.fetchWeekSchedule(auth, term, week)
+            val schedule = adapter.fetchWeekSchedule(auth, term, week)
             if (schedule.days.any { it.fullDate == today }) return week
         }
         return weeks.firstOrNull() ?: AcademicSchedulePreview.weeks.first()
